@@ -1,0 +1,114 @@
+# SPEC.md – Final Projesi Spesifikasyonu
+
+BLP211 Mobil Programlama · Final Projesi
+
+
+| Ad Soyad | Eren Gölbaşı |
+| Öğrenci No | 25380101030 |
+| Uygulamanın adı | Okibi |
+| Sürüm | 1.0 |
+| Tarih | 10.12.2026 |
+
+## 1. Uygulamanın özeti
+
+Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiyetlerine göre kontrol etmek isteyen kişiler içindir. Kullanıcı hassasiyetlerini profiline seçer, ürünün barkodunu okutur ya da etiketin fotoğrafını çeker. Uygulama içindekiler metnini hazır bir sözlükle karşılaştırır, ürünü yeşil, sarı veya kırmızı olarak gösterir ve nedenini sade Türkçeyle açıklar. Böylece küçük puntolu etiketleri ve E kodlarını anlamakta zorlananlar, ürünün kendilerine uygun olup olmadığını saniyeler içinde görür.
+
+## 2. Kapsam
+
+### 2.1 Zorunlu özellikler
+
+1. Kullanıcı, kullanıcı adı ve şifreyle telefonda hesap açıp giriş yapar; her hesabın kendi profili ve geçmişi vardır.
+2. Kullanıcı profilinde 15 hassasiyet seçeneği arasından istediklerini işaretleyip kaydeder.
+3. Kullanıcı kamerayla etiket fotoğrafı çeker; uygulama yazıyı okuyup sözlükle eşleştirir, ürünü yeşil/sarı/kırmızı gösterir ve riskli maddelerin nedenini yazar.
+4. Kullanıcı barkod okutunca ürünün içindekiler bilgisi Open Food Facts'ten alınıp aynı şekilde değerlendirilir; ürün bulunamazsa etiket taramasına yönlendirilir.
+5. Yapılan her tarama o hesabın geçmiş listesine kaydedilir ve uygulama kapatılıp açılsa da durur.
+
+### 2.2 Vakit kalırsa
+
+- Kayıtlı fotoğrafı galeriden seçerek tarama
+- Sonuç açıklamasının sesli okunması
+- Hesap ve geçmişin kendi sunucumuza/bulutumuza yedeklenmesi
+
+### 2.3 Kapsam dışı
+
+- Bu sürümde yapay zeka ve tahmin yok; sonuç yalnızca sözlük ve kural eşleştirmesiyle bulunur.
+- Yabancı dil ve yurt dışı ürünleri yok; yalnızca Türkiye'de satılan ürünler ve Türkçe etiketler desteklenir.
+- Tıbbi tavsiye ve teşhis yok; uygulama sadece bilgilendirir.
+- Bildirim ve hatırlatma yok.
+- Okunan etiket metni elle düzeltilmez.
+- Aile profili yok; bunun yerine her aile üyesi kendi hesabını açar.
+
+## 3. Ekranlar ve akış
+
+| Ekran | Üzerinde ne var? | Buradan nereye gidilir? |
+
+
+| Giriş | Kullanıcı adı ve şifre kutuları, "Giriş yap" ve "Hesap oluştur" düğmeleri | Ana ekran, Hesap oluştur |
+| Hesap oluştur | Kullanıcı adı, şifre, şifre tekrar kutuları, "Kaydet" düğmesi | Giriş |
+| Ana ekran | "Etiket tara", "Barkod okut" düğmeleri; Profil ve Geçmiş bağlantıları; "Çıkış" | Sonuç (etiket taranınca), Barkod okuma, Profil, Geçmiş, Giriş |
+| Profil | 15 hassasiyetin işaretlenebilir listesi, "Kaydet" düğmesi | Ana ekran |
+| Barkod okuma | Kamera görüntüsü ve barkod çerçevesi | Sonuç; ürün bulunamazsa Ana ekran |
+| Sonuç | Renkli durum, riskli maddeler ve nedenleri, "Ambalajı kendiniz de kontrol edin" uyarısı | Ana ekran, Geçmiş |
+| Geçmiş | Tarama satırları (tarih, ürün, renk) | Sonuç, Ana ekran |
+
+Akış: Giriş ↔ Hesap oluştur; Giriş → Ana ekran → (Etiket tara | Barkod okuma) → Sonuç → Ana ekran; Ana ekran → Profil → Ana ekran; Ana ekran → Geçmiş → Sonuç → Geçmiş
+
+## 4. Kullanıcı senaryoları
+
+1. Kullanıcı "Hesap oluştur"a dokunup kullanıcı adı ve şifre girer; hesap kaydolur ve giriş ekranına dönülür.
+2. Kullanıcı yanlış şifreyle girmeye çalışır; giriş yapılmaz ve "Kullanıcı adı veya şifre hatalı" uyarısı görünür.
+3. Kullanıcı profilinde "Gluten" ve "Vegan"ı işaretleyip kaydeder; seçimler uygulama yeniden açıldığında da işaretli gelir.
+4. Kullanıcı içinde buğday unu yazan bir etiketin fotoğrafını çeker; sonuç kırmızı olur ve "buğday unu: gluten içerir" yazar.
+5. Kullanıcı "eser miktarda süt içerebilir" yazan bir etiketi tarar; sütten kaçınıyorsa sonuç sarı olur.
+6. Kullanıcı bir barkod okutur; ürün bulunursa içindekiler değerlendirilir, bulunamazsa "Ürün bulunamadı, etiketi fotoğraflayın" yazar.
+7. Kullanıcı Geçmiş'ten eski bir kayda dokunur; o taramanın sonucu yeniden açılır.
+8. Kullanıcı başka bir hesapla giriş yapar; ilk hesabın profilini ve geçmişini görmez.
+
+## 5. Veri
+
+| Bilgi | Alanları |
+
+| Kullanıcı | kullanıcı adı, şifre özeti |
+| Profil | hesap, seçili hassasiyetler |
+| Tarama kaydı | hesap, tarih, ürün adı (ya da "etiket fotoğrafı"), durum (yeşil/sarı/kırmızı), riskli maddeler ve nedenleri |
+| Sözlük (uygulamayla gelir) | hassasiyet adı, anahtar kelimeler ve E kodları, açıklama |
+
+Veri nerede durur? Cihazda kalıcı; hesaplar, profiller ve geçmiş uygulama kapanınca silinmemeli ve sunucu olmadığı için telefondaki yerel veritabanında tutulmalıdır. Barkod sonucu internetten anlık gelir, kaydedilen sadece tarama sonucudur.
+
+Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç kuruyemişleri, soya, susam, balık ve kabuklu deniz ürünleri, hardal ve kereviz, sülfit, vegan, vejetaryen, helal, azo boyalar, MSG.
+
+## 6. Kısıtlar ve kurallar
+
+- Flutter ile tek kod tabanı olarak yazılacak; hem Android hem iOS telefonlarda çalışacak. Test Android emülatör ve gerçek Android telefonda yapılacak; iOS testi Mac ve iPhone/simülatör imkânı olursa yapılacak.
+- Kullanılacak ek paketler: sqflite ve path (hesap, profil ve geçmişi telefonda kalıcı tutmak), image_picker (etiket fotoğrafı çekmek), google_mlkit_text_recognition (fotoğraftaki yazıyı okumak; cihaz içinde çalışır), mobile_scanner (barkod okumak), http (Open Food Facts sorgusu), crypto (şifreyi düz yazı yerine özet olarak saklamak). Vakit kalırsa flutter_tts (sesli okuma).
+- Bu belgede yazmayan özellik eklenmeyecek.
+- Değişken ve sınıf adlarının dili: İngilizce.
+- Renk kuralı: kırmızı = hassasiyetle kesin eşleşme; sarı = "içerebilir" ifadesi, şüpheli madde ya da okunamayan metin; yeşil = eşleşme yok. Aynı metin her zaman aynı sonucu verir.
+- İnternet yalnızca barkod sorgusu için kullanılır; diğer her şey çevrimdışı çalışır.
+- Open Food Facts sorgusunda uygulamayı tanıtan bir User-Agent gönderilecek ve kaynak olarak sonuç ekranında belirtilecek.
+
+## 7. Kabul ölçütleri
+
+| No | Özellik | Adım | Beklenen sonuç |
+
+| K1 | Hesap | "Hesap oluştur"da kullanıcı adı "test1", şifre "Test1234" ile kaydet; önce yanlış şifreyle, sonra doğru şifreyle giriş yap | Yanlış şifrede hata uyarısı çıkar; doğrusunda Ana ekran açılır |
+| K2 | Profil | Profil'de "Gluten" ve "Vegan"ı işaretle, "Kaydet"e dokun; uygulamayı tamamen kapat, aç, giriş yap, Profil'e gir | İki seçenek de işaretli durur |
+| K3 | Etiket tarama | "Etiket tara"ya dokun; içindekilerinde "buğday unu" yazan bir ürünün etiketini çek | Sonuç kırmızı olur; "buğday unu" ve gluten nedeni görünür |
+| K4 | Barkod | "Barkod okut"a dokun; Open Food Facts'te kayıtlı bir ürünün barkodunu (örn. 8690504158912) okut | Ürünün içindekileri değerlendirilir ve sonuç rengi görünür |
+| K5 | Barkod bulunamadı | İnterneti kapat, "Barkod okut"a dokun, herhangi bir barkod okut | "Ürün bulunamadı, etiketi fotoğraflayın" yazar, uygulama kapanmaz |
+| K6 | Geçmiş | K3'ten sonra Ana ekran'dan Geçmiş'e gir; uygulamayı kapatıp aç, yeniden bak, kayda dokun | Kayıt listede durur; dokununca K3'teki sonuç aynen açılır |
+
+## 8. Açık sorular ve varsayımlar
+
+- Etiket fotoğrafındaki yazıyı okuyan kısım hazır bir paketten gelir ve cihaz içinde çalışan eğitilmiş bir model kullanır. "Yapay zeka yok" ifadesi yalnızca ürünün uygun olup olmadığına karar veren kısım için geçerlidir; bu kısım sözlük ve kurallarla çalışır. Bu ayrımın kabul edilip edilmeyeceği öğretim elemanına sorulacak.
+- Sonraki sürümlerde yabancı diller ve yurt dışı ürünleri eklenecek; bu yüzden ekran metinleri ve sözlük, başka dil eklenebilecek şekilde hazırlanacak.
+- Kural tabanlı sonuç yeterince iyi çıkmazsa, kullanıcı bilgisi ile ürün bilgisini karşılaştırıp daha samimi açıklama yazan bir yapay zeka modeli eklenebilir. Eklenirse bu belge güncellenir, değişiklik günlüğüne yazılır ve öğretim elemanına bildirilir; yapay zekanın sözlüğün verdiği uyarıyı gizlememesi varsayılmıştır.
+- Sunucu olmadığı için şifresini unutan kullanıcının hesabı sıfırlanamaz; aynı kullanıcı adıyla ikinci hesap açılamaz (varsayım).
+- Seçilen diğer hassasiyetler (lupin, mısır şurubu, palm yağı, kafein, nitrit, mayalar, kakao, mantar, koşer, pesketaryen ve diğerleri) sonraki sürümde eklenecek; sözlük buna açık tutulacak.
+- Open Food Facts'te Türkiye ürünlerinin bir kısmı yok ya da eksik olabilir; bu durumda kullanıcı etiket taramasına yönlendirilir.
+
+## 9. Değişiklik günlüğü
+
+| Sürüm | Tarih | Ne değişti? | Neden? |
+
+| 1.0 | 10.12.2026 | İlk sürüm | - |
