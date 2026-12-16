@@ -7,6 +7,13 @@ void main() {
     expect(hashPassword('Test1234', 'abc'), hashPassword('Test1234', 'abc'));
     expect(hashPassword('Test1234', 'abc').length, 64);
   });
+  test('hashPassword sabit değer (tuz + şifre sırası)', () {
+    // sha256('abcTest1234') değeri.
+    expect(
+      hashPassword('Test1234', 'abc'),
+      '9f4213fce97a8ed4921f5f195b92ea42e81c47b3506c82f509fb552857887702',
+    );
+  });
   test('farklı tuz farklı özet verir', () {
     expect(hashPassword('Test1234', 'a'), isNot(hashPassword('Test1234', 'b')));
   });

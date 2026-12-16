@@ -3,9 +3,27 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:okibi/app_strings.dart';
 import 'package:okibi/main.dart';
+import 'package:okibi/models/user.dart';
 import 'package:okibi/screens/main_shell.dart';
 import 'package:okibi/services/auth_service.dart';
 import 'package:okibi/services/user_store.dart';
+
+// Her işlemde hata fırlatan sahte depo (veritabanı bozulmasını taklit eder).
+class ThrowingUserStore implements UserStore {
+  @override
+  Future<StoredUser?> findByUsername(String normalizedUsername) async {
+    throw Exception('veritabanı hatası');
+  }
+
+  @override
+  Future<int?> insert({
+    required String username,
+    required String passwordHash,
+    required String salt,
+  }) async {
+    throw Exception('veritabanı hatası');
+  }
+}
 
 void main() {
   // Her testte boş, bellekte çalışan bir kullanıcı deposu kullanılır.
@@ -30,6 +48,45 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.loginError), findsOneWidget);
+  });
+
+  testWidgets('giriş sırasında hata olursa mesaj çıkar, düğme açılır', (
+    tester,
+  ) async {
+    AuthService.instance = AuthService(ThrowingUserStore());
+    await tester.pumpWidget(const MyApp());
+    await tester.enterText(field(AppStrings.username), 'test1');
+    await tester.enterText(field(AppStrings.password), 'Test1234');
+
+    await tester.tap(find.text(AppStrings.login));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.unexpectedError), findsOneWidget);
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNotNull,
+    );
+  });
+
+  testWidgets('kayıt sırasında hata olursa mesaj çıkar, düğme açılır', (
+    tester,
+  ) async {
+    AuthService.instance = AuthService(ThrowingUserStore());
+    await tester.pumpWidget(const MyApp());
+    await tester.tap(find.text(AppStrings.createAccount));
+    await tester.pumpAndSettle();
+    await tester.enterText(field(AppStrings.username), 'test1');
+    await tester.enterText(field(AppStrings.password), 'Test1234');
+    await tester.enterText(field(AppStrings.passwordRepeat), 'Test1234');
+
+    await tester.tap(find.text(AppStrings.save));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.unexpectedError), findsOneWidget);
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNotNull,
+    );
   });
 
   testWidgets('kayıt → giriş → kabuk', (tester) async {

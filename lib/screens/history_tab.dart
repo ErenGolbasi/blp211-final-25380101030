@@ -20,6 +20,14 @@ class HistoryTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       children: [
+        // Satırların örnek veri olduğunu belirten küçük etiket.
+        const Padding(
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Text(
+            AppStrings.sample,
+            style: TextStyle(color: AppColors.textSoft),
+          ),
+        ),
         for (final (color, product, date) in _rows)
           ListTile(
             leading: Icon(Icons.circle, color: color, size: 16), // renkli nokta

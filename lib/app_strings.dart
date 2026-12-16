@@ -16,6 +16,8 @@ class AppStrings {
 
   // Hata ve bilgi mesajları.
   static const String loginError = 'Kullanıcı adı veya şifre hatalı';
+  static const String unexpectedError =
+      'Bir sorun oluştu, lütfen tekrar deneyin';
   static const String usernameTooShort =
       'Kullanıcı adı en az 3 karakter olmalı';
   static const String passwordTooShort = 'Şifre en az 6 karakter olmalı';

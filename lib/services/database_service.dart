@@ -6,10 +6,12 @@ class DatabaseService {
   DatabaseService._();
   static final DatabaseService instance = DatabaseService._();
 
-  // İlk çağrıda açılır, sonra aynı Future yeniden kullanılır.
-  Future<Database>? _database;
+  // Açılmış veritabanı; açma başarısız olursa null kalır, sonraki çağrı yeniden dener.
+  Database? _db;
 
-  Future<Database> get database => _database ??= _open();
+  Future<Database> get database async {
+    return _db ??= await _open();
+  }
 
   Future<Database> _open() async {
     final path = p.join(await getDatabasesPath(), 'okibi.db');

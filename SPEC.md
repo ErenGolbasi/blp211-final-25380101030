@@ -92,12 +92,12 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 
 | No | Özellik | Adım | Beklenen sonuç |
 
-| K1 | Hesap | "Hesap oluştur"da kullanıcı adı "test1", şifre "Test1234" ile kaydet; önce yanlış şifreyle, sonra doğru şifreyle giriş yap | Yanlış şifrede hata uyarısı çıkar; doğrusunda Ana ekran açılır |
+| K1 | Hesap | "Hesap oluştur"da kullanıcı adı "test1", şifre "Test1234" ile kaydet; önce yanlış şifreyle, sonra doğru şifreyle giriş yap | Yanlış şifrede hata uyarısı çıkar; doğrusunda Ana sayfa açılır |
 | K2 | Profil | Profil'de "Gluten" ve "Vegan"ı işaretle, "Kaydet"e dokun; uygulamayı tamamen kapat, aç, giriş yap, Profil'e gir | İki seçenek de işaretli durur |
 | K3 | Etiket tarama | "Etiket tara"ya dokun; içindekilerinde "buğday unu" yazan bir ürünün etiketini çek | Sonuç kırmızı olur; "buğday unu" ve gluten nedeni görünür |
 | K4 | Barkod | "Barkod okut"a dokun; Open Food Facts'te kayıtlı bir ürünün barkodunu (örn. 8690504158912) okut | Ürünün içindekileri değerlendirilir ve sonuç rengi görünür |
 | K5 | Barkod bulunamadı | İnterneti kapat, "Barkod okut"a dokun, herhangi bir barkod okut | "Ürün bulunamadı, etiketi fotoğraflayın" yazar, uygulama kapanmaz |
-| K6 | Geçmiş | K3'ten sonra Ana ekran'dan Geçmiş'e gir; uygulamayı kapatıp aç, yeniden bak, kayda dokun | Kayıt listede durur; dokununca K3'teki sonuç aynen açılır |
+| K6 | Geçmiş | K3'ten sonra Geçmiş sekmesine gir; uygulamayı kapatıp aç, yeniden bak, kayda dokun | Kayıt listede durur; dokununca K3'teki sonuç aynen açılır |
 
 ## 8. Açık sorular ve varsayımlar
 

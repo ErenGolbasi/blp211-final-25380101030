@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:okibi/app_strings.dart';
 import 'package:okibi/app_theme.dart';
+import 'package:okibi/screens/barcode_screen.dart';
 import 'package:okibi/screens/login_screen.dart';
 import 'package:okibi/screens/main_shell.dart';
 import 'package:okibi/services/auth_service.dart';
@@ -75,11 +76,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Buğday unu: gluten içerir.'), findsOneWidget);
+    expect(find.text(AppStrings.sample), findsOneWidget);
+
+    // Geri dönünce Barkod sayfası da kapanmış, Ana sayfa görünmeli.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(BarcodeScreen), findsNothing);
+    expect(find.text(AppStrings.scanLabel), findsOneWidget);
   });
 
   testWidgets('Geçmiş satırı Sonuç açar', (tester) async {
     await openShell(tester);
     await goTab(tester, AppStrings.tabHistory);
+    expect(find.text(AppStrings.sample), findsOneWidget);
     await tester.tap(find.byType(ListTile).first);
     await tester.pumpAndSettle();
 

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
 import '../app_theme.dart';
+import '../models/user.dart';
 import '../services/auth_service.dart';
 import 'main_shell.dart';
 import 'register_screen.dart';
@@ -33,10 +34,21 @@ class _LoginScreenState extends State<LoginScreen> {
       _busy = true;
       _error = null;
     });
-    final user = await AuthService.instance.login(
-      _usernameController.text,
-      _passwordController.text,
-    );
+    final User? user;
+    try {
+      user = await AuthService.instance.login(
+        _usernameController.text,
+        _passwordController.text,
+      );
+    } catch (_) {
+      // Veritabanı hatası gibi beklenmedik durumlarda düğme kilitli kalmasın.
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = AppStrings.unexpectedError;
+      });
+      return;
+    }
     if (!mounted) return; // Ekran bu arada kapandıysa devam etme.
     if (user == null) {
       setState(() {
@@ -72,6 +84,10 @@ class _LoginScreenState extends State<LoginScreen> {
           TextField(
             controller: _passwordController,
             obscureText: true,
+            textInputAction: TextInputAction.done, // Klavyede "bitti" düğmesi.
+            onSubmitted: (_) {
+              if (!_busy) _login(); // Klavyeden Enter ile de giriş yapılır.
+            },
             decoration: const InputDecoration(labelText: AppStrings.password),
           ),
           if (_error != null) ...[

@@ -49,11 +49,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _busy = true;
       _error = null;
     });
-    final result = await AuthService.instance.register(
-      _usernameController.text,
-      _passwordController.text,
-      _confirmController.text,
-    );
+    final RegisterResult result;
+    try {
+      result = await AuthService.instance.register(
+        _usernameController.text,
+        _passwordController.text,
+        _confirmController.text,
+      );
+    } catch (_) {
+      // Veritabanı hatası gibi beklenmedik durumlarda düğme kilitli kalmasın.
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = AppStrings.unexpectedError;
+      });
+      return;
+    }
     if (!mounted) return;
     if (result != RegisterResult.success) {
       setState(() {
