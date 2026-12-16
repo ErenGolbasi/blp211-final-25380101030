@@ -1,17 +1,73 @@
-// Giriş sonrası açılan ana kabuk. Geçici iskelet: Görev 4'te alt sekmelerle doldurulacak.
+// Giriş sonrası ana kabuk: üstte başlık ve Çıkış, altta üç sekmeli gezinme çubuğu.
 
 import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
+import '../services/auth_service.dart';
+import 'history_tab.dart';
+import 'home_tab.dart';
+import 'login_screen.dart';
+import 'profile_tab.dart';
 
-class MainShell extends StatelessWidget {
+class MainShell extends StatefulWidget {
   const MainShell({super.key});
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  int _index = 0; // Seçili sekme.
+
+  static const _titles = [
+    AppStrings.tabHome,
+    AppStrings.tabHistory,
+    AppStrings.tabProfile,
+  ];
+
+  void _logout() {
+    AuthService.instance.logout();
+    // Yığındaki bütün sayfalar silinir; geri tuşuyla kabuğa dönülemez.
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (_) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.appName)),
-      body: const SizedBox.shrink(),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.logout),
+          tooltip: AppStrings.logout,
+          onPressed: _logout,
+        ),
+        title: Text(_titles[_index]),
+      ),
+      // IndexedStack bütün sekmeleri canlı tutar; Profil işaretleri kaybolmaz.
+      body: IndexedStack(
+        index: _index,
+        children: const [HomeTab(), HistoryTab(), ProfileTab()],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (i) => setState(() => _index = i),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            label: AppStrings.tabHome,
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.history),
+            label: AppStrings.tabHistory,
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            label: AppStrings.tabProfile,
+          ),
+        ],
+      ),
     );
   }
 }

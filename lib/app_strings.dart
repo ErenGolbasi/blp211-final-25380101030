@@ -37,6 +37,21 @@ class AppStrings {
   static const String scanBarcode = 'Barkod okut';
   static const String readSampleBarcode = 'Örnek barkodu oku';
 
+  // Barkod ve Sonuç sayfaları (örnek içerik).
+  static const String barcodeTitle = 'Barkod okut';
+  static const String barcodePlaceholder = 'Kamera görüntüsü burada olacak';
+  static const String resultTitle = 'Sonuç';
+  static const String sampleResultTitle = 'Uygun değil';
+  static const String sampleResultDetail = 'Buğday unu: gluten içerir.';
+
+  // Geçmiş sekmesindeki örnek satırlar: ürün adı ve tarih.
+  static const String historyProduct1 = 'Çikolatalı bisküvi';
+  static const String historyDate1 = '14 Aralık 2026';
+  static const String historyProduct2 = 'Meyveli yoğurt';
+  static const String historyDate2 = '12 Aralık 2026';
+  static const String historyProduct3 = 'Zeytinyağı';
+  static const String historyDate3 = '9 Aralık 2026';
+
   // İsim alan yazı: hello('Ayşe') → 'Merhaba, Ayşe'.
   static String hello(String name) => 'Merhaba, $name';
 

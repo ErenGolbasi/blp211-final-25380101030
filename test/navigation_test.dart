@@ -1,0 +1,110 @@
+// Ana kabuk, sekmeler, Barkod ve Sonuç sayfalarının gezinme testleri.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:okibi/app_strings.dart';
+import 'package:okibi/app_theme.dart';
+import 'package:okibi/screens/login_screen.dart';
+import 'package:okibi/screens/main_shell.dart';
+import 'package:okibi/services/auth_service.dart';
+import 'package:okibi/services/user_store.dart';
+
+void main() {
+  setUp(() async {
+    // Bellekte çalışan servis; test1 kaydolur ve giriş yapar.
+    AuthService.instance = AuthService(InMemoryUserStore());
+    await AuthService.instance.register('test1', 'Test1234', 'Test1234');
+    await AuthService.instance.login('test1', 'Test1234');
+  });
+
+  Future<void> openShell(WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(theme: AppTheme.light(), home: const MainShell()),
+    );
+  }
+
+  // Alt çubuktaki bir sekmeye dokunur.
+  Future<void> goTab(WidgetTester tester, String label) async {
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text(label),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('sekmeler arası geçiş ve Profil durumu korunur', (tester) async {
+    await openShell(tester);
+    expect(find.text('Merhaba, test1'), findsOneWidget);
+
+    await goTab(tester, AppStrings.tabProfile);
+    await tester.tap(find.text('Gluten'));
+    await tester.pump();
+    expect(
+      tester
+          .widget<CheckboxListTile>(find.byType(CheckboxListTile).first)
+          .value,
+      isTrue,
+    );
+
+    await goTab(tester, AppStrings.tabHistory);
+    await goTab(tester, AppStrings.tabProfile);
+    expect(
+      tester
+          .widget<CheckboxListTile>(find.byType(CheckboxListTile).first)
+          .value,
+      isTrue,
+    );
+  });
+
+  testWidgets('Etiket tara Sonuç açar', (tester) async {
+    await openShell(tester);
+    await tester.tap(find.text(AppStrings.scanLabel));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buğday unu: gluten içerir.'), findsOneWidget);
+    expect(find.text('Ambalajı kendiniz de kontrol edin'), findsOneWidget);
+  });
+
+  testWidgets('Barkod → Örnek barkodu oku → Sonuç', (tester) async {
+    await openShell(tester);
+    await tester.tap(find.text(AppStrings.scanBarcode));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.readSampleBarcode));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buğday unu: gluten içerir.'), findsOneWidget);
+  });
+
+  testWidgets('Geçmiş satırı Sonuç açar', (tester) async {
+    await openShell(tester);
+    await goTab(tester, AppStrings.tabHistory);
+    await tester.tap(find.byType(ListTile).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buğday unu: gluten içerir.'), findsOneWidget);
+  });
+
+  testWidgets('Profil Kaydet bildirimi', (tester) async {
+    await openShell(tester);
+    await goTab(tester, AppStrings.tabProfile);
+    await tester.tap(find.text(AppStrings.save));
+    await tester.pump();
+
+    expect(find.text(AppStrings.saved), findsOneWidget);
+  });
+
+  testWidgets('çıkış yığını temizler', (tester) async {
+    await openShell(tester);
+    await tester.tap(find.byIcon(Icons.logout));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(AuthService.instance.currentUser, isNull);
+    expect(
+      Navigator.of(tester.element(find.byType(LoginScreen))).canPop(),
+      isFalse,
+    );
+  });
+}
