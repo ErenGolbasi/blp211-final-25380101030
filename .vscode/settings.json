@@ -1,0 +1,13 @@
+{
+  "dart.flutterSdkPath": "C:\\flutter",
+  "dart.flutterHotReloadOnSave": "all",
+  "dart.openDevTools": "never",
+  "[yaml]": {
+    "editor.formatOnSave": false
+  },
+  "[dart]": {
+    "editor.formatOnSave": true,
+    "editor.rulers": [80],
+    "editor.defaultFormatter": "Dart-Code.dart-code"
+  }
+}
