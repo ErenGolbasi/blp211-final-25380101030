@@ -1,0 +1,61 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+Okibi is a BLP211 (Mobil Programlama) final project: a Flutter app that checks packaged-food ingredient lists against the user's allergy/diet sensitivities and shows green / yellow / red with reasons. **`SPEC.md` is the contract** — features not written there must not be added; if something has to change, update SPEC.md (and its change log, section 9) first. `docs/PLAN.md` is the step-by-step build plan (Adım 0–12) and the target architecture.
+
+Current state: Adım 1 done (project scaffold, VS Code setup, GitHub). `lib/main.dart` is still the counter template with the user's chosen dark purple seed color (`Color.fromARGB(255, 57, 4, 69)`). Next is Adım 2 (screen skeletons and navigation).
+
+## Commands
+
+Run from the repo root. Flutter 3.47 / Dart 3.13, SDK at `C:\flutter`.
+
+```powershell
+flutter pub get
+flutter analyze                                   # lints: flutter_lints
+flutter test                                      # all tests
+flutter test test/analyzer_test.dart              # one file
+flutter test --plain-name "buğday unu"            # one test by name
+flutter devices
+flutter run -d <device-id>
+flutter build apk --release                       # Adım 12; signing keys are gitignored
+```
+
+Devices: Android emulator `Pixel_6a`, and the user's phone (TECNO POVA Neo 2, Android 12, arm64) over USB or wireless ADB. Wireless reconnect helper: `C:\projeler\telefon-bagla.cmd` (port changes after reboot/toggle; mDNS discovery doesn't work on this network, so it asks for ip:port). No Mac/iPhone: iOS code and Info.plist permission strings are written but never built or tested.
+
+## Environment gotchas (this machine)
+
+- Run `flutter run`, `pub get`, Gradle and anything network-heavy in the user's own terminal, not the agent sandbox: sandboxed Gradle fails with "Unable to establish loopback connection" and sandbox network is flaky. Never launch VS Code from the sandbox for the same reason.
+- A black screen on the phone in debug mode usually means the app is paused waiting for the slow wireless ADB link to attach — not an Impeller problem (tested both ways). Wait, or use the cable.
+- VS Code workspace settings pin `dart.flutterSdkPath` to `C:\flutter` (the user-level setting points at a stale path) and disable format-on-save for YAML (Prettier was rewriting `pubspec.yaml`).
+
+## Architecture (target, per SPEC §5–6 and docs/PLAN.md §4)
+
+Two input paths feed **one** rule engine:
+
+```
+camera → ML Kit OCR (on-device) ─┐
+                                  ├→ text normalize → analyzer (dictionary + rules) → result → sqflite history
+barcode → Open Food Facts API  ──┘                         ↑ user's selected sensitivities
+```
+
+- `lib/services/analyzer.dart` is the core and must be deterministic (same text → same result) and covered by `flutter test`. Color rule: red = definite keyword/E-code match for a selected sensitivity; yellow = "içerebilir / eser miktarda" sentences, suspicious items (e.g. E471 for vegan), or text too short/unreadable; green = no match. Negations like "glutensiz", "laktozsuz", "… içermez" must not turn red. Normalize Turkish casing (İ→i, I→ı) and also match an ASCII-folded copy to tolerate OCR errors.
+- Dictionary ships as `assets/dictionary/tr.json` (15 sensitivities listed in SPEC §5); keep it extensible to more sensitivities and other languages (`en.json` later).
+- All UI strings live in `lib/app_strings.dart` (future localization), not inline in widgets.
+- Local data only (sqflite): `users` (username unique, salted SHA-256 hash via `crypto`), `profile_selections`, `scans` (findings stored as JSON text). Each account sees only its own profile and history. No auto-login (SPEC K2 re-logs in).
+- Open Food Facts is the only network use: `https://world.openfoodfacts.org/api/v2/product/{barcode}.json`, with an app-identifying User-Agent `Okibi/1.0 (<contact>)` — the user chose the contact address; ask them for it when writing that code rather than guessing. Show "Kaynak: Open Food Facts" on the result. Not found / offline / timeout → "Ürün bulunamadı, etiketi fotoğraflayın", never crash (SPEC K5).
+- State management: plain `StatefulWidget` + `setState` and simple service classes. **No `provider`/riverpod** — not in SPEC's package list.
+- Allowed extra packages (SPEC §6): `sqflite`, `path`, `image_picker`, `google_mlkit_text_recognition`, `mobile_scanner`, `http`, `crypto`; `flutter_tts` only for the optional step. Adding any other package requires a SPEC update.
+
+## Conventions
+
+- Identifiers (variables, classes, files) in **English**; UI text and all communication with the user in **Turkish**.
+- Acceptance criteria K1–K6 in SPEC §7 are the definition of done for each feature.
+
+## Working with this user
+
+- Beginner in Flutter/Dart: Claude writes the code and explains each step in plain Turkish; the user runs it from VS Code (F5, Ctrl+S = hot reload, Ctrl+Shift+F5 = hot restart) and confirms they understand it. The course allows AI tools but the student must be able to explain every line in the demo.
+- When the user says "devam" / "devam edelim", first brainstorm the next step with them and ask about open decisions before building.
+- Commit at the end of each plan step with a Turkish message; repo is private at `github.com/ErenGolbasi/okibi` (`gh` is installed and logged in).
