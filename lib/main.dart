@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_theme.dart';
+import 'demo/theme_demo_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -16,7 +17,8 @@ class MyApp extends StatelessWidget {
       title: 'Okibi',
       // Renkler ve görünüm ayarları lib/app_theme.dart dosyasında.
       theme: AppTheme.light(),
-      home: const MyHomePage(title: 'Okibi'),
+      // Geçici: temayı görmek için demo ekranı açılıyor (Adım 2'de değişecek).
+      home: const ThemeDemoScreen(),
     );
   }
 }
