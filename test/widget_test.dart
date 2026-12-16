@@ -1,13 +1,70 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:okibi/app_strings.dart';
 import 'package:okibi/main.dart';
+import 'package:okibi/screens/main_shell.dart';
+import 'package:okibi/services/auth_service.dart';
+import 'package:okibi/services/user_store.dart';
 
 void main() {
-  // Geçici duman testi: uygulama açılıyor ve tema demosu görünüyor mu?
-  testWidgets('Uygulama tema demosuyla açılır', (WidgetTester tester) async {
+  // Her testte boş, bellekte çalışan bir kullanıcı deposu kullanılır.
+  setUp(() {
+    AuthService.instance = AuthService(InMemoryUserStore());
+  });
+
+  // Etiketi verilen yazı kutusunu bulur.
+  Finder field(String label) => find.widgetWithText(TextField, label);
+
+  testWidgets('uygulama Giriş ekranıyla açılır', (tester) async {
     await tester.pumpWidget(const MyApp());
 
-    expect(find.text('Okibi · Tema demosu'), findsOneWidget);
-    expect(find.text('Giriş yap'), findsOneWidget);
+    expect(find.text(AppStrings.login), findsOneWidget);
+    expect(find.text('Okibi · Tema demosu'), findsNothing);
+  });
+
+  testWidgets('boş giriş hata gösterir', (tester) async {
+    await tester.pumpWidget(const MyApp());
+
+    await tester.tap(find.text(AppStrings.login));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.loginError), findsOneWidget);
+  });
+
+  testWidgets('kayıt → giriş → kabuk', (tester) async {
+    await tester.pumpWidget(const MyApp());
+
+    await tester.tap(find.text(AppStrings.createAccount));
+    await tester.pumpAndSettle();
+    await tester.enterText(field(AppStrings.username), 'test1');
+    await tester.enterText(field(AppStrings.password), 'Test1234');
+    await tester.enterText(field(AppStrings.passwordRepeat), 'Test1234');
+    await tester.tap(find.text(AppStrings.save));
+    await tester.pumpAndSettle();
+
+    // Giriş ekranına dönüldü ve bilgi mesajı görünüyor.
+    expect(find.text(AppStrings.accountCreated), findsOneWidget);
+
+    await tester.enterText(field(AppStrings.username), 'test1');
+    await tester.enterText(field(AppStrings.password), 'Test1234');
+    await tester.tap(find.text(AppStrings.login));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MainShell), findsOneWidget);
+  });
+
+  testWidgets('şifreler uyuşmuyorsa uyarı', (tester) async {
+    await tester.pumpWidget(const MyApp());
+
+    await tester.tap(find.text(AppStrings.createAccount));
+    await tester.pumpAndSettle();
+    await tester.enterText(field(AppStrings.username), 'test1');
+    await tester.enterText(field(AppStrings.password), 'Test1234');
+    await tester.enterText(field(AppStrings.passwordRepeat), 'Baska1234');
+    await tester.tap(find.text(AppStrings.save));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.passwordsDoNotMatch), findsOneWidget);
   });
 }
