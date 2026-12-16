@@ -6,7 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Okibi is a BLP211 (Mobil Programlama) final project: a Flutter app that checks packaged-food ingredient lists against the user's allergy/diet sensitivities and shows green / yellow / red with reasons. **`SPEC.md` is the contract** — features not written there must not be added; if something has to change, update SPEC.md (and its change log, section 9) first. `docs/PLAN.md` is the step-by-step build plan (Adım 0–12) and the target architecture.
 
-Current state: Adım 1 done (project scaffold, VS Code setup, GitHub). `lib/main.dart` is still the counter template. Theme lives in `lib/app_theme.dart`: the user's dark purple (`0xFF390445`) is an accent only, on neutral easy-on-the-eyes surfaces; result colors use `AppColors.safe/caution/danger` (+ `…Bg`). Use these instead of hard-coded colors. Next is Adım 2 (screen skeletons and navigation).
+Current state: Adım 1–3 done. The app has 7 screens with a bottom `NavigationBar` (Ana sayfa, Geçmiş, Profil; Barkod and Sonuç open full-screen over the tabs), a sqflite DB (`users`, `profile_selections`, `scans` tables) and real register/login via `AuthService` (salted SHA-256). Profile save, dictionary, OCR, barcode and real history are still samples/placeholders. Theme lives in `lib/app_theme.dart`: the user's dark purple (`0xFF390445`) is an accent only, on neutral easy-on-the-eyes surfaces; result colors use `AppColors.safe/caution/danger` (+ `…Bg`). Use these instead of hard-coded colors. Next is Adım 4.
+
+Layout: `lib/screens/` (one file per screen; `main_shell.dart` holds the tabs), `lib/services/` (auth_rules, user_store + InMemoryUserStore for tests, database_service, sqflite_user_store, auth_service), `lib/widgets/result_card.dart`, `lib/app_strings.dart`. Tests set `AuthService.instance = AuthService(InMemoryUserStore())`.
 
 ## Commands
 

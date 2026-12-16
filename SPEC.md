@@ -6,8 +6,8 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.0 |
-| Tarih | 10.12.2026 |
+| Sürüm | 1.1 |
+| Tarih | 16.12.2026 |
 
 ## 1. Uygulamanın özeti
 
@@ -43,15 +43,16 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 | Ekran | Üzerinde ne var? | Buradan nereye gidilir? |
 
 
-| Giriş | Kullanıcı adı ve şifre kutuları, "Giriş yap" ve "Hesap oluştur" düğmeleri | Ana ekran, Hesap oluştur |
+| Giriş | Kullanıcı adı ve şifre kutuları, "Giriş yap" ve "Hesap oluştur" düğmeleri | Ana kabuk (Ana sayfa sekmesi), Hesap oluştur |
 | Hesap oluştur | Kullanıcı adı, şifre, şifre tekrar kutuları, "Kaydet" düğmesi | Giriş |
-| Ana ekran | "Etiket tara", "Barkod okut" düğmeleri; Profil ve Geçmiş bağlantıları; "Çıkış" | Sonuç (etiket taranınca), Barkod okuma, Profil, Geçmiş, Giriş |
-| Profil | 15 hassasiyetin işaretlenebilir listesi, "Kaydet" düğmesi | Ana ekran |
-| Barkod okuma | Kamera görüntüsü ve barkod çerçevesi | Sonuç; ürün bulunamazsa Ana ekran |
-| Sonuç | Renkli durum, riskli maddeler ve nedenleri, "Ambalajı kendiniz de kontrol edin" uyarısı | Ana ekran, Geçmiş |
-| Geçmiş | Tarama satırları (tarih, ürün, renk) | Sonuç, Ana ekran |
+| Ana kabuk | Alt sekme çubuğu (Ana sayfa, Geçmiş, Profil); üst şeritte solda "Çıkış" | Sekmeler arası geçiş, Giriş (Çıkış) |
+| Ana sayfa (sekme) | "Etiket tara", "Barkod okut" düğmeleri | Sonuç (etiket taranınca), Barkod okuma |
+| Profil (sekme) | 15 hassasiyetin işaretlenebilir listesi, "Kaydet" düğmesi; Kaydet'e dokununca "Kaydedildi" bildirimi çıkar ve kullanıcı sekmede kalır | Diğer sekmeler |
+| Barkod okuma | Sekmelerin üstünde tam ekran açılır; kamera görüntüsü ve barkod çerçevesi | Sonuç; ürün bulunamazsa Ana kabuk |
+| Sonuç | Sekmelerin üstünde tam ekran açılır; renkli durum, riskli maddeler ve nedenleri, "Ambalajı kendiniz de kontrol edin" uyarısı | Geri ile önceki ekran (Ana sayfa veya Geçmiş) |
+| Geçmiş (sekme) | Tarama satırları (tarih, ürün, renk) | Sonuç |
 
-Akış: Giriş ↔ Hesap oluştur; Giriş → Ana ekran → (Etiket tara | Barkod okuma) → Sonuç → Ana ekran; Ana ekran → Profil → Ana ekran; Ana ekran → Geçmiş → Sonuç → Geçmiş
+Akış: Giriş ↔ Hesap oluştur; Giriş → Ana kabuk; Ana kabuk içinde Ana sayfa | Geçmiş | Profil sekmeleri arasında alt çubukla geçilir; Ana sayfa → (Etiket tara | Barkod okuma) → Sonuç → geri → Ana sayfa; Geçmiş → Sonuç → geri → Geçmiş; Çıkış (üst şeritte solda) → Giriş
 
 ## 4. Kullanıcı senaryoları
 
@@ -104,6 +105,7 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 - Sonraki sürümlerde yabancı diller ve yurt dışı ürünleri eklenecek; bu yüzden ekran metinleri ve sözlük, başka dil eklenebilecek şekilde hazırlanacak.
 - Kural tabanlı sonuç yeterince iyi çıkmazsa, kullanıcı bilgisi ile ürün bilgisini karşılaştırıp daha samimi açıklama yazan bir yapay zeka modeli eklenebilir. Eklenirse bu belge güncellenir, değişiklik günlüğüne yazılır ve öğretim elemanına bildirilir; yapay zekanın sözlüğün verdiği uyarıyı gizlememesi varsayılmıştır.
 - Sunucu olmadığı için şifresini unutan kullanıcının hesabı sıfırlanamaz; aynı kullanıcı adıyla ikinci hesap açılamaz (varsayım).
+- Kullanıcı adı büyük/küçük harfe duyarsızdır (Türkçe kurala göre), baş ve sondaki boşluklar silinir, en az 3 karakter olmalıdır; şifre en az 6 karakter olmalıdır (varsayım).
 - Seçilen diğer hassasiyetler (lupin, mısır şurubu, palm yağı, kafein, nitrit, mayalar, kakao, mantar, koşer, pesketaryen ve diğerleri) sonraki sürümde eklenecek; sözlük buna açık tutulacak.
 - Open Food Facts'te Türkiye ürünlerinin bir kısmı yok ya da eksik olabilir; bu durumda kullanıcı etiket taramasına yönlendirilir.
 
@@ -112,3 +114,4 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 | Sürüm | Tarih | Ne değişti? | Neden? |
 
 | 1.0 | 10.12.2026 | İlk sürüm | - |
+| 1.1 | 16.12.2026 | Ana ekran alt sekme çubuklu yapıya geçti; Profil ve Geçmiş sekme oldu; Çıkış üst şeridin solunda; Profil'de Kaydet bildirim gösterir; hesap kuralları netleşti | Kullanıcı tercihi, daha modern gezinme |
