@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Okibi is a BLP211 (Mobil Programlama) final project: a Flutter app that checks packaged-food ingredient lists against the user's allergy/diet sensitivities and shows green / yellow / red with reasons. **`SPEC.md` is the contract** — features not written there must not be added; if something has to change, update SPEC.md (and its change log, section 9) first. `docs/PLAN.md` is the step-by-step build plan (Adım 0–12) and the target architecture.
 
-Current state: Adım 1 done (project scaffold, VS Code setup, GitHub). `lib/main.dart` is still the counter template with the user's chosen dark purple seed color (`Color.fromARGB(255, 57, 4, 69)`). Next is Adım 2 (screen skeletons and navigation).
+Current state: Adım 1 done (project scaffold, VS Code setup, GitHub). `lib/main.dart` is still the counter template. Theme lives in `lib/app_theme.dart`: the user's dark purple (`0xFF390445`) is an accent only, on neutral easy-on-the-eyes surfaces; result colors use `AppColors.safe/caution/danger` (+ `…Bg`). Use these instead of hard-coded colors. Next is Adım 2 (screen skeletons and navigation).
 
 ## Commands
 
