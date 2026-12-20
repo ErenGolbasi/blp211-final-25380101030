@@ -8,7 +8,7 @@
     {
       "id": "gluten",
       "description": "gluten içerir",
-      "keywords": ["buğday un", "buğday", "arpa", "çavdar", "yulaf", "gluten", "irmik", "irmiğ", "bulgur", "malt", "kavılca", "seitan", "kuskus", "şehriye", "tritikale"],
+      "keywords": ["buğday un", "buğday", "arpa", "çavdar", "yulaf", "gluten", "irmik", "irmiğ", "bulgur", "malt", "kavılca", "seitan", "kuskus", "şehriye", "tritikale", "kamut", "spelt", "siyez"],
       "eCodes": [],
       "suspicious": ["un", "nişasta", "kepek", "kepeğ"],
       "exceptions": ["maltodekstrin", "maltitol", "maltoz", "mısır nişasta", "patates nişasta", "pirinç nişasta", "arpacık", "mısır un", "pirinç un", "nohut un", "patates un", "karabuğday un"]
@@ -40,10 +40,10 @@
     {
       "id": "tree_nuts",
       "description": "ağaç kuruyemişi içerir",
-      "keywords": ["fındık", "fındığ", "ceviz", "badem", "antep fıstık", "antep fıstığ", "kaju", "kestane", "pekan", "makadamya", "pistachio"],
+      "keywords": ["fındık", "fındığ", "ceviz", "badem", "antep fıstık", "antep fıstığ", "kaju", "pekan", "pikan", "makadamya", "macadamia", "sert kabuklu", "pistachio"],
       "eCodes": [],
-      "suspicious": ["fıstık", "fıstığ", "pralin", "nugat", "nugad", "gianduja"],
-      "exceptions": ["hindistan cevizi"]
+      "suspicious": ["fıstık", "fıstığ", "kestane", "pralin", "nugat", "nugad", "gianduja"],
+      "exceptions": ["hindistan cevizi", "su kestane", "deniz kestane"]
     },
     {
       "id": "soy",
@@ -63,11 +63,11 @@
     },
     {
       "id": "fish_shellfish",
-      "description": "balık veya kabuklu deniz ürünü içerir",
-      "keywords": ["balık", "balığ", "ançüez", "hamsi", "somon", "sardalya", "uskumru", "morina", "levrek", "levreğ", "çipura", "karides", "yengeç", "yengec", "midye", "istiridye", "kalamar", "ahtapot", "ahtapod", "ıstakoz", "kerevit", "kerevid", "surimi", "kabuklu deniz", "deniz ürün"],
+      "description": "balık, kabuklu veya yumuşakça içerir",
+      "keywords": ["balık", "balığ", "ançüez", "hamsi", "somon", "sardalya", "uskumru", "morina", "levrek", "levreğ", "çipura", "karides", "yengeç", "yengec", "midye", "istiridye", "kalamar", "ahtapot", "ahtapod", "ıstakoz", "kerevit", "kerevid", "surimi", "kabuklu deniz", "kabuklular", "deniz ürün", "yumuşakça", "salyangoz", "deniz tarağ", "lobster"],
       "eCodes": [],
       "suspicious": ["worcester", "omega"],
-      "exceptions": []
+      "exceptions": ["sert kabuklu"]
     },
     {
       "id": "mustard_celery",

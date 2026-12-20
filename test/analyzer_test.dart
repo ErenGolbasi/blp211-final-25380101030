@@ -267,4 +267,47 @@ void main() {
       expect(st('soya lesitini, şeker, kakao', {'soy'}), ResultStatus.danger);
     });
   });
+
+  // Tarım ve Orman Bakanlığı / Gıda Etiketleme Yönetmeliği Ek-1'deki
+  // 14 alerjenden bu sürümdeki hassasiyetlere girenler.
+  group('yönetmelik alerjen listesi', () {
+    ResultStatus st(String t, Set<String> ids) => r(t, ids).status;
+
+    test('gluten içeren tahıllar: kamut, spelt, siyez', () {
+      expect(st('kamut unu, şeker, tuz', {'gluten'}), ResultStatus.danger);
+      expect(st('spelt unu, şeker, tuz', {'gluten'}), ResultStatus.danger);
+      expect(st('siyez bulguru, su, tuz', {'gluten'}), ResultStatus.danger);
+    });
+
+    test('sert kabuklu meyveler', () {
+      for (final text in [
+        'pikan cevizi, şeker, tuz',
+        'macadamia, şeker, tuz',
+        'brezilya fındığı, şeker, tuz',
+        'Sert kabuklu meyveler, şeker, tuz',
+      ]) {
+        expect(st(text, {'tree_nuts'}), ResultStatus.danger, reason: text);
+      }
+      // "Sert kabuklu" balık/kabuklu deniz ürünü sayılmaz.
+      expect(st('Sert kabuklular, şeker, tuz', {'fish_shellfish'}),
+          ResultStatus.safe);
+    });
+
+    test('kestane yasal listede yok: sarı', () {
+      expect(st('kestane püresi, şeker, su', {'tree_nuts'}),
+          ResultStatus.caution);
+      expect(st('su kestanesi, şeker, tuz', {'tree_nuts'}), ResultStatus.safe);
+    });
+
+    test('kabuklular ve yumuşakçalar', () {
+      for (final text in [
+        'Kabuklular ve ürünleri, tuz, su',
+        'salyangoz, tuz, su, sarımsak',
+        'deniz tarağı, tuz, su, limon',
+        'Yumuşakçalar, tuz, su, limon',
+      ]) {
+        expect(st(text, {'fish_shellfish'}), ResultStatus.danger, reason: text);
+      }
+    });
+  });
 }
