@@ -82,7 +82,7 @@ void main() {
       const Finding('vegan', FindingKind.suspicious, 'e472'),
     ]);
     final res2 = r('kod e4710 şeker tuz', {'vegan'});
-    expect(res2.findings.where((f) => f.matchedText == 'e471'), isEmpty);
+    expect(res2.findings, isEmpty);
   });
 
   test('başka hassasiyet seçiliyse bulgu yok', () {
@@ -147,6 +147,17 @@ void main() {
     final rep = r('süt, şeker, süt tozu, süt', {'lactose'});
     final texts = rep.findings.map((f) => '${f.kind}${f.matchedText}').toList();
     expect(texts.toSet().length, texts.length);
+  });
+
+  test('ondalık nokta cümleyi bölmez', () {
+    final res = r(
+        'İçindekiler: kakao (%10.5), buğday unu, şeker, eser miktarda süt içerebilir',
+        {'gluten', 'lactose'});
+    expect(res.status, ResultStatus.danger);
+    expect(res.findings,
+        contains(const Finding('gluten', FindingKind.definite, 'buğday unu')));
+    expect(res.findings,
+        contains(const Finding('lactose', FindingKind.trace, 'süt')));
   });
 
   test('5000 karakter hızlı', () {

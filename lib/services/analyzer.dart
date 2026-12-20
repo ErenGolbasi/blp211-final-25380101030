@@ -26,6 +26,8 @@ String foldTurkish(String s) {
 final RegExp _wordPattern = RegExp(r'[0-9a-zçğıöşü]+');
 final RegExp _letterPattern = RegExp(r'[a-zçğıöşü]');
 final RegExp _eCodeInText = RegExp(r'\be[\s\-]?(\d{3,4}[a-z]?)\b');
+// Cümle sonu: . ; ! ? — ama iki rakam arasındaki nokta (10.5) ondalıktır, bölmez.
+final RegExp _sentenceBreak = RegExp(r'(?<!\d)\.|\.(?!\d)|[;!?]');
 final RegExp _eCodeShape = RegExp(r'^e\d{3,4}[a-z]?$');
 
 /// Metindeki tek bir kelime ve konumu.
@@ -111,7 +113,7 @@ class Analyzer {
   /// Cümle (. ; ! ?) → bölüm (,) → kelime sırasıyla ayırır.
   List<_Word> _splitIntoWords(String text) {
     final words = <_Word>[];
-    final sentences = text.split(RegExp(r'[.;!?]'));
+    final sentences = text.split(_sentenceBreak);
     for (var s = 0; s < sentences.length; s++) {
       final segments = sentences[s].split(',');
       for (var g = 0; g < segments.length; g++) {
