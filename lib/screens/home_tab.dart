@@ -1,10 +1,12 @@
 // Ana sayfa sekmesi: karşılama ve tarama düğmeleri.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
 import '../services/auth_service.dart';
 import 'barcode_screen.dart';
+import 'dev_analyze_screen.dart';
 import 'result_screen.dart';
 
 class HomeTab extends StatelessWidget {
@@ -39,6 +41,16 @@ class HomeTab extends StatelessWidget {
             onPressed: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => const BarcodeScreen())),
           ),
+          // Yalnızca debug sürümünde görünür.
+          if (kDebugMode) ...[
+            const SizedBox(height: 12),
+            TextButton.icon(
+              icon: const Icon(Icons.science_outlined),
+              label: const Text(AppStrings.devTryText),
+              onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const DevAnalyzeScreen())),
+            ),
+          ],
         ],
       ),
     );

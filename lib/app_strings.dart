@@ -1,3 +1,4 @@
+import 'models/analysis.dart';
 import 'models/sensitivity.dart';
 
 // Uygulamadaki bütün Türkçe yazılar burada durur; ekranlar buradan okur.
@@ -48,6 +49,18 @@ class AppStrings {
   static const String sampleResultTitle = 'Uygun değil';
   static const String sampleResultDetail = 'Buğday unu: gluten içerir.';
 
+  // Analiz sonucu ve geliştirme deneme sayfası.
+  static const String unreadableText =
+      'Metin okunamadı ya da çok kısa, etiketi yeniden çekin.';
+  static const String noSensitivitiesSelected =
+      'Profilde hassasiyet seçilmedi';
+  static const String devTryText = 'Metni dene (geliştirme)';
+  static const String analyze = 'Analiz et';
+  static const String pasteIngredients = 'İçindekiler metnini yapıştırın';
+  static const String resultSafe = 'Uygun görünüyor';
+  static const String resultCaution = 'Dikkat';
+  static const String resultDanger = 'Uygun değil';
+
   // Geçmiş sekmesindeki örnek satırlar: ürün adı ve tarih.
   static const String historyProduct1 = 'Çikolatalı bisküvi';
   static const String historyDate1 = '14 Aralık 2026';
@@ -78,4 +91,39 @@ class AppStrings {
     Sensitivity('azo_dyes', 'Azo boyalar'),
     Sensitivity('msg', 'MSG'),
   ];
+
+  // Kimliğe karşılık gelen Türkçe hassasiyet adı; bulunmazsa kimliğin kendisi.
+  static String _sensitivityName(String id) {
+    for (final s in sensitivities) {
+      if (s.id == id) return s.name;
+    }
+    return id;
+  }
+
+  // İlk harfi Türkçe kurala göre büyütür: i → İ, ı → I.
+  static String _capitalize(String text) {
+    if (text.isEmpty) return text;
+    final first = text[0];
+    final upper = first == 'i'
+        ? 'İ'
+        : first == 'ı'
+            ? 'I'
+            : first.toUpperCase();
+    return upper + text.substring(1);
+  }
+
+  // Bir bulguyu kullanıcıya gösterilecek tek cümleye çevirir.
+  // description: sözlükteki kuralın açıklaması (ör. "gluten içerir").
+  static String describeFinding(Finding f, String description) {
+    final word = _capitalize(f.matchedText);
+    final name = _sensitivityName(f.sensitivityId);
+    switch (f.kind) {
+      case FindingKind.definite:
+        return '$word: $description.';
+      case FindingKind.trace:
+        return '$word: eser miktarda bulunabilir ($name).';
+      case FindingKind.suspicious:
+        return '$word: kaynağı belirtilmemiş, $name için uygun olmayabilir.';
+    }
+  }
 }

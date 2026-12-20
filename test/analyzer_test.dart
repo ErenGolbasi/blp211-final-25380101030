@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:okibi/app_strings.dart';
 import 'package:okibi/models/analysis.dart';
 import 'package:okibi/models/dictionary.dart';
 import 'package:okibi/models/result_status.dart';
@@ -167,5 +168,34 @@ void main() {
         {'gluten', 'lactose', 'vegan', 'halal', 'msg', 'azo_dyes'});
     sw.stop();
     expect(sw.elapsedMilliseconds, lessThan(200));
+  });
+
+  group('describeFinding', () {
+    test('kesin, iz ve şüpheli cümleleri', () {
+      expect(
+          AppStrings.describeFinding(
+              const Finding('gluten', FindingKind.definite, 'buğday unu'),
+              'gluten içerir'),
+          'Buğday unu: gluten içerir.');
+      expect(
+          AppStrings.describeFinding(
+              const Finding('lactose', FindingKind.trace, 'süt'), 'x'),
+          'Süt: eser miktarda bulunabilir (Laktoz).');
+      expect(
+          AppStrings.describeFinding(
+              const Finding('halal', FindingKind.suspicious, 'jelatin'), 'x'),
+          'Jelatin: kaynağı belirtilmemiş, Helal için uygun olmayabilir.');
+    });
+
+    test('Türkçe büyük harf: ı -> I, i -> İ', () {
+      expect(
+          AppStrings.describeFinding(
+              const Finding('gluten', FindingKind.definite, 'ıhlamur'), 'd'),
+          'Ihlamur: d.');
+      expect(
+          AppStrings.describeFinding(
+              const Finding('gluten', FindingKind.definite, 'irmik'), 'd'),
+          'İrmik: d.');
+    });
   });
 }
