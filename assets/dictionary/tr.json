@@ -64,7 +64,7 @@
     {
       "id": "fish_shellfish",
       "description": "balık veya kabuklu deniz ürünü içerir",
-      "keywords": ["balık", "balığ", "ançüez", "hamsi", "somon", "sardalya", "uskumru", "morina", "levrek", "levreğ", "çipura", "karides", "yengeç", "yengec", "midye", "istiridye", "kalamar", "ahtapot", "ıstakoz", "kerevit", "kerevid", "surimi", "kabuklu deniz", "deniz ürün"],
+      "keywords": ["balık", "balığ", "ançüez", "hamsi", "somon", "sardalya", "uskumru", "morina", "levrek", "levreğ", "çipura", "karides", "yengeç", "yengec", "midye", "istiridye", "kalamar", "ahtapot", "ahtapod", "ıstakoz", "kerevit", "kerevid", "surimi", "kabuklu deniz", "deniz ürün"],
       "eCodes": [],
       "suspicious": ["worcester", "omega"],
       "exceptions": []
@@ -88,17 +88,17 @@
     {
       "id": "vegan",
       "description": "hayvansal kaynaklıdır",
-      "keywords": ["süt", "yumurta", "bal", "peynir", "yoğurt", "yoğurd", "tereyağ", "krema", "kaymak", "kaymağ", "kazein", "whey", "laktoz", "jelatin", "kolajen", "karmin", "şellak", "şellağ", "lanolin", "balmumu", "arı sütü", "dana", "tavuk", "tavuğ", "sığır", "kuzu", "hindi", "domuz", "jambon", "sucuk", "sucuğ", "sosis", "salam", "pastırma", "balık", "balığ", "karides", "midye", "kalamar", "ahtapot", "ançüez", "hamsi", "somon", "et suyu", "et özü", "et tozu"],
+      "keywords": ["süt", "yumurta", "bal", "peynir", "yoğurt", "yoğurd", "tereyağ", "krema", "kaymak", "kaymağ", "kazein", "whey", "laktoz", "jelatin", "kolajen", "karmin", "şellak", "şellağ", "lanolin", "balmumu", "arı sütü", "dana", "tavuk", "tavuğ", "sığır", "kuzu", "hindi", "domuz", "jambon", "sucuk", "sucuğ", "sosis", "salam", "pastırma", "balık", "balığ", "karides", "midye", "kalamar", "ahtapot", "ahtapod", "ançüez", "hamsi", "somon", "et suyu", "et özü", "et tozu"],
       "eCodes": ["e120", "e441", "e542", "e901", "e904", "e913", "e966"],
-      "suspicious": ["e471", "e472", "e422", "mono ve digliserit", "digliserit", "digliserid", "gliserin", "e570", "e631", "e627", "e635"],
+      "suspicious": ["e471", "e472", "e422", "mono ve digliserit", "mono ve digliserid", "digliserit", "digliserid", "gliserin", "e570", "e631", "e627", "e635"],
       "exceptions": ["sütun", "balsamik", "balon", "balkabağı", "hindistan"]
     },
     {
       "id": "vegetarian",
       "description": "et veya balık kaynaklıdır",
-      "keywords": ["dana", "tavuk", "tavuğ", "sığır", "kuzu", "hindi", "domuz", "jambon", "sucuk", "sucuğ", "sosis", "salam", "pastırma", "balık", "balığ", "karides", "midye", "kalamar", "ahtapot", "ançüez", "hamsi", "somon", "jelatin", "kolajen", "et suyu", "et özü", "et tozu"],
+      "keywords": ["dana", "tavuk", "tavuğ", "sığır", "kuzu", "hindi", "domuz", "jambon", "sucuk", "sucuğ", "sosis", "salam", "pastırma", "balık", "balığ", "karides", "midye", "kalamar", "ahtapot", "ahtapod", "ançüez", "hamsi", "somon", "jelatin", "kolajen", "et suyu", "et özü", "et tozu"],
       "eCodes": ["e120", "e441", "e542"],
-      "suspicious": ["e471", "e472", "e422", "mono ve digliserit", "digliserit", "digliserid", "gliserin", "e570", "e631", "e627", "e635", "peynir mayası", "pepsin"],
+      "suspicious": ["e471", "e472", "e422", "mono ve digliserit", "mono ve digliserid", "digliserit", "digliserid", "gliserin", "e570", "e631", "e627", "e635", "peynir mayası", "pepsin"],
       "exceptions": ["hindistan"]
     },
     {
