@@ -28,15 +28,27 @@ final RegExp _letterPattern = RegExp(r'[a-zçğıöşü]');
 final RegExp _eCodeInText = RegExp(r'\be[\s\-]?(\d{3,4}[a-z]?)\b');
 // Cümle sonu: . ; ! ? — ama iki rakam arasındaki nokta (10.5) ondalıktır, bölmez.
 final RegExp _sentenceBreak = RegExp(r'(?<!\d)\.|\.(?!\d)|[;!?]');
+// Bir satırı parçalarken: kelime, virgül (bölüm sonu) ya da cümle sonu.
+final RegExp _token = RegExp('[0-9a-zçğıöşü]+|,|${_sentenceBreak.pattern}');
+// "gluten ve laktoz içermez" gibi sayımlarda bağlaçlar.
+const _connectors = {'ve', 'veya', 'ile'};
 final RegExp _eCodeShape = RegExp(r'^e\d{3,4}[a-z]?$');
 
 /// Metindeki tek bir kelime ve konumu.
 class _Word {
-  const _Word(this.original, this.folded, this.sentence, this.segment);
+  const _Word(this.original, this.folded, this.sentence, this.segment, this.line);
   final String original; // küçük harfli, Türkçe harfli
   final String folded; // harfsiz kopya (eşleştirme bunun üzerinde)
   final int sentence; // kaçıncı cümle
   final int segment; // cümle içinde kaçıncı virgül bölümü
+  final int line; // metinde kaçıncı satır
+}
+
+/// Bir cümlede "içerebilir" bölgesinin başlangıcı (satır + virgül bölümü).
+class _TraceStart {
+  const _TraceStart(this.line, this.segment);
+  final int line;
+  final int segment;
 }
 
 /// Sözlükten gelen aranacak bir ifade.
@@ -63,13 +75,17 @@ class Analyzer {
         _negationSuffixes = dictionary.negationSuffixes
             .map((w) => foldTurkish(turkishLower(w)))
             .toList(),
-        _marker = foldTurkish(turkishLower(dictionary.ingredientsMarker));
+        _marker = foldTurkish(turkishLower(dictionary.ingredientsMarker)) {
+    // Olumsuzluk sayımında başka hassasiyetlerin ifadeleri de tanınsın diye hepsi toplanır.
+    _allPhrases = [for (final rule in dictionary.sensitivities) ..._phrasesOf(rule)];
+  }
 
   final Dictionary dictionary;
   final List<List<String>> _traceWords;
   final Set<String> _negationWords;
   final List<String> _negationSuffixes;
   final String _marker;
+  late final List<_Phrase> _allPhrases;
 
   AnalysisResult analyze(String text, Set<String> selectedIds) {
     final words = _splitIntoWords(_prepare(text));
@@ -101,25 +117,31 @@ class Analyzer {
 
   // ---- 1. Hazırla ----
 
-  /// Küçük harf, satır sonu → boşluk, "E 471"/"E-471" → "e471".
+  /// Küçük harf, "E 471"/"E-471" → "e471". Satır sonları kalır (satır numarası için).
   String _prepare(String text) {
-    var t = turkishLower(text).replaceAll(RegExp(r'[\r\n\t]'), ' ');
+    var t = turkishLower(text).replaceAll(RegExp(r'[\r\t]'), ' ');
     t = t.replaceAllMapped(_eCodeInText, (m) => 'e${m[1]}');
     return t.replaceAll(RegExp(r' +'), ' ').trim();
   }
 
   // ---- 2. Böl ----
 
-  /// Cümle (. ; ! ?) → bölüm (,) → kelime sırasıyla ayırır.
+  /// Satır satır gezer; kelimeleri, virgülü (yeni bölüm) ve cümle sonunu (yeni cümle) ayırır.
   List<_Word> _splitIntoWords(String text) {
     final words = <_Word>[];
-    final sentences = text.split(_sentenceBreak);
-    for (var s = 0; s < sentences.length; s++) {
-      final segments = sentences[s].split(',');
-      for (var g = 0; g < segments.length; g++) {
-        for (final m in _wordPattern.allMatches(segments[g])) {
-          final original = m[0]!;
-          words.add(_Word(original, foldTurkish(original), s, g));
+    var sentence = 0;
+    var segment = 0;
+    final lines = text.split('\n');
+    for (var line = 0; line < lines.length; line++) {
+      for (final m in _token.allMatches(lines[line])) {
+        final token = m[0]!;
+        if (token == ',') {
+          segment++;
+        } else if (_wordPattern.hasMatch(token)) {
+          words.add(_Word(token, foldTurkish(token), sentence, segment, line));
+        } else {
+          sentence++; // . ; ! ?
+          segment = 0;
         }
       }
     }
@@ -136,45 +158,43 @@ class Analyzer {
 
   // ---- "içerebilir" bölgesi ----
 
-  /// Her cümle için, o cümlede hangi bölümden itibaren "iz" bölgesi başlar.
-  /// Cümlede iz uyarısı yoksa kayıt olmaz.
-  Map<int, int> _traceRegionStarts(List<_Word> words) {
-    final result = <int, int>{};
+  /// Her cümle için "iz" bölgesinin başlangıcı. Cümlede uyarı yoksa kayıt olmaz.
+  /// Bölge: uyarı kelimesinin satırının başından cümle sonuna kadar.
+  /// Cümlede "içindekiler" de varsa daha dar: uyarının virgül bölümünden başlar.
+  Map<int, _TraceStart> _traceRegionStarts(List<_Word> words) {
+    final firstTrace = <int, _Word>{};
     final hasMarker = <int>{};
     for (var i = 0; i < words.length; i++) {
       final w = words[i];
       if (w.folded.startsWith(_marker)) hasMarker.add(w.sentence);
-      if (result.containsKey(w.sentence)) continue;
-      for (final tw in _traceWords) {
-        if (_phraseMatchesAt(tw, words, i)) {
-          result[w.sentence] = w.segment;
-          break;
-        }
+      if (firstTrace.containsKey(w.sentence)) continue;
+      if (_traceWords.any((tw) => _phraseMatchesAt(tw, words, i))) {
+        firstTrace[w.sentence] = w;
       }
     }
-    // İçindekiler de geçiyorsa bölge ilk uyarının bölümünden başlar; yoksa cümlenin tamamı.
     return {
-      for (final e in result.entries)
-        e.key: hasMarker.contains(e.key) ? e.value : 0,
+      for (final e in firstTrace.entries)
+        e.key: _TraceStart(e.value.line, hasMarker.contains(e.key) ? e.value.segment : 0),
     };
   }
 
   // ---- 3-7. Eşleştir, ele, tür ver ----
 
   List<Finding> _findForRule(
-      SensitivityRule rule, List<_Word> words, Map<int, int> traceStart) {
+      SensitivityRule rule, List<_Word> words, Map<int, _TraceStart> traceStart) {
     final used = List<bool>.filled(words.length, false);
-    final exceptions = rule.exceptions.map(_splitFolded).toList();
+    final exceptions = rule.exceptions.map(_splitLower).toList();
     final blocked = _blockedWords(words, exceptions);
     final matches = <_Match>[];
 
-    for (final phrase in _phrasesOf(rule)) {
+    final ownPhrases = _phrasesOf(rule);
+    for (final phrase in ownPhrases) {
       final k = phrase.words.length;
       for (var i = 0; i + k <= words.length; i++) {
         if (!_phraseFits(phrase, words, i)) continue;
         if (_anyOf(used, i, k) || _anyOf(blocked, i, k)) continue;
         _mark(used, i, k);
-        if (_isNegated(phrase, words, i)) continue; // olumsuz: bulgu yok ama kelimeler harcandı
+        if (_isNegated(phrase, words, i, ownPhrases)) continue; // olumsuz: bulgu yok ama kelimeler harcandı
         matches.add(_Match(i, k, phrase));
       }
     }
@@ -217,7 +237,7 @@ class Analyzer {
     for (final ex in exceptions) {
       if (ex.isEmpty) continue;
       for (var i = 0; i + ex.length <= words.length; i++) {
-        if (_phraseMatchesAt(ex, words, i)) _mark(blocked, i, ex.length);
+        if (_phraseMatchesAt(ex, words, i, unfolded: true)) _mark(blocked, i, ex.length);
       }
     }
     return blocked;
@@ -230,41 +250,67 @@ class Analyzer {
   }
 
   /// Her ifade kelimesi, ilgili metin kelimesinin başındaysa (aynı cümlede) doğru.
-  bool _phraseMatchesAt(List<String> phrase, List<_Word> words, int i) {
+  /// unfolded: true ise harfsiz kopya yerine Türkçe harfli kelimeyle karşılaştırır (istisnalar).
+  bool _phraseMatchesAt(List<String> phrase, List<_Word> words, int i,
+      {bool unfolded = false}) {
     if (phrase.isEmpty || i + phrase.length > words.length) return false;
     for (var j = 0; j < phrase.length; j++) {
       final w = words[i + j];
       if (w.sentence != words[i].sentence) return false;
-      if (!w.folded.startsWith(phrase[j])) return false;
+      if (!(unfolded ? w.original : w.folded).startsWith(phrase[j])) return false;
     }
     return true;
   }
 
   /// "glutensiz" gibi ek ya da "içermez" gibi sonraki kelime olumsuzluk mu?
-  bool _isNegated(_Phrase phrase, List<_Word> words, int start) {
+  bool _isNegated(_Phrase phrase, List<_Word> words, int start, List<_Phrase> own) {
     final last = start + phrase.words.length - 1;
-    final lastWord = words[last].folded;
     if (!phrase.isCode) {
       final stem = phrase.words.last;
       for (final suffix in _negationSuffixes) {
-        if (lastWord.startsWith('$stem$suffix')) return true;
+        if (words[last].folded.startsWith('$stem$suffix')) return true;
       }
     }
-    for (var j = last + 1; j <= last + 3 && j < words.length; j++) {
-      if (words[j].sentence != words[last].sentence ||
-          words[j].segment != words[last].segment) {
-        break;
+    // Eşleşmeden sonra en çok 3 kelime (aynı virgül bölümünde) olumsuzluk aranır.
+    // Araya yalnızca bağlaç ("ve") ya da başka bir alerjen ifadesi girebilir; başka kelime
+    // girerse olumsuzluk başka bir şeyi kapsıyordur ("süt tozu, koruyucu içermez").
+    var afterConnector = false;
+    var j = last + 1;
+    while (j <= last + 3 && j < words.length) {
+      final w = words[j];
+      if (w.sentence != words[last].sentence || w.segment != words[last].segment) break;
+      if (_negationWords.contains(w.folded)) return true;
+      if (_connectors.contains(w.folded)) {
+        afterConnector = true;
+        j++;
+        continue;
       }
-      if (_negationWords.contains(words[j].folded)) return true;
+      // Bağlaçtan sonra her hassasiyetin ifadesi sayılır ("gluten ve laktoz içermez").
+      final skip = _phraseLengthAt(afterConnector ? _allPhrases : own, words, j);
+      if (skip == 0) break;
+      afterConnector = false;
+      j += skip;
     }
     return false;
   }
 
-  FindingKind _kindOf(_Match m, List<_Word> words, Map<int, int> traceStart) {
+  /// j. kelimede başlayan ilk ifadenin uzunluğu; yoksa 0.
+  int _phraseLengthAt(List<_Phrase> phrases, List<_Word> words, int j) {
+    for (final p in phrases) {
+      if (j + p.words.length <= words.length && _phraseFits(p, words, j)) {
+        return p.words.length;
+      }
+    }
+    return 0;
+  }
+
+  FindingKind _kindOf(_Match m, List<_Word> words, Map<int, _TraceStart> traceStart) {
     if (m.phrase.kind == FindingKind.suspicious) return FindingKind.suspicious;
     final first = words[m.start];
     final from = traceStart[first.sentence];
-    if (from != null && first.segment >= from) return FindingKind.trace;
+    if (from != null && first.line >= from.line && first.segment >= from.segment) {
+      return FindingKind.trace;
+    }
     return FindingKind.definite;
   }
 
@@ -275,6 +321,11 @@ class Analyzer {
         .allMatches(foldTurkish(turkishLower(phrase)))
         .map((m) => m[0]!)
         .toList();
+  }
+
+  /// Türkçe küçük harfli ama harfsizleştirilmemiş kelimeler (istisnalar için).
+  static List<String> _splitLower(String phrase) {
+    return _wordPattern.allMatches(turkishLower(phrase)).map((m) => m[0]!).toList();
   }
 
   bool _anyOf(List<bool> flags, int start, int length) {

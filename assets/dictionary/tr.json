@@ -1,7 +1,7 @@
 {
   "language": "tr",
   "ingredientsMarker": "içindekiler",
-  "traceWords": ["içerebil", "eser miktar", "bulunabil", "iz miktar"],
+  "traceWords": ["içerebil", "eser miktar", "bulunabil", "iz miktar", "tesis", "aynı hat", "üretim hatt"],
   "negationWords": ["içermez", "içermemektedir", "içermeyen", "yoktur", "bulunmaz", "bulunmamaktadır"],
   "negationSuffixes": ["siz", "sız", "suz", "süz"],
   "sensitivities": [
@@ -11,7 +11,7 @@
       "keywords": ["buğday un", "buğday", "arpa", "çavdar", "yulaf", "gluten", "irmik", "irmiğ", "bulgur", "malt", "kavılca", "seitan", "kuskus", "şehriye", "tritikale"],
       "eCodes": [],
       "suspicious": ["un", "nişasta", "kepek", "kepeğ"],
-      "exceptions": ["maltodekstrin", "maltitol", "maltoz", "mısır nişasta", "patates nişasta", "pirinç nişasta"]
+      "exceptions": ["maltodekstrin", "maltitol", "maltoz", "mısır nişasta", "patates nişasta", "pirinç nişasta", "arpacık", "mısır un", "pirinç un", "nohut un", "patates un", "karabuğday un"]
     },
     {
       "id": "lactose",
@@ -19,7 +19,7 @@
       "keywords": ["süt", "laktoz", "peynir altı suyu", "peynir", "yoğurt", "yoğurd", "krema", "tereyağ", "kaymak", "kaymağ", "kazein", "whey", "kefir", "ayran", "laktalbümin", "laktoglobülin"],
       "eCodes": [],
       "suspicious": [],
-      "exceptions": ["sütun"]
+      "exceptions": ["sütun", "hindistan cevizi süt", "kakao tereyağ"]
     },
     {
       "id": "egg",
@@ -27,7 +27,7 @@
       "keywords": ["yumurta", "albümin", "ovalbümin", "ovomukoid", "lizozim", "mayonez"],
       "eCodes": ["e1105"],
       "suspicious": ["lesitin", "e322"],
-      "exceptions": []
+      "exceptions": ["soya lesitin", "ayçiçek lesitin"]
     },
     {
       "id": "peanut",
@@ -51,7 +51,7 @@
       "keywords": ["soya", "soja", "edamame", "tofu", "tempeh", "miso"],
       "eCodes": [],
       "suspicious": ["lesitin", "e322", "bitkisel protein"],
-      "exceptions": []
+      "exceptions": ["ayçiçek lesitin"]
     },
     {
       "id": "sesame",
@@ -91,7 +91,7 @@
       "keywords": ["süt", "yumurta", "bal", "peynir", "yoğurt", "yoğurd", "tereyağ", "krema", "kaymak", "kaymağ", "kazein", "whey", "laktoz", "jelatin", "kolajen", "karmin", "şellak", "şellağ", "lanolin", "balmumu", "arı sütü", "dana", "tavuk", "tavuğ", "sığır", "kuzu", "hindi", "domuz", "jambon", "sucuk", "sucuğ", "sosis", "salam", "pastırma", "balık", "balığ", "karides", "midye", "kalamar", "ahtapot", "ahtapod", "ançüez", "hamsi", "somon", "et suyu", "et özü", "et tozu"],
       "eCodes": ["e120", "e441", "e542", "e901", "e904", "e913", "e966"],
       "suspicious": ["e471", "e472", "e422", "mono ve digliserit", "mono ve digliserid", "digliserit", "digliserid", "gliserin", "e570", "e631", "e627", "e635"],
-      "exceptions": ["sütun", "balsamik", "balon", "balkabağı", "hindistan"]
+      "exceptions": ["sütun", "balsamik", "balon", "balkabağı", "hindistan", "salamura", "baldo", "balzamik", "hindiba", "hindistan cevizi süt", "kakao tereyağ"]
     },
     {
       "id": "vegetarian",
@@ -99,7 +99,7 @@
       "keywords": ["dana", "tavuk", "tavuğ", "sığır", "kuzu", "hindi", "domuz", "jambon", "sucuk", "sucuğ", "sosis", "salam", "pastırma", "balık", "balığ", "karides", "midye", "kalamar", "ahtapot", "ahtapod", "ançüez", "hamsi", "somon", "jelatin", "kolajen", "et suyu", "et özü", "et tozu"],
       "eCodes": ["e120", "e441", "e542"],
       "suspicious": ["e471", "e472", "e422", "mono ve digliserit", "mono ve digliserid", "digliserit", "digliserid", "gliserin", "e570", "e631", "e627", "e635", "peynir mayası", "pepsin"],
-      "exceptions": ["hindistan"]
+      "exceptions": ["hindistan", "salamura", "hindiba"]
     },
     {
       "id": "halal",

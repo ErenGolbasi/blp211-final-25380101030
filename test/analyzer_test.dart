@@ -131,8 +131,9 @@ void main() {
   });
 
   test('satır sonu, büyük harf, parantez, tekrar', () {
-    expect(r('Şeker, kakao. Eser miktarda\nsüt içerebilir.', {'lactose'}).status,
-        ResultStatus.caution);
+    final nl = r('Şeker, kakao. Eser miktarda\nsüt içerebilir.', {'lactose'});
+    expect(nl.status, ResultStatus.caution);
+    expect(nl.findings, [const Finding('lactose', FindingKind.trace, 'süt')]);
     expect(r('İÇİNDEKİLER: BUĞDAY UNU, ŞEKER', {'gluten'}).status,
         ResultStatus.danger);
 
@@ -196,6 +197,74 @@ void main() {
           AppStrings.describeFinding(
               const Finding('gluten', FindingKind.definite, 'irmik'), 'd'),
           'İrmik: d.');
+    });
+  });
+
+  group('son inceleme düzeltmeleri', () {
+    ResultStatus st(String t, Set<String> ids) => r(t, ids).status;
+
+    test('C1: olumsuzluk başka bir şeyi kapsıyorsa eşleşmeyi silmez', () {
+      expect(st('İçindekiler: şeker, tereyağı\nKoruyucu içermez', {'lactose'}),
+          ResultStatus.danger);
+      expect(st('Şeker, buğday unu\nKatkı maddesi içermez', {'gluten'}),
+          ResultStatus.danger);
+      expect(st('Şeker, süt tozu\nGluten içermez', {'lactose'}),
+          ResultStatus.danger);
+      expect(st('Sütlü çikolata koruyucu içermez', {'lactose'}),
+          ResultStatus.danger);
+      expect(st('Ürün gluten ve laktoz içermez. Şeker, kakao.',
+              {'gluten', 'lactose'}),
+          ResultStatus.safe);
+    });
+
+    test('C2: istisna Türkçe harfli karşılaştırılır', () {
+      expect(st('Keçi sütünden yapılmıştır. Tuz, maya.', {'lactose'}),
+          ResultStatus.danger);
+      expect(st('Keçi sütün, şeker, tuz', {'lactose'}), ResultStatus.danger);
+      expect(st('sütun şeklinde kesilmiş, şeker, tuz', {'lactose'}),
+          ResultStatus.safe);
+    });
+
+    test('I1: önek çakışması istisnaları', () {
+      const veg = {'vegan', 'vegetarian'};
+      expect(st('Siyah zeytin, su, tuz (salamura)', veg), ResultStatus.safe);
+      expect(st('Baldo pirinç, su, tuz', {'vegan'}), ResultStatus.safe);
+      expect(st('Balzamik sirke, su, tuz', {'vegan'}), ResultStatus.safe);
+      expect(st('hindiba, su, tuz, şeker', veg), ResultStatus.safe);
+      expect(st('arpacık soğan, su, tuz', {'gluten'}), ResultStatus.safe);
+      expect(st('hindistan cevizi sütü, şeker, su', {'lactose', 'vegan'}),
+          ResultStatus.safe);
+      expect(st('kakao tereyağı, şeker, kakao kitlesi', {'lactose', 'vegan'}),
+          ResultStatus.safe);
+    });
+
+    test('I2: çapraz bulaşma iz sayılır', () {
+      final res = r('Bu ürün fındık, süt ve susam kullanılan tesislerde üretilmiştir.',
+          {'lactose'});
+      expect(res.status, ResultStatus.caution);
+      expect(res.findings, [const Finding('lactose', FindingKind.trace, 'süt')]);
+      expect(st('Şeker, kakao. Gluten içermeyen tesiste üretilmiştir.', {'gluten'}),
+          ResultStatus.safe);
+    });
+
+    test('I3: işaretsiz metinde iz bölgesi satırdan başlar', () {
+      final res = r('Buğday unu, şeker, kakao\nEser miktarda süt içerebilir',
+          {'gluten', 'lactose'});
+      expect(res.status, ResultStatus.danger);
+      expect(of(res, 'gluten'),
+          [const Finding('gluten', FindingKind.definite, 'buğday unu')]);
+      expect(of(res, 'lactose'),
+          [const Finding('lactose', FindingKind.trace, 'süt')]);
+      final res2 = r('Süt, fındık içerebilir. Şeker, kakao.', {'lactose'});
+      expect(res2.status, ResultStatus.caution);
+      expect(res2.findings, [const Finding('lactose', FindingKind.trace, 'süt')]);
+    });
+
+    test('M1: belirtilmiş kaynaklı un ve lesitin', () {
+      expect(st('mısır unu, şeker, tuz', {'gluten'}), ResultStatus.safe);
+      expect(st('ayçiçek lesitini, şeker, kakao', {'egg', 'soy'}),
+          ResultStatus.safe);
+      expect(st('soya lesitini, şeker, kakao', {'soy'}), ResultStatus.danger);
     });
   });
 }

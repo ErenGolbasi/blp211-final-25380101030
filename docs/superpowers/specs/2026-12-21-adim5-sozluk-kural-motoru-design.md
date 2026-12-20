@@ -93,20 +93,25 @@ Kararı yapay zeka değil sözlük ve kurallar verir; aynı metin + aynı seçim
    eşleşir (`e471`, `e471i`, `e150a` evet; `e4710` hayır). Hazırlıktaki birleştirme
    "E-471, E-472" gibi listelerde her kodu ayrı ayrı birleştirir.
 4. **Ele:**
-   - İstisnaya uyan kelimeler atlanır (istisnalar da harfsiz hâlde karşılaştırılır).
+   - İstisnaya uyan kelimeler atlanır (istisnalar **Türkçe harfli** küçük harf kelimelerle karşılaştırılır; harfsiz kopyayla değil, yoksa "sütün" gibi kelimeler "sütun" istisnasına takılır).
    - Kelimeden **önce** gelen olumsuzluk ("içermez: süt") kapsam dışı (Claude'un kararı;
      sonuç kırmızı kalır, yani temkinli tarafta hata).
    - Olumsuzluk: eşleşen son kelime "sözlük kelimesi + negationSuffix" ile başlıyorsa
      ("glutensiz", "laktozsuz") ya da aynı virgül bölümünde eşleşmeden sonraki en fazla 3
-     kelimeden biri `negationWords`'te ise ("gluten içermez", "gluten ve laktoz içermez") →
-     eşleşme yok sayılır. "Buğday unu içerir, süt içermez" → buğday kırmızı kalır (virgül sınırı).
+     kelime gezilirken `negationWords`'ten biri bulunursa ("gluten içermez", "gluten ve laktoz
+     içermez") → eşleşme yok sayılır. Gezerken araya yalnızca bağlaç (ve, veya, ile) ya da başka
+     bir alerjen ifadesi girebilir (aynı hassasiyetin ifadesi; bağlaçtan sonra herhangi bir
+     hassasiyetinki); başka kelime girerse olumsuzluk başka şeyi kapsar ("süt tozu, koruyucu
+     içermez" → süt kırmızı kalır). "Buğday unu içerir, süt içermez" → buğday kırmızı kalır (virgül sınırı).
    - Bir kelime aynı hassasiyet için zaten kesin eşleşmenin içindeyse şüpheli olarak tekrar
      sayılmaz ("domuz jelatini" → yalnız kesin bulgu).
 5. **Tür ver:** kesin kelime/E kodu → `definite`; ama eşleşme bir **içerebilir bölgesinde**
    ise → `trace`. Şüpheli kelime → `suspicious` (bölgede olsa da suspicious).
    İçerebilir bölgesi (Claude'un kararı, kırmızının kesinliğini korumak için):
-   - Normalde: içinde `traceWord` geçen cümlenin tamamı ("Süt, fındık içerebilir." → ikisi de
-     sarı).
+   - Normalde: içinde `traceWord` geçen cümlede, ilk uyarı kelimesinin **satırının başından**
+     cümle sonuna kadar ("Süt, fındık içerebilir." → ikisi de sarı; "Buğday unu, şeker\nEser
+     miktarda süt içerebilir" → buğday kırmızı, süt sarı). Satır numarası, satır sonları
+     boşluğa çevrilmeden önce her kelimeye yazılır.
    - Cümlede "içindekiler" de geçiyorsa (nokta olmadığı için liste ve uyarı birleşmiş): yalnızca
      ilk `traceWord`'ün bulunduğu virgül bölümünden cümle sonuna kadar.
      "İçindekiler: buğday unu, şeker, eser miktarda süt içerebilir" → buğday kırmızı, süt sarı.
@@ -163,6 +168,16 @@ Kararı yapay zeka değil sözlük ve kurallar verir; aynı metin + aynı seçim
 - Aynı girdi iki kez → eşit sonuç (determinizm).
 - Sözlük kimlikleri = `AppStrings.sensitivities` kimlikleri; her hassasiyetin en az bir
   kelimesi veya E kodu var.
+
+## Son inceleme değişiklikleri (21.12.2026)
+- C1: olumsuzluk penceresi yalnızca bağlaç/alerjen ifadeleri üzerinden geçer.
+- C2: istisnalar Türkçe harfli karşılaştırılır.
+- I1: önek çakışması istisnaları (salamura, baldo, balzamik, hindiba, arpacık, hindistan cevizi
+  süt, kakao tereyağ).
+- I2: "tesis", "aynı hat", "üretim hatt" iz uyarısı kelimeleri (çapraz bulaşma).
+- I3: iz bölgesi, "içindekiler" yoksa uyarının satırından başlar.
+- M1: belirtilmiş kaynaklı un (mısır, pirinç, nohut, patates, karabuğday) ve lesitin
+  (soya/ayçiçek) istisnaları.
 
 ## Kurucuya bırakılanlar
 - Sözlük içeriğinin ilk taslağı (yukarıdaki kurallara göre, kaynaklara dayanarak).

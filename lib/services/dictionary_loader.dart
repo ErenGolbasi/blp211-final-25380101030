@@ -14,6 +14,8 @@ class DictionaryLoader {
     final cached = _cached;
     if (cached != null) return cached;
     final text = await rootBundle.loadString('assets/dictionary/tr.json');
-    return _cached = Dictionary.parse(text);
+    final dictionary = Dictionary.parse(text);
+    _cached = dictionary;
+    return dictionary;
   }
 }
