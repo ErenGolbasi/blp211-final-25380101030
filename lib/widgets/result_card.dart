@@ -3,9 +3,10 @@
 import 'package:flutter/material.dart';
 
 import '../app_theme.dart';
+import '../models/result_status.dart';
 
-/// Sonucun üç olası durumu.
-enum ResultStatus { safe, caution, danger }
+// Eski importlar bozulmasın diye enum buradan da dışarı açılır.
+export '../models/result_status.dart';
 
 /// Solda ikon, sağda başlık ve açıklama olan kart. Renk ve ikon `status`'tan gelir.
 class ResultCard extends StatelessWidget {

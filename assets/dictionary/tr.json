@@ -1,0 +1,129 @@
+{
+  "language": "tr",
+  "ingredientsMarker": "içindekiler",
+  "traceWords": ["içerebil", "eser miktar", "bulunabil", "iz miktar"],
+  "negationWords": ["içermez", "içermemektedir", "içermeyen", "yoktur", "bulunmaz", "bulunmamaktadır"],
+  "negationSuffixes": ["siz", "sız", "suz", "süz"],
+  "sensitivities": [
+    {
+      "id": "gluten",
+      "description": "gluten içerir",
+      "keywords": ["buğday un", "buğday", "arpa", "çavdar", "yulaf", "gluten", "irmik", "bulgur", "malt", "kavılca", "seitan", "kuskus", "şehriye", "tritikale"],
+      "eCodes": [],
+      "suspicious": ["un", "nişasta", "kepek"],
+      "exceptions": ["maltodekstrin", "maltitol", "maltoz"]
+    },
+    {
+      "id": "lactose",
+      "description": "süt/laktoz kaynağıdır",
+      "keywords": ["süt", "laktoz", "peynir altı suyu", "peynir", "yoğurt", "krema", "tereyağ", "kaymak", "kazein", "whey", "kefir", "ayran", "laktalbümin", "laktoglobülin"],
+      "eCodes": [],
+      "suspicious": [],
+      "exceptions": ["sütun"]
+    },
+    {
+      "id": "egg",
+      "description": "yumurta içerir",
+      "keywords": ["yumurta", "albümin", "ovalbümin", "ovomukoid", "lizozim", "mayonez"],
+      "eCodes": ["e1105"],
+      "suspicious": ["lesitin", "e322"],
+      "exceptions": []
+    },
+    {
+      "id": "peanut",
+      "description": "yer fıstığı içerir",
+      "keywords": ["yer fıstık", "yerfıstık", "araşid", "arachis", "peanut"],
+      "eCodes": [],
+      "suspicious": ["fıstık"],
+      "exceptions": []
+    },
+    {
+      "id": "tree_nuts",
+      "description": "ağaç kuruyemişi içerir",
+      "keywords": ["fındık", "ceviz", "badem", "antep fıstık", "kaju", "kestane", "pekan", "makadamya", "pistachio"],
+      "eCodes": [],
+      "suspicious": ["fıstık", "pralin", "nugat", "gianduja"],
+      "exceptions": ["hindistan cevizi"]
+    },
+    {
+      "id": "soy",
+      "description": "soya içerir",
+      "keywords": ["soya", "soja", "edamame", "tofu", "tempeh", "miso"],
+      "eCodes": [],
+      "suspicious": ["lesitin", "e322", "bitkisel protein"],
+      "exceptions": []
+    },
+    {
+      "id": "sesame",
+      "description": "susam içerir",
+      "keywords": ["susam", "tahin"],
+      "eCodes": [],
+      "suspicious": ["helva"],
+      "exceptions": []
+    },
+    {
+      "id": "fish_shellfish",
+      "description": "balık veya kabuklu deniz ürünü içerir",
+      "keywords": ["balık", "ançüez", "hamsi", "somon", "sardalya", "uskumru", "morina", "levrek", "çipura", "karides", "yengeç", "midye", "istiridye", "kalamar", "ahtapot", "ıstakoz", "kerevit", "surimi", "kabuklu deniz", "deniz ürün"],
+      "eCodes": [],
+      "suspicious": ["worcester", "omega"],
+      "exceptions": []
+    },
+    {
+      "id": "mustard_celery",
+      "description": "hardal veya kereviz içerir",
+      "keywords": ["hardal", "kereviz", "mustard", "celery"],
+      "eCodes": [],
+      "suspicious": ["köri", "worcester"],
+      "exceptions": []
+    },
+    {
+      "id": "sulfite",
+      "description": "sülfit içerir",
+      "keywords": ["sülfit", "sulfit", "metabisülfit", "bisülfit", "disülfit", "kükürt dioksit", "sülfür dioksit"],
+      "eCodes": ["e220", "e221", "e222", "e223", "e224", "e225", "e226", "e227", "e228"],
+      "suspicious": [],
+      "exceptions": []
+    },
+    {
+      "id": "vegan",
+      "description": "hayvansal kaynaklıdır",
+      "keywords": ["süt", "yumurta", "bal", "peynir", "yoğurt", "tereyağ", "krema", "kaymak", "kazein", "whey", "laktoz", "jelatin", "kolajen", "karmin", "şellak", "lanolin", "balmumu", "arı sütü", "dana", "tavuk", "sığır", "kuzu", "hindi", "domuz", "jambon", "sucuk", "sosis", "salam", "pastırma", "balık", "karides", "midye", "kalamar", "ahtapot", "ançüez", "hamsi", "somon", "et suyu", "et özü", "et tozu"],
+      "eCodes": ["e120", "e441", "e542", "e901", "e904", "e913", "e966"],
+      "suspicious": ["e471", "e472", "e422", "mono ve digliserit", "digliserit", "gliserin", "e570", "e631", "e627", "e635"],
+      "exceptions": ["sütun", "balsamik", "balon", "balkabağı", "hindistan"]
+    },
+    {
+      "id": "vegetarian",
+      "description": "et veya balık kaynaklıdır",
+      "keywords": ["dana", "tavuk", "sığır", "kuzu", "hindi", "domuz", "jambon", "sucuk", "sosis", "salam", "pastırma", "balık", "karides", "midye", "kalamar", "ahtapot", "ançüez", "hamsi", "somon", "jelatin", "kolajen", "et suyu", "et özü", "et tozu"],
+      "eCodes": ["e120", "e441", "e542"],
+      "suspicious": ["e471", "e472", "e422", "mono ve digliserit", "digliserit", "gliserin", "e570", "e631", "e627", "e635", "peynir mayası", "pepsin"],
+      "exceptions": ["hindistan"]
+    },
+    {
+      "id": "halal",
+      "description": "helal değildir",
+      "keywords": ["domuz jelatin", "domuz", "jambon", "bacon", "pork", "alkol", "şarap", "bira", "viski", "votka", "likör", "konyak", "brendi", "rakı"],
+      "eCodes": [],
+      "suspicious": ["jelatin", "e441", "e471", "e472", "e120", "aroma", "peynir mayası", "pepsin"],
+      "exceptions": []
+    },
+    {
+      "id": "azo_dyes",
+      "description": "azo boya içerir",
+      "keywords": ["tartrazin", "azorubin", "azo boya", "sunset yellow", "ponceau", "allura"],
+      "eCodes": ["e102", "e104", "e110", "e122", "e124", "e129", "e151", "e155", "e180"],
+      "suspicious": ["renklendirici", "boyar madde"],
+      "exceptions": []
+    },
+    {
+      "id": "msg",
+      "description": "MSG (glutamat) içerir",
+      "keywords": ["monosodyum glutamat", "monosodium glutamat", "sodyum glutamat", "glutamat", "glutamik asit", "msg"],
+      "eCodes": ["e620", "e621", "e622", "e623", "e624", "e625"],
+      "suspicious": ["maya özü", "hidrolize protein", "hidrolize bitkisel", "e627", "e631", "e635"],
+      "exceptions": []
+    }
+  ]
+}

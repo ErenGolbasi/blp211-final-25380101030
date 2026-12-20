@@ -1,0 +1,97 @@
+// Alerjen/katkı sözlüğünün modelleri. Veri `assets/dictionary/tr.json` dosyasından gelir.
+
+import 'dart:convert';
+
+/// Sözlükteki bir hassasiyetin (ör. gluten) kuralları.
+class SensitivityRule {
+  const SensitivityRule({
+    required this.id,
+    required this.description,
+    required this.keywords,
+    required this.eCodes,
+    required this.suspicious,
+    required this.exceptions,
+  });
+
+  /// Kararlı kimlik (AppStrings.sensitivities ile aynı), ör. "gluten".
+  final String id;
+
+  /// Bulgu cümlesinde kullanılan kısa açıklama, ör. "gluten içerir".
+  final String description;
+
+  /// Kesin eşleşme kelimeleri/ifadeleri (kelime başı eşleşir).
+  final List<String> keywords;
+
+  /// Kesin E kodları, "e471" biçiminde.
+  final List<String> eCodes;
+
+  /// Kaynağı belirsiz maddeler (sarı uyarı).
+  final List<String> suspicious;
+
+  /// Bu kelimelerle başlayan metin kelimeleri eşleşme sayılmaz.
+  final List<String> exceptions;
+
+  factory SensitivityRule.fromJson(Map<String, dynamic> json) {
+    return SensitivityRule(
+      id: json['id'] as String,
+      description: json['description'] as String,
+      keywords: _stringList(json['keywords']),
+      eCodes: _stringList(json['eCodes']),
+      suspicious: _stringList(json['suspicious']),
+      exceptions: _stringList(json['exceptions']),
+    );
+  }
+}
+
+/// Tüm sözlük: dile özgü sözcük listeleri ve hassasiyet kuralları.
+class Dictionary {
+  const Dictionary({
+    required this.language,
+    required this.ingredientsMarker,
+    required this.traceWords,
+    required this.negationWords,
+    required this.negationSuffixes,
+    required this.sensitivities,
+  });
+
+  final String language;
+
+  /// "İçindekiler" sözcüğünün küçük harfli hâli.
+  final String ingredientsMarker;
+
+  /// "içerebilir / eser miktar" gibi iz uyarısı sözcükleri.
+  final List<String> traceWords;
+
+  /// Olumsuzluk bildiren tam kelimeler ("içermez" gibi).
+  final List<String> negationWords;
+
+  /// Olumsuzluk ekleri ("siz", "sız", "suz", "süz").
+  final List<String> negationSuffixes;
+
+  final List<SensitivityRule> sensitivities;
+
+  factory Dictionary.fromJson(Map<String, dynamic> json) {
+    final rules = (json['sensitivities'] as List)
+        .map((e) => SensitivityRule.fromJson(e as Map<String, dynamic>))
+        .toList();
+    return Dictionary(
+      language: json['language'] as String,
+      ingredientsMarker: json['ingredientsMarker'] as String,
+      traceWords: _stringList(json['traceWords']),
+      negationWords: _stringList(json['negationWords']),
+      negationSuffixes: _stringList(json['negationSuffixes']),
+      sensitivities: rules,
+    );
+  }
+
+  /// JSON metninden sözlük üretir.
+  factory Dictionary.parse(String jsonText) {
+    return Dictionary.fromJson(jsonDecode(jsonText) as Map<String, dynamic>);
+  }
+}
+
+/// JSON'daki listeyi `List<String>`'e çevirir; alan yoksa boş liste verir.
+List<String> _stringList(Object? value) {
+  if (value == null) return const [];
+  return (value as List).map((e) => e as String).toList();
+}
