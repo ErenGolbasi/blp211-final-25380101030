@@ -6,8 +6,8 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.1 |
-| Tarih | 16.12.2026 |
+| Sürüm | 1.2 |
+| Tarih | 21.12.2026 |
 
 ## 1. Uygulamanın özeti
 
@@ -46,7 +46,8 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 | Giriş | Kullanıcı adı ve şifre kutuları, "Giriş yap" ve "Hesap oluştur" düğmeleri | Ana kabuk (Ana sayfa sekmesi), Hesap oluştur |
 | Hesap oluştur | Kullanıcı adı, şifre, şifre tekrar kutuları, "Kaydet" düğmesi | Giriş |
 | Ana kabuk | Alt sekme çubuğu (Ana sayfa, Geçmiş, Profil); üst şeritte solda "Çıkış" | Sekmeler arası geçiş, Giriş (Çıkış) |
-| Ana sayfa (sekme) | "Etiket tara", "Barkod okut" düğmeleri | Sonuç (etiket taranınca), Barkod okuma |
+| Ana sayfa (sekme) | "Etiket tara", "Barkod okut" düğmeleri | Etiket kamerası, Barkod okuma |
+| Etiket kamerası | Sekmelerin üstünde tam ekran açılır; uygulama içi canlı kamera görüntüsü, yol gösteren çerçeve, "Yalnızca \"İçindekiler\" yazan bölümü çerçeveye alın" uyarısı, deklanşör düğmesi | Sonuç; "İçindekiler" bulunamazsa uyarı ("Tekrar çek" / "Kapat"); geri ile Ana sayfa |
 | Profil (sekme) | 15 hassasiyetin işaretlenebilir listesi, "Kaydet" düğmesi; Kaydet'e dokununca "Kaydedildi" bildirimi çıkar ve kullanıcı sekmede kalır | Diğer sekmeler |
 | Barkod okuma | Sekmelerin üstünde tam ekran açılır; kamera görüntüsü ve barkod çerçevesi | Sonuç; ürün bulunamazsa Ana kabuk |
 | Sonuç | Sekmelerin üstünde tam ekran açılır; renkli durum, riskli maddeler ve nedenleri, "Ambalajı kendiniz de kontrol edin" uyarısı | Geri ile önceki ekran (Ana sayfa veya Geçmiş) |
@@ -81,10 +82,11 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 ## 6. Kısıtlar ve kurallar
 
 - Flutter ile tek kod tabanı olarak yazılacak; hem Android hem iOS telefonlarda çalışacak. Test Android emülatör ve gerçek Android telefonda yapılacak; iOS testi Mac ve iPhone/simülatör imkânı olursa yapılacak.
-- Kullanılacak ek paketler: sqflite ve path (hesap, profil ve geçmişi telefonda kalıcı tutmak), image_picker (etiket fotoğrafı çekmek), google_mlkit_text_recognition (fotoğraftaki yazıyı okumak; cihaz içinde çalışır), mobile_scanner (barkod okumak), http (Open Food Facts sorgusu), crypto (şifreyi düz yazı yerine özet olarak saklamak). Vakit kalırsa flutter_tts (sesli okuma).
+- Kullanılacak ek paketler: sqflite ve path (hesap, profil ve geçmişi telefonda kalıcı tutmak), camera (uygulama içi etiket kamerası), image_picker (vakit kalırsa galeriden fotoğraf seçmek), google_mlkit_text_recognition (fotoğraftaki yazıyı okumak; cihaz içinde çalışır), mobile_scanner (barkod okumak), http (Open Food Facts sorgusu), crypto (şifreyi düz yazı yerine özet olarak saklamak). Vakit kalırsa flutter_tts (sesli okuma).
 - Bu belgede yazmayan özellik eklenmeyecek.
 - Değişken ve sınıf adlarının dili: İngilizce.
 - Renk kuralı: kırmızı = hassasiyetle kesin eşleşme; sarı = "içerebilir" ifadesi, şüpheli madde ya da okunamayan metin; yeşil = eşleşme yok. Aynı metin her zaman aynı sonucu verir.
+- Etiket fotoğrafında "İçindekiler" başlığı (OCR hatalarına toleranslı) bulunamazsa analiz yapılmaz ve renk gösterilmez; kullanıcıya yalnızca o bölümü çekmesi söylenir. Bulunursa yalnızca başlıktan sonraki metin değerlendirilir. Barkod (Open Food Facts) metni bu kurala tabi değildir.
 - İnternet yalnızca barkod sorgusu için kullanılır; diğer her şey çevrimdışı çalışır.
 - Open Food Facts sorgusunda uygulamayı tanıtan bir User-Agent gönderilecek ve kaynak olarak sonuç ekranında belirtilecek.
 
@@ -115,3 +117,4 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 
 | 1.0 | 10.12.2026 | İlk sürüm | - |
 | 1.1 | 16.12.2026 | Ana ekran alt sekme çubuklu yapıya geçti; Profil ve Geçmiş sekme oldu; Çıkış üst şeridin solunda; Profil'de Kaydet bildirim gösterir; hesap kuralları netleşti | Kullanıcı tercihi, daha modern gezinme |
+| 1.2 | 21.12.2026 | Etiket tarama uygulama içi kamerayla yapılır (camera paketi eklendi; image_picker yalnızca galeri için); "İçindekiler" başlığı yoksa analiz yapılmaz, varsa yalnızca o bölüm değerlendirilir | Telefonda alakasız yazılar yanlışlıkla yeşil çıkıyordu; kullanıcı arayüze uygun kamera istedi |

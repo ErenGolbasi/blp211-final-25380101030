@@ -49,7 +49,7 @@ barcode → Open Food Facts API  ──┘                         ↑ user's se
 - Local data only (sqflite): `users` (username unique, salted SHA-256 hash via `crypto`), `profile_selections`, `scans` (findings stored as JSON text). Each account sees only its own profile and history. No auto-login (SPEC K2 re-logs in).
 - Open Food Facts is the only network use: `https://world.openfoodfacts.org/api/v2/product/{barcode}.json`, with an app-identifying User-Agent `Okibi/1.0 (<contact>)` — the user chose the contact address; ask them for it when writing that code rather than guessing. Show "Kaynak: Open Food Facts" on the result. Not found / offline / timeout → "Ürün bulunamadı, etiketi fotoğraflayın", never crash (SPEC K5).
 - State management: plain `StatefulWidget` + `setState` and simple service classes. **No `provider`/riverpod** — not in SPEC's package list.
-- Allowed extra packages (SPEC §6): `sqflite`, `path`, `image_picker`, `google_mlkit_text_recognition`, `mobile_scanner`, `http`, `crypto`; `flutter_tts` only for the optional step. Adding any other package requires a SPEC update.
+- Allowed extra packages (SPEC §6): `sqflite`, `path`, `camera` (in-app label camera), `image_picker` (optional gallery only), `google_mlkit_text_recognition`, `mobile_scanner`, `http`, `crypto`; `flutter_tts` only for the optional step. Adding any other package requires a SPEC update.
 
 ## Conventions
 
