@@ -8,15 +8,15 @@
     {
       "id": "gluten",
       "description": "gluten içerir",
-      "keywords": ["buğday un", "buğday", "arpa", "çavdar", "yulaf", "gluten", "irmik", "bulgur", "malt", "kavılca", "seitan", "kuskus", "şehriye", "tritikale"],
+      "keywords": ["buğday un", "buğday", "arpa", "çavdar", "yulaf", "gluten", "irmik", "irmiğ", "bulgur", "malt", "kavılca", "seitan", "kuskus", "şehriye", "tritikale"],
       "eCodes": [],
-      "suspicious": ["un", "nişasta", "kepek"],
-      "exceptions": ["maltodekstrin", "maltitol", "maltoz"]
+      "suspicious": ["un", "nişasta", "kepek", "kepeğ"],
+      "exceptions": ["maltodekstrin", "maltitol", "maltoz", "mısır nişasta", "patates nişasta", "pirinç nişasta"]
     },
     {
       "id": "lactose",
       "description": "süt/laktoz kaynağıdır",
-      "keywords": ["süt", "laktoz", "peynir altı suyu", "peynir", "yoğurt", "krema", "tereyağ", "kaymak", "kazein", "whey", "kefir", "ayran", "laktalbümin", "laktoglobülin"],
+      "keywords": ["süt", "laktoz", "peynir altı suyu", "peynir", "yoğurt", "yoğurd", "krema", "tereyağ", "kaymak", "kaymağ", "kazein", "whey", "kefir", "ayran", "laktalbümin", "laktoglobülin"],
       "eCodes": [],
       "suspicious": [],
       "exceptions": ["sütun"]
@@ -32,17 +32,17 @@
     {
       "id": "peanut",
       "description": "yer fıstığı içerir",
-      "keywords": ["yer fıstık", "yerfıstık", "araşid", "arachis", "peanut"],
+      "keywords": ["yer fıstık", "yer fıstığ", "yerfıstık", "yerfıstığ", "araşid", "arachis", "peanut"],
       "eCodes": [],
-      "suspicious": ["fıstık"],
+      "suspicious": ["fıstık", "fıstığ"],
       "exceptions": []
     },
     {
       "id": "tree_nuts",
       "description": "ağaç kuruyemişi içerir",
-      "keywords": ["fındık", "ceviz", "badem", "antep fıstık", "kaju", "kestane", "pekan", "makadamya", "pistachio"],
+      "keywords": ["fındık", "fındığ", "ceviz", "badem", "antep fıstık", "antep fıstığ", "kaju", "kestane", "pekan", "makadamya", "pistachio"],
       "eCodes": [],
-      "suspicious": ["fıstık", "pralin", "nugat", "gianduja"],
+      "suspicious": ["fıstık", "fıstığ", "pralin", "nugat", "nugad", "gianduja"],
       "exceptions": ["hindistan cevizi"]
     },
     {
@@ -64,7 +64,7 @@
     {
       "id": "fish_shellfish",
       "description": "balık veya kabuklu deniz ürünü içerir",
-      "keywords": ["balık", "ançüez", "hamsi", "somon", "sardalya", "uskumru", "morina", "levrek", "çipura", "karides", "yengeç", "midye", "istiridye", "kalamar", "ahtapot", "ıstakoz", "kerevit", "surimi", "kabuklu deniz", "deniz ürün"],
+      "keywords": ["balık", "balığ", "ançüez", "hamsi", "somon", "sardalya", "uskumru", "morina", "levrek", "levreğ", "çipura", "karides", "yengeç", "yengec", "midye", "istiridye", "kalamar", "ahtapot", "ıstakoz", "kerevit", "kerevid", "surimi", "kabuklu deniz", "deniz ürün"],
       "eCodes": [],
       "suspicious": ["worcester", "omega"],
       "exceptions": []
@@ -88,23 +88,23 @@
     {
       "id": "vegan",
       "description": "hayvansal kaynaklıdır",
-      "keywords": ["süt", "yumurta", "bal", "peynir", "yoğurt", "tereyağ", "krema", "kaymak", "kazein", "whey", "laktoz", "jelatin", "kolajen", "karmin", "şellak", "lanolin", "balmumu", "arı sütü", "dana", "tavuk", "sığır", "kuzu", "hindi", "domuz", "jambon", "sucuk", "sosis", "salam", "pastırma", "balık", "karides", "midye", "kalamar", "ahtapot", "ançüez", "hamsi", "somon", "et suyu", "et özü", "et tozu"],
+      "keywords": ["süt", "yumurta", "bal", "peynir", "yoğurt", "yoğurd", "tereyağ", "krema", "kaymak", "kaymağ", "kazein", "whey", "laktoz", "jelatin", "kolajen", "karmin", "şellak", "şellağ", "lanolin", "balmumu", "arı sütü", "dana", "tavuk", "tavuğ", "sığır", "kuzu", "hindi", "domuz", "jambon", "sucuk", "sucuğ", "sosis", "salam", "pastırma", "balık", "balığ", "karides", "midye", "kalamar", "ahtapot", "ançüez", "hamsi", "somon", "et suyu", "et özü", "et tozu"],
       "eCodes": ["e120", "e441", "e542", "e901", "e904", "e913", "e966"],
-      "suspicious": ["e471", "e472", "e422", "mono ve digliserit", "digliserit", "gliserin", "e570", "e631", "e627", "e635"],
+      "suspicious": ["e471", "e472", "e422", "mono ve digliserit", "digliserit", "digliserid", "gliserin", "e570", "e631", "e627", "e635"],
       "exceptions": ["sütun", "balsamik", "balon", "balkabağı", "hindistan"]
     },
     {
       "id": "vegetarian",
       "description": "et veya balık kaynaklıdır",
-      "keywords": ["dana", "tavuk", "sığır", "kuzu", "hindi", "domuz", "jambon", "sucuk", "sosis", "salam", "pastırma", "balık", "karides", "midye", "kalamar", "ahtapot", "ançüez", "hamsi", "somon", "jelatin", "kolajen", "et suyu", "et özü", "et tozu"],
+      "keywords": ["dana", "tavuk", "tavuğ", "sığır", "kuzu", "hindi", "domuz", "jambon", "sucuk", "sucuğ", "sosis", "salam", "pastırma", "balık", "balığ", "karides", "midye", "kalamar", "ahtapot", "ançüez", "hamsi", "somon", "jelatin", "kolajen", "et suyu", "et özü", "et tozu"],
       "eCodes": ["e120", "e441", "e542"],
-      "suspicious": ["e471", "e472", "e422", "mono ve digliserit", "digliserit", "gliserin", "e570", "e631", "e627", "e635", "peynir mayası", "pepsin"],
+      "suspicious": ["e471", "e472", "e422", "mono ve digliserit", "digliserit", "digliserid", "gliserin", "e570", "e631", "e627", "e635", "peynir mayası", "pepsin"],
       "exceptions": ["hindistan"]
     },
     {
       "id": "halal",
       "description": "helal değildir",
-      "keywords": ["domuz jelatin", "domuz", "jambon", "bacon", "pork", "alkol", "şarap", "bira", "viski", "votka", "likör", "konyak", "brendi", "rakı"],
+      "keywords": ["domuz jelatin", "domuz", "jambon", "bacon", "pork", "alkol", "şarap", "şarab", "bira", "viski", "votka", "likör", "konyak", "konyağ", "brendi", "rakı"],
       "eCodes": [],
       "suspicious": ["jelatin", "e441", "e471", "e472", "e120", "aroma", "peynir mayası", "pepsin"],
       "exceptions": []
@@ -113,7 +113,7 @@
       "id": "azo_dyes",
       "description": "azo boya içerir",
       "keywords": ["tartrazin", "azorubin", "azo boya", "sunset yellow", "ponceau", "allura"],
-      "eCodes": ["e102", "e104", "e110", "e122", "e124", "e129", "e151", "e155", "e180"],
+      "eCodes": ["e102", "e110", "e122", "e124", "e129", "e151", "e155", "e180"],
       "suspicious": ["renklendirici", "boyar madde"],
       "exceptions": []
     },
