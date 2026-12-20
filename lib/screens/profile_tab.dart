@@ -1,8 +1,11 @@
 // Profil sekmesi: hassasiyet onay kutuları ve Kaydet düğmesi.
+// Seçimler giriş yapmış hesaba bağlı olarak veritabanına kaydedilir.
 
 import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
+import '../services/auth_service.dart';
+import '../services/profile_store.dart';
 
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
@@ -12,11 +15,55 @@ class ProfileTab extends StatefulWidget {
 }
 
 class _ProfileTabState extends State<ProfileTab> {
-  // İşaretli hassasiyetler. Sekme IndexedStack içinde kaldığı için değişince kaybolmaz.
+  // İşaretli hassasiyetlerin kimlikleri (ör. 'gluten').
+  // Sekme IndexedStack içinde kaldığı için sekme değişince kaybolmaz.
   final Set<String> _selected = {};
+
+  bool _loading = true; // Kayıtlı seçimler okunurken true.
+  bool _loadFailed = false; // Okuma hata verdiyse true.
+  bool _saving = false; // Kaydetme sürerken düğme kapalı.
+
+  int get _userId => AuthService.instance.currentUser!.id;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  // Sekme açılınca bu hesabın kayıtlı seçimlerini okur.
+  Future<void> _load() async {
+    try {
+      final saved = await ProfileStore.instance.load(_userId);
+      _selected.addAll(saved);
+    } catch (_) {
+      _loadFailed = true;
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    String message = AppStrings.saved;
+    try {
+      await ProfileStore.instance.save(_userId, _selected);
+    } catch (_) {
+      message = AppStrings.unexpectedError;
+    }
+    if (!mounted) return;
+    setState(() => _saving = false);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_loadFailed) {
+      return const Center(child: Text(AppStrings.unexpectedError));
+    }
     // Kaydet düğmesi listenin dışında, altta sabit durur.
     return Column(
       children: [
@@ -26,13 +73,13 @@ class _ProfileTabState extends State<ProfileTab> {
             children: [
               for (final item in AppStrings.sensitivities)
                 CheckboxListTile(
-                  title: Text(item),
-                  value: _selected.contains(item),
+                  title: Text(item.name),
+                  value: _selected.contains(item.id),
                   onChanged: (checked) => setState(() {
                     if (checked == true) {
-                      _selected.add(item);
+                      _selected.add(item.id);
                     } else {
-                      _selected.remove(item);
+                      _selected.remove(item.id);
                     }
                   }),
                 ),
@@ -42,8 +89,7 @@ class _ProfileTabState extends State<ProfileTab> {
         Padding(
           padding: const EdgeInsets.all(16),
           child: FilledButton(
-            onPressed: () => ScaffoldMessenger.of(context)
-                .showSnackBar(const SnackBar(content: Text(AppStrings.saved))),
+            onPressed: _saving ? null : _save,
             child: const Text(AppStrings.save),
           ),
         ),

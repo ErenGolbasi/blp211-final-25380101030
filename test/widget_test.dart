@@ -6,6 +6,7 @@ import 'package:okibi/main.dart';
 import 'package:okibi/models/user.dart';
 import 'package:okibi/screens/main_shell.dart';
 import 'package:okibi/services/auth_service.dart';
+import 'package:okibi/services/profile_store.dart';
 import 'package:okibi/services/user_store.dart';
 
 // Her işlemde hata fırlatan sahte depo (veritabanı bozulmasını taklit eder).
@@ -29,6 +30,7 @@ void main() {
   // Her testte boş, bellekte çalışan bir kullanıcı deposu kullanılır.
   setUp(() {
     AuthService.instance = AuthService(InMemoryUserStore());
+    ProfileStore.instance = InMemoryProfileStore();
   });
 
   // Etiketi verilen yazı kutusunu bulur.

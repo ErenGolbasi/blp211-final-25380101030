@@ -8,12 +8,14 @@ import 'package:okibi/screens/barcode_screen.dart';
 import 'package:okibi/screens/login_screen.dart';
 import 'package:okibi/screens/main_shell.dart';
 import 'package:okibi/services/auth_service.dart';
+import 'package:okibi/services/profile_store.dart';
 import 'package:okibi/services/user_store.dart';
 
 void main() {
   setUp(() async {
     // Bellekte çalışan servis; test1 kaydolur ve giriş yapar.
     AuthService.instance = AuthService(InMemoryUserStore());
+    ProfileStore.instance = InMemoryProfileStore();
     await AuthService.instance.register('test1', 'Test1234', 'Test1234');
     await AuthService.instance.login('test1', 'Test1234');
   });

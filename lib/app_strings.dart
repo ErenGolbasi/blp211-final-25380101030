@@ -1,3 +1,5 @@
+import 'models/sensitivity.dart';
+
 // Uygulamadaki bütün Türkçe yazılar burada durur; ekranlar buradan okur.
 // Böylece bir yazıyı değiştirmek için tek yere bakmak yeterli olur.
 class AppStrings {
@@ -58,21 +60,22 @@ class AppStrings {
   static String hello(String name) => 'Merhaba, $name';
 
   // Profilde seçilebilen 15 hassasiyet (SPEC 5), bu sırayla gösterilir.
-  static const List<String> sensitivities = [
-    'Gluten',
-    'Laktoz',
-    'Yumurta',
-    'Yer fıstığı',
-    'Ağaç kuruyemişleri',
-    'Soya',
-    'Susam',
-    'Balık ve kabuklu deniz ürünleri',
-    'Hardal ve kereviz',
-    'Sülfit',
-    'Vegan',
-    'Vejetaryen',
-    'Helal',
-    'Azo boyalar',
-    'MSG',
+  // Kimlik (soldaki) veritabanına yazılır; adı (sağdaki) ekranda görünür.
+  static const List<Sensitivity> sensitivities = [
+    Sensitivity('gluten', 'Gluten'),
+    Sensitivity('lactose', 'Laktoz'),
+    Sensitivity('egg', 'Yumurta'),
+    Sensitivity('peanut', 'Yer fıstığı'),
+    Sensitivity('tree_nuts', 'Ağaç kuruyemişleri'),
+    Sensitivity('soy', 'Soya'),
+    Sensitivity('sesame', 'Susam'),
+    Sensitivity('fish_shellfish', 'Balık ve kabuklu deniz ürünleri'),
+    Sensitivity('mustard_celery', 'Hardal ve kereviz'),
+    Sensitivity('sulfite', 'Sülfit'),
+    Sensitivity('vegan', 'Vegan'),
+    Sensitivity('vegetarian', 'Vejetaryen'),
+    Sensitivity('halal', 'Helal'),
+    Sensitivity('azo_dyes', 'Azo boyalar'),
+    Sensitivity('msg', 'MSG'),
   ];
 }
