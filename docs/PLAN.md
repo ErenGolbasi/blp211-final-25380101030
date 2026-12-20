@@ -219,9 +219,11 @@ Her adımın sonunda: uygulama çalışır, siz denersiniz, bir Git kaydı (comm
 
 **Adım 12 – Teslim paketi**
 - **APK:** imzalı sürüm (`flutter build apk --release`), imza anahtarı Git'e konmaz
+  - ML Kit için R8 kuralları: `android/app/proguard-rules.pro` içine `-dontwarn com.google.mlkit.vision.text.chinese.**` (ve `.devanagari.**`, `.japanese.**`, `.korean.**`), `buildTypes.release`'te `proguardFiles(...)`. Demo haftasından önce bir deneme release derlemesi yapılır.
 - **GitHub:** README (ne yapar, nasıl çalıştırılır, ekran görüntüleri, kullanılan kaynaklar), SPEC değişiklik günlüğü güncel, son kayıt gönderilmiş
 - **Sunum:** Okibi'ye göre yeni slaytlar (önceki "EtiketAI" sunumu yapay zekalı sürümdü, uyarlanacak), canlı demo senaryosu, yedek olarak demo videosu
 - **Demo provası:** Hocanın sorabileceği sorular ve cevapları (OCR yapay zeka mı? Şifre nasıl saklanıyor? Barkod bulunmazsa ne oluyor? Sözlüğü nereden aldınız?)
+  - Not: Kamera açıkken telefon belleği azalırsa Android uygulamayı kapatabilir; açılınca Giriş ekranı gelir (otomatik giriş yok), fotoğraf yeniden çekilir.
 
 ---
 
