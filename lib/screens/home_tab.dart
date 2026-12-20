@@ -28,9 +28,15 @@ class HomeTab extends StatelessWidget {
           FilledButton.icon(
             icon: const Icon(Icons.document_scanner_outlined),
             label: const Text(AppStrings.scanLabel),
-            onPressed: () => Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => const ResultScreen(
-                result: sampleResult, reasons: sampleReasons, isSample: true))),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const ResultScreen(
+                  result: sampleResult,
+                  reasons: sampleReasons,
+                  isSample: true,
+                ),
+              ),
+            ),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
@@ -49,7 +55,8 @@ class HomeTab extends StatelessWidget {
               icon: const Icon(Icons.science_outlined),
               label: const Text(AppStrings.devTryText),
               onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const DevAnalyzeScreen())),
+                MaterialPageRoute(builder: (_) => const DevAnalyzeScreen()),
+              ),
             ),
           ],
         ],

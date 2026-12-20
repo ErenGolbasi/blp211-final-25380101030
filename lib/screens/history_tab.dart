@@ -33,9 +33,15 @@ class HistoryTab extends StatelessWidget {
             leading: Icon(Icons.circle, color: color, size: 16), // renkli nokta
             title: Text(product),
             subtitle: Text(date),
-            onTap: () => Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => const ResultScreen(
-                result: sampleResult, reasons: sampleReasons, isSample: true))),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const ResultScreen(
+                  result: sampleResult,
+                  reasons: sampleReasons,
+                  isSample: true,
+                ),
+              ),
+            ),
           ),
       ],
     );

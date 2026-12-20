@@ -38,8 +38,10 @@ class ResultScreen extends StatelessWidget {
         children: [
           // Örnek veri ise küçük bir etiketle belirtilir.
           if (isSample) ...[
-            const Text(AppStrings.sample,
-                style: TextStyle(color: AppColors.textSoft)),
+            const Text(
+              AppStrings.sample,
+              style: TextStyle(color: AppColors.textSoft),
+            ),
             const SizedBox(height: 8),
           ],
           ResultCard(

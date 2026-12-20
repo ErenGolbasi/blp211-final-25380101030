@@ -53,8 +53,7 @@ class AppStrings {
   // Analiz sonucu ve geliştirme deneme sayfası.
   static const String unreadableText =
       'Metin okunamadı ya da çok kısa, etiketi yeniden çekin.';
-  static const String noSensitivitiesSelected =
-      'Profilde hassasiyet seçilmedi';
+  static const String noSensitivitiesSelected = 'Profilde hassasiyet seçilmedi';
   static const String devTryText = 'Metni dene (geliştirme)';
   static const String analyze = 'Analiz et';
   static const String pasteIngredients = 'İçindekiler metnini yapıştırın';
@@ -108,8 +107,8 @@ class AppStrings {
     final upper = first == 'i'
         ? 'İ'
         : first == 'ı'
-            ? 'I'
-            : first.toUpperCase();
+        ? 'I'
+        : first.toUpperCase();
     return upper + text.substring(1);
   }
 

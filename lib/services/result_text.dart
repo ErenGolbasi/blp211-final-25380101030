@@ -15,10 +15,11 @@ List<String> reasonLines(AnalysisResult result, Dictionary dictionary) {
   if (result.unreadable) lines.add(AppStrings.unreadableText);
   for (final f in result.findings) {
     lines.add(
-        AppStrings.describeFinding(f, descriptions[f.sensitivityId] ?? ''));
+      AppStrings.describeFinding(f, descriptions[f.sensitivityId] ?? ''),
+    );
   }
   if (result.findings.isEmpty && result.noSensitivitiesSelected) {
-    return [AppStrings.noSensitivitiesSelected];
+    lines.add(AppStrings.noSensitivitiesSelected);
   }
   return lines;
 }

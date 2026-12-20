@@ -40,8 +40,7 @@ class _DevAnalyzeScreenState extends State<DevAnalyzeScreen> {
       final dictionary = await DictionaryLoader.load();
       final userId = AuthService.instance.currentUser!.id;
       final selected = await ProfileStore.instance.load(userId);
-      final result =
-          Analyzer(dictionary).analyze(_controller.text, selected);
+      final result = Analyzer(dictionary).analyze(_controller.text, selected);
 
       final detail = reasonLines(result, dictionary).join('\n');
       if (!mounted) return;
