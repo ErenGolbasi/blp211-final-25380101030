@@ -1,6 +1,6 @@
 # Adım 5 — Sözlük ve kural motoru (tasarım)
 
-Durum: taslak, kullanıcı onayı bekliyor (21.12.2026). Okuyucu kontrolünden geçti.
+Durum: onaylandı (21.12.2026). Okuyucu kontrolünden geçti.
 
 ## Amaç ve neden
 Okibi'nin kalbi. İçindekiler metnini (ileride OCR ya da Open Food Facts'ten gelecek) kullanıcının
