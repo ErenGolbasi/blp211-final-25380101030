@@ -1,0 +1,160 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:okibi/models/analysis.dart';
+import 'package:okibi/models/dictionary.dart';
+import 'package:okibi/models/result_status.dart';
+import 'package:okibi/services/analyzer.dart';
+
+void main() {
+  final dict =
+      Dictionary.parse(File('assets/dictionary/tr.json').readAsStringSync());
+  final a = Analyzer(dict);
+  AnalysisResult r(String text, Set<String> ids) => a.analyze(text, ids);
+
+  List<Finding> of(AnalysisResult res, String id) =>
+      res.findings.where((f) => f.sensitivityId == id).toList();
+
+  test('buğday unu kesin gluten', () {
+    final res = r('İçindekiler: buğday unu, şeker, tuz.', {'gluten'});
+    expect(res.status, ResultStatus.danger);
+    expect(res.findings,
+        contains(const Finding('gluten', FindingKind.definite, 'buğday unu')));
+  });
+
+  test('eser miktarda süt içerebilir -> sarı', () {
+    final res = r('Şeker, un, kakao. Eser miktarda süt içerebilir.', {'lactose'});
+    expect(res.status, ResultStatus.caution);
+    expect(res.findings,
+        [const Finding('lactose', FindingKind.trace, 'süt')]);
+  });
+
+  test('olumsuzluk', () {
+    expect(r('glutensiz kek tozu, şeker, kakao', {'gluten'}).status,
+        ResultStatus.safe);
+    expect(r('Gluten içermez. Şeker, kakao, tuz.', {'gluten'}).status,
+        ResultStatus.safe);
+    expect(
+        r('Ürün gluten ve laktoz içermez. Şeker, kakao.', {'gluten', 'lactose'})
+            .status,
+        ResultStatus.safe);
+  });
+
+  test('buğday unu içerir, süt içermez', () {
+    final res = r('Buğday unu içerir, süt içermez.', {'gluten', 'lactose'});
+    expect(res.status, ResultStatus.danger);
+    expect(of(res, 'gluten').any((f) => f.kind == FindingKind.definite), isTrue);
+    expect(of(res, 'lactose'), isEmpty);
+  });
+
+  test('okunamayan metin', () {
+    for (final t in ['', 'x1']) {
+      final res = r(t, {'gluten'});
+      expect(res.status, ResultStatus.caution);
+      expect(res.unreadable, isTrue);
+    }
+  });
+
+  test('sütlü / sütun', () {
+    expect(r('sütlü çikolata, şeker, kakao yağı', {'lactose'}).status,
+        ResultStatus.danger);
+    expect(r('sütun şeklinde paketlenmiş şeker ve tuz', {'lactose'}).status,
+        ResultStatus.safe);
+  });
+
+  test('ASCII ve büyük harf', () {
+    expect(r('BUGDAY UNU, SEKER, TUZ', {'gluten'}).status, ResultStatus.danger);
+    expect(r('sut tozu, seker, kakao', {'lactose'}).status, ResultStatus.danger);
+  });
+
+  test('E kodları', () {
+    final v = r('şeker, E 471, kakao, tuz', {'vegan'});
+    expect(v.status, ResultStatus.caution);
+    expect(v.findings, [const Finding('vegan', FindingKind.suspicious, 'e471')]);
+    expect(r('şeker, E-102, su, tuz', {'azo_dyes'}).status, ResultStatus.danger);
+    expect(r('su, tuz, E621, şeker', {'msg'}).status, ResultStatus.danger);
+  });
+
+  test('E kod listesi ve tam kod eşleşmesi', () {
+    final res = r('Şeker, E-471, E-472, tuz.', {'vegan'});
+    expect(res.findings, [
+      const Finding('vegan', FindingKind.suspicious, 'e471'),
+      const Finding('vegan', FindingKind.suspicious, 'e472'),
+    ]);
+    final res2 = r('kod e4710 şeker tuz', {'vegan'});
+    expect(res2.findings.where((f) => f.matchedText == 'e471'), isEmpty);
+  });
+
+  test('başka hassasiyet seçiliyse bulgu yok', () {
+    expect(r('buğday unu, şeker, tuz', {'lactose'}).status, ResultStatus.safe);
+  });
+
+  test('domuz jelatini ve jelatin', () {
+    final res = r('domuz jelatini, şeker, su', {'halal'});
+    expect(res.status, ResultStatus.danger);
+    expect(of(res, 'halal').length, 1);
+    expect(of(res, 'halal').first.kind, FindingKind.definite);
+    final res2 = r('jelatin, şeker, su, tuz', {'halal'});
+    expect(res2.status, ResultStatus.caution);
+    expect(of(res2, 'halal').first.kind, FindingKind.suspicious);
+  });
+
+  test('içerebilir cümlesi tümü sarı', () {
+    final res = r('Süt, fındık içerebilir. Şeker, kakao.', {'lactose'});
+    expect(res.status, ResultStatus.caution);
+    expect(of(res, 'lactose').first.kind, FindingKind.trace);
+  });
+
+  test('içindekiler + içerebilir aynı cümlede', () {
+    final res = r('İçindekiler: buğday unu, şeker, eser miktarda süt içerebilir',
+        {'gluten', 'lactose'});
+    expect(res.status, ResultStatus.danger);
+    expect(res.findings,
+        contains(const Finding('gluten', FindingKind.definite, 'buğday unu')));
+    expect(res.findings,
+        contains(const Finding('lactose', FindingKind.trace, 'süt')));
+  });
+
+  test('hassasiyet seçilmemiş', () {
+    final empty = r('', {});
+    expect(empty.status, ResultStatus.caution);
+    expect(empty.unreadable, isTrue);
+    final ok = r('şeker, kakao, tuz, su', {});
+    expect(ok.status, ResultStatus.safe);
+    expect(ok.noSensitivitiesSelected, isTrue);
+  });
+
+  test('deterministik', () {
+    const t = 'İçindekiler: buğday unu, şeker, eser miktarda süt içerebilir';
+    expect(r(t, {'gluten', 'lactose'}), equals(r(t, {'gluten', 'lactose'})));
+  });
+
+  test('satır sonu, büyük harf, parantez, tekrar', () {
+    expect(r('Şeker, kakao. Eser miktarda\nsüt içerebilir.', {'lactose'}).status,
+        ResultStatus.caution);
+    expect(r('İÇİNDEKİLER: BUĞDAY UNU, ŞEKER', {'gluten'}).status,
+        ResultStatus.danger);
+
+    final res = r('un (buğday), süt tozu(%2), şeker', {'gluten', 'lactose'});
+    expect(res.status, ResultStatus.danger);
+    expect(res.findings,
+        contains(const Finding('gluten', FindingKind.definite, 'buğday')));
+    expect(
+        of(res, 'lactose').any((f) =>
+            f.kind == FindingKind.definite && f.matchedText.startsWith('süt')),
+        isTrue);
+
+    final rep = r('süt, şeker, süt tozu, süt', {'lactose'});
+    final texts = rep.findings.map((f) => '${f.kind}${f.matchedText}').toList();
+    expect(texts.toSet().length, texts.length);
+  });
+
+  test('5000 karakter hızlı', () {
+    final text = List.filled(400, 'buğday unu, şeker,').join(' ');
+    final sw = Stopwatch()..start();
+    r(text.substring(0, 5000),
+        {'gluten', 'lactose', 'vegan', 'halal', 'msg', 'azo_dyes'});
+    sw.stop();
+    expect(sw.elapsedMilliseconds, lessThan(200));
+  });
+}
