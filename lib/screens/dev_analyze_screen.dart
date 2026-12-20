@@ -8,6 +8,7 @@ import '../services/analyzer.dart';
 import '../services/auth_service.dart';
 import '../services/dictionary_loader.dart';
 import '../services/profile_store.dart';
+import '../services/result_text.dart';
 import '../widgets/result_card.dart';
 
 class DevAnalyzeScreen extends StatefulWidget {
@@ -42,21 +43,7 @@ class _DevAnalyzeScreenState extends State<DevAnalyzeScreen> {
       final result =
           Analyzer(dictionary).analyze(_controller.text, selected);
 
-      // Bulgu cümleleri için kuralın açıklaması kimlikle bulunur.
-      final descriptions = {
-        for (final rule in dictionary.sensitivities) rule.id: rule.description,
-      };
-      String detail;
-      if (result.noSensitivitiesSelected) {
-        detail = AppStrings.noSensitivitiesSelected;
-      } else if (result.unreadable) {
-        detail = AppStrings.unreadableText;
-      } else {
-        detail = result.findings
-            .map((f) => AppStrings.describeFinding(
-                f, descriptions[f.sensitivityId] ?? ''))
-            .join('\n');
-      }
+      final detail = reasonLines(result, dictionary).join('\n');
       if (!mounted) return;
       setState(() {
         _status = result.status;
@@ -70,17 +57,6 @@ class _DevAnalyzeScreenState extends State<DevAnalyzeScreen> {
         _status = null;
         _busy = false;
       });
-    }
-  }
-
-  String _title(ResultStatus status) {
-    switch (status) {
-      case ResultStatus.safe:
-        return AppStrings.resultSafe;
-      case ResultStatus.caution:
-        return AppStrings.resultCaution;
-      case ResultStatus.danger:
-        return AppStrings.resultDanger;
     }
   }
 
@@ -111,7 +87,7 @@ class _DevAnalyzeScreenState extends State<DevAnalyzeScreen> {
           if (status != null)
             ResultCard(
               status: status,
-              title: _title(status),
+              title: statusTitle(status),
               detail: _detail,
             ),
         ],

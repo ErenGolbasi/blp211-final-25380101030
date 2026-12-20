@@ -31,7 +31,8 @@ class BarcodeScreen extends StatelessWidget {
             FilledButton(
               // pushReplacement: Sonuçtan geri gidince Barkod'a değil Ana sayfaya dönülür.
               onPressed: () => Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (_) => const ResultScreen()),
+                MaterialPageRoute(builder: (_) => const ResultScreen(
+                result: sampleResult, reasons: sampleReasons, isSample: true)),
               ),
               child: const Text(AppStrings.readSampleBarcode),
             ),

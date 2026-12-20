@@ -29,7 +29,8 @@ class HomeTab extends StatelessWidget {
             icon: const Icon(Icons.document_scanner_outlined),
             label: const Text(AppStrings.scanLabel),
             onPressed: () => Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => const ResultScreen())),
+                .push(MaterialPageRoute(builder: (_) => const ResultScreen(
+                result: sampleResult, reasons: sampleReasons, isSample: true))),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(

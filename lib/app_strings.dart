@@ -46,8 +46,9 @@ class AppStrings {
   static const String barcodeTitle = 'Barkod okut';
   static const String barcodePlaceholder = 'Kamera görüntüsü burada olacak';
   static const String resultTitle = 'Sonuç';
-  static const String sampleResultTitle = 'Uygun değil';
   static const String sampleResultDetail = 'Buğday unu: gluten içerir.';
+  static const String noRiskFound =
+      'Seçtiğiniz hassasiyetlerle eşleşen madde bulunamadı.';
 
   // Analiz sonucu ve geliştirme deneme sayfası.
   static const String unreadableText =

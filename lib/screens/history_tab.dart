@@ -34,7 +34,8 @@ class HistoryTab extends StatelessWidget {
             title: Text(product),
             subtitle: Text(date),
             onTap: () => Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => const ResultScreen())),
+                .push(MaterialPageRoute(builder: (_) => const ResultScreen(
+                result: sampleResult, reasons: sampleReasons, isSample: true))),
           ),
       ],
     );
