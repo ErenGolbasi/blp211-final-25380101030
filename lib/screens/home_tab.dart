@@ -7,10 +7,43 @@ import '../app_strings.dart';
 import '../services/auth_service.dart';
 import 'barcode_screen.dart';
 import 'dev_analyze_screen.dart';
-import 'result_screen.dart';
+import '../services/label_reader.dart';
+import 'label_scan_screen.dart';
 
-class HomeTab extends StatelessWidget {
+class HomeTab extends StatefulWidget {
   const HomeTab({super.key});
+
+  @override
+  State<HomeTab> createState() => _HomeTabState();
+}
+
+class _HomeTabState extends State<HomeTab> {
+  bool _busy = false;
+
+  // Fotoğraf çek, okut; hata olursa mesaj göster.
+  Future<void> _scanLabel() async {
+    setState(() => _busy = true);
+    var failed = false;
+    try {
+      final path = await LabelReader.instance.takePhoto();
+      if (!mounted) return;
+      if (path != null) {
+        final ok = await Navigator.of(context).push<bool>(
+          MaterialPageRoute(builder: (_) => LabelScanScreen(photoPath: path)),
+        );
+        failed = ok == false;
+      }
+    } catch (_) {
+      failed = true;
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (failed) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(AppStrings.unexpectedError)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,15 +61,7 @@ class HomeTab extends StatelessWidget {
           FilledButton.icon(
             icon: const Icon(Icons.document_scanner_outlined),
             label: const Text(AppStrings.scanLabel),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => const ResultScreen(
-                  result: sampleResult,
-                  reasons: sampleReasons,
-                  isSample: true,
-                ),
-              ),
-            ),
+            onPressed: _busy ? null : _scanLabel,
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(

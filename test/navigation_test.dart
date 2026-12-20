@@ -8,8 +8,18 @@ import 'package:okibi/screens/barcode_screen.dart';
 import 'package:okibi/screens/login_screen.dart';
 import 'package:okibi/screens/main_shell.dart';
 import 'package:okibi/services/auth_service.dart';
+import 'package:okibi/services/label_reader.dart';
 import 'package:okibi/services/profile_store.dart';
 import 'package:okibi/services/user_store.dart';
+
+// Kamera ve OCR yerine sabit metin döndüren sahte okuyucu.
+class _FakeReader implements LabelReader {
+  @override
+  Future<String?> takePhoto() async => 'x.jpg';
+
+  @override
+  Future<String> readText(String photoPath) async => 'buğday unu, şeker';
+}
 
 void main() {
   setUp(() async {
@@ -62,8 +72,15 @@ void main() {
   });
 
   testWidgets('Etiket tara Sonuç açar', (tester) async {
+    LabelReader.instance = _FakeReader();
+    await ProfileStore.instance.save(AuthService.instance.currentUser!.id, {
+      'gluten',
+    });
     await openShell(tester);
-    await tester.tap(find.text(AppStrings.scanLabel));
+    await tester.runAsync(() async {
+      await tester.tap(find.text(AppStrings.scanLabel));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
     await tester.pumpAndSettle();
 
     expect(find.text('Buğday unu: gluten içerir.'), findsOneWidget);

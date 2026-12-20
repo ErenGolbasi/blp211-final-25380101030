@@ -1,0 +1,68 @@
+// Etiket okunurken bekleme ekranı; bitince gerçek Sonuç sayfasına geçer.
+
+import 'package:flutter/material.dart';
+
+import '../app_strings.dart';
+import '../services/analyzer.dart';
+import '../services/auth_service.dart';
+import '../services/dictionary_loader.dart';
+import '../services/label_reader.dart';
+import '../services/profile_store.dart';
+import '../services/result_text.dart';
+import 'result_screen.dart';
+
+class LabelScanScreen extends StatefulWidget {
+  const LabelScanScreen({super.key, required this.photoPath});
+
+  final String photoPath;
+
+  @override
+  State<LabelScanScreen> createState() => _LabelScanScreenState();
+}
+
+class _LabelScanScreenState extends State<LabelScanScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _scan();
+  }
+
+  Future<void> _scan() async {
+    try {
+      final text = await LabelReader.instance.readText(widget.photoPath);
+      if (!mounted) return;
+      final dictionary = await DictionaryLoader.load();
+      if (!mounted) return;
+      final userId = AuthService.instance.currentUser!.id;
+      final selected = await ProfileStore.instance.load(userId);
+      if (!mounted) return;
+      final result = Analyzer(dictionary).analyze(text, selected);
+      final reasons = reasonLines(result, dictionary);
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => ResultScreen(result: result, reasons: reasons),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      // Ana sayfa hata mesajını gösterir.
+      Navigator.of(context).pop(false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text(AppStrings.readingLabel),
+          ],
+        ),
+      ),
+    );
+  }
+}

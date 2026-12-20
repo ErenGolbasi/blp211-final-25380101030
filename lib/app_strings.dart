@@ -39,6 +39,7 @@ class AppStrings {
 
   // Ana sayfa düğmeleri.
   static const String scanLabel = 'Etiket tara';
+  static const String readingLabel = 'Etiket okunuyor…';
   static const String scanBarcode = 'Barkod okut';
   static const String readSampleBarcode = 'Örnek barkodu oku';
 
