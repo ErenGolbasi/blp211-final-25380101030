@@ -17,6 +17,8 @@ import 'package:okibi/services/user_store.dart';
 class FakeLabelReader implements LabelReader {
   FakeLabelReader({
     this.path = 'x.jpg',
+    this.paths,
+    this.texts,
     this.text = '',
     this.takeError,
     this.readError,
@@ -24,14 +26,22 @@ class FakeLabelReader implements LabelReader {
   });
 
   final String? path;
+  // Verilirse çekim sırasına göre yol / metin döner (Tekrar çek testi).
+  final List<String?>? paths;
+  final List<String>? texts;
   final String text;
   final Object? takeError;
   final Object? readError;
   final Completer<String>? gate;
 
+  int takeCount = 0;
+  int readCount = 0;
+
   @override
-  Future<String?> takePhoto() async {
+  Future<String?> takePhoto(BuildContext context) async {
+    takeCount++;
     if (takeError != null) throw takeError!;
+    if (paths != null) return paths![takeCount - 1];
     return path;
   }
 
@@ -39,6 +49,8 @@ class FakeLabelReader implements LabelReader {
   Future<String> readText(String photoPath) async {
     if (readError != null) throw readError!;
     if (gate != null) return gate!.future;
+    readCount++;
+    if (texts != null) return texts![readCount - 1];
     return text;
   }
 }
@@ -70,6 +82,11 @@ void main() {
     });
     if (settle) {
       await tester.pumpAndSettle();
+      // Sayfa kapanınca Ana sayfa pencere açar; gerçek zaman tanıyıp bekle.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
     } else {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
@@ -93,8 +110,49 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
-  testWidgets('boş metin sarı ve okunamadı verir', (tester) async {
+  testWidgets('İçindekiler başlığı yoksa bulunamadı penceresi çıkar', (
+    tester,
+  ) async {
+    await scan(tester, FakeLabelReader(text: 'Marka X kurabiye 250 g'));
+    expect(find.text(AppStrings.noIngredientsTitle), findsOneWidget);
+    expect(find.text(AppStrings.noIngredientsBody), findsOneWidget);
+    expect(find.byType(ResultScreen), findsNothing);
+    await tester.tap(find.text(AppStrings.close));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.noIngredientsTitle), findsNothing);
+    final button = tester.widget<ButtonStyleButton>(
+      find.ancestor(
+        of: find.text(AppStrings.scanLabel),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      ),
+    );
+    expect(button.onPressed, isNotNull);
+  });
+
+  testWidgets('Tekrar çek yeniden fotoğraf çektirir', (tester) async {
+    final reader = FakeLabelReader(
+      paths: ['a.jpg', 'b.jpg'],
+      texts: ['Marka X kurabiye 250 g', 'İçindekiler: buğday unu, şeker'],
+    );
+    await scan(tester, reader);
+    expect(find.text(AppStrings.noIngredientsTitle), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(find.text(AppStrings.retake));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await tester.pumpAndSettle();
+    expect(reader.takeCount, 2);
+    expect(find.text(AppStrings.resultDanger), findsOneWidget);
+  });
+
+  testWidgets('boş metin de bulunamadı penceresi verir', (tester) async {
     await scan(tester, FakeLabelReader(text: ''));
+    expect(find.text(AppStrings.noIngredientsTitle), findsOneWidget);
+    expect(find.byType(ResultScreen), findsNothing);
+  });
+
+  testWidgets('yalnızca başlık varsa sarı ve okunamadı verir', (tester) async {
+    await scan(tester, FakeLabelReader(text: 'İçindekiler:'));
     expect(find.text(AppStrings.resultCaution), findsOneWidget);
     expect(find.textContaining(AppStrings.unreadableText), findsOneWidget);
   });

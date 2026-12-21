@@ -1,0 +1,196 @@
+// Okibi'nin kendi kamera ekranı: önizleme, çerçeve, ipucu ve deklanşör.
+// Fotoğraf çekilince dosya yolu ile geri döner; geri basılırsa null döner.
+
+import 'package:camera/camera.dart';
+import 'package:flutter/material.dart';
+
+import '../app_strings.dart';
+import '../app_theme.dart';
+
+class LabelCameraScreen extends StatefulWidget {
+  const LabelCameraScreen({super.key});
+
+  @override
+  State<LabelCameraScreen> createState() => _LabelCameraScreenState();
+}
+
+class _LabelCameraScreenState extends State<LabelCameraScreen>
+    with WidgetsBindingObserver {
+  CameraController? _controller;
+  String? _error; // ekranda gösterilecek hata metni
+  bool _taking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _startCamera();
+  }
+
+  // Arka kamerayı bulup başlatır.
+  Future<void> _startCamera() async {
+    try {
+      final cameras = await availableCameras();
+      if (cameras.isEmpty) {
+        _showError(AppStrings.unexpectedError);
+        return;
+      }
+      final description = cameras.firstWhere(
+        (c) => c.lensDirection == CameraLensDirection.back,
+        orElse: () => cameras.first,
+      );
+      final controller = CameraController(
+        description,
+        ResolutionPreset.high,
+        enableAudio: false,
+      );
+      await controller.initialize();
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      setState(() => _controller = controller);
+    } on CameraException catch (e) {
+      final denied =
+          e.code == 'CameraAccessDenied' || e.code == 'cameraPermission';
+      _showError(
+        denied ? AppStrings.cameraPermissionNeeded : AppStrings.unexpectedError,
+      );
+    } catch (_) {
+      _showError(AppStrings.unexpectedError);
+    }
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+    setState(() => _error = message);
+  }
+
+  // Uygulama arka plana gidince kamerayı bırak, dönünce yeniden aç.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive) {
+      final old = _controller;
+      _controller = null;
+      old?.dispose();
+      if (mounted) setState(() {});
+    } else if (state == AppLifecycleState.resumed && _controller == null) {
+      _startCamera();
+    }
+  }
+
+  Future<void> _takePicture() async {
+    final controller = _controller;
+    if (controller == null || _taking) return;
+    setState(() => _taking = true);
+    try {
+      final file = await controller.takePicture();
+      if (!mounted) return;
+      Navigator.of(context).pop(file.path);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _taking = false);
+      _showError(AppStrings.unexpectedError);
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (_error != null)
+            _buildError(_error!)
+          else if (_controller == null)
+            const Center(child: CircularProgressIndicator())
+          else
+            ..._buildCamera(_controller!),
+          // Geri düğmesi sol üstte.
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: IconButton(
+                color: Colors.white,
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildError(String message) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.white, fontSize: 16),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildCamera(CameraController controller) {
+    return [
+      Center(child: CameraPreview(controller)),
+      // Mor çerçeve: etiketin İçindekiler bölümü buraya gelmeli.
+      Center(
+        child: FractionallySizedBox(
+          widthFactor: 0.85,
+          heightFactor: 0.4,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.all(color: AppColors.purple, width: 3),
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+      ),
+      // İpucu yazısı koyu yarı saydam şeritte.
+      SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: Container(
+            margin: const EdgeInsets.only(top: 56, left: 16, right: 16),
+            padding: const EdgeInsets.all(12),
+            color: Colors.black54,
+            child: const Text(
+              AppStrings.cameraHint,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ),
+      ),
+      // Deklanşör: çekerken kapalı.
+      SafeArea(
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 24),
+            child: IconButton(
+              tooltip: AppStrings.takePhoto,
+              iconSize: 72,
+              color: Colors.white,
+              icon: const Icon(Icons.circle_outlined),
+              onPressed: _taking ? null : _takePicture,
+            ),
+          ),
+        ),
+      ),
+    ];
+  }
+}

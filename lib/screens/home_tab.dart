@@ -20,28 +20,46 @@ class HomeTab extends StatefulWidget {
 class _HomeTabState extends State<HomeTab> {
   bool _busy = false;
 
-  // Fotoğraf çek, okut; hata olursa mesaj göster.
+  // Fotoğraf çek, okut; hata olursa mesaj, İçindekiler yoksa pencere göster.
   Future<void> _scanLabel() async {
     setState(() => _busy = true);
-    var failed = false;
+    ScanEnd? end;
     try {
-      final path = await LabelReader.instance.takePhoto();
+      final path = await LabelReader.instance.takePhoto(context);
       if (!mounted) return;
       if (path != null) {
-        final ok = await Navigator.of(context).push<bool>(
+        end = await Navigator.of(context).push<ScanEnd>(
           MaterialPageRoute(builder: (_) => LabelScanScreen(photoPath: path)),
         );
-        failed = ok == false;
       }
     } catch (_) {
-      failed = true;
+      end = ScanEnd.error;
     }
     if (!mounted) return;
     setState(() => _busy = false);
-    if (failed) {
+    if (end == ScanEnd.error) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text(AppStrings.unexpectedError)));
+    } else if (end == ScanEnd.noIngredients) {
+      final retake = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text(AppStrings.noIngredientsTitle),
+          content: const Text(AppStrings.noIngredientsBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text(AppStrings.close),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text(AppStrings.retake),
+            ),
+          ],
+        ),
+      );
+      if (retake == true && mounted) _scanLabel();
     }
   }
 

@@ -15,10 +15,11 @@ import 'package:okibi/services/user_store.dart';
 // Kamera ve OCR yerine sabit metin döndüren sahte okuyucu.
 class _FakeReader implements LabelReader {
   @override
-  Future<String?> takePhoto() async => 'x.jpg';
+  Future<String?> takePhoto(BuildContext context) async => 'x.jpg';
 
   @override
-  Future<String> readText(String photoPath) async => 'buğday unu, şeker';
+  Future<String> readText(String photoPath) async =>
+      'İçindekiler: buğday unu, şeker';
 }
 
 void main() {

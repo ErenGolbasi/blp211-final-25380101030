@@ -11,6 +11,9 @@ import '../services/profile_store.dart';
 import '../services/result_text.dart';
 import 'result_screen.dart';
 
+// Tarama nasıl bitti: hata ya da fotoğrafta "İçindekiler" bölümü yok.
+enum ScanEnd { error, noIngredients }
+
 class LabelScanScreen extends StatefulWidget {
   const LabelScanScreen({super.key, required this.photoPath});
 
@@ -31,12 +34,18 @@ class _LabelScanScreenState extends State<LabelScanScreen> {
     try {
       final text = await LabelReader.instance.readText(widget.photoPath);
       if (!mounted) return;
+      // "İçindekiler" başlığı yoksa analiz yapılmaz.
+      final section = ingredientsSection(text);
+      if (section == null) {
+        Navigator.of(context).pop(ScanEnd.noIngredients);
+        return;
+      }
       final dictionary = await DictionaryLoader.load();
       if (!mounted) return;
       final userId = AuthService.instance.currentUser!.id;
       final selected = await ProfileStore.instance.load(userId);
       if (!mounted) return;
-      final result = Analyzer(dictionary).analyze(text, selected);
+      final result = Analyzer(dictionary).analyze(section, selected);
       final reasons = reasonLines(result, dictionary);
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
@@ -46,7 +55,7 @@ class _LabelScanScreenState extends State<LabelScanScreen> {
     } catch (_) {
       if (!mounted) return;
       // Ana sayfa hata mesajını gösterir.
-      Navigator.of(context).pop(false);
+      Navigator.of(context).pop(ScanEnd.error);
     }
   }
 

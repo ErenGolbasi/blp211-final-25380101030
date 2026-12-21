@@ -51,6 +51,18 @@ class AppStrings {
   static const String noRiskFound =
       'Seçtiğiniz hassasiyetlerle eşleşen madde bulunamadı.';
 
+  // Uygulama içi kamera ve "İçindekiler bulunamadı" penceresi.
+  static const String cameraHint =
+      'Yalnızca "İçindekiler" yazan bölümü çerçeveye alın';
+  static const String cameraPermissionNeeded =
+      'Kamera izni gerekli. Ayarlardan Okibi\'ye kamera izni verin.';
+  static const String noIngredientsTitle = 'İçindekiler bölümü bulunamadı';
+  static const String noIngredientsBody =
+      'Lütfen yalnızca "İçindekiler" yazan bölümü çekin.';
+  static const String retake = 'Tekrar çek';
+  static const String close = 'Kapat';
+  static const String takePhoto = 'Fotoğraf çek';
+
   // Analiz sonucu ve geliştirme deneme sayfası.
   static const String unreadableText =
       'Metin okunamadı ya da çok kısa, etiketi yeniden çekin.';

@@ -3,28 +3,27 @@
 
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
-import 'package:image_picker/image_picker.dart';
+import '../screens/label_camera_screen.dart';
 
 abstract class LabelReader {
   static LabelReader instance = MlKitLabelReader();
 
   // Fotoğraf çeker; kullanıcı vazgeçerse null döner.
-  Future<String?> takePhoto();
+  Future<String?> takePhoto(BuildContext context);
 
   // Fotoğraftaki yazıyı döndürür ve fotoğraf dosyasını siler.
   Future<String> readText(String photoPath);
 }
 
 class MlKitLabelReader implements LabelReader {
+  // Okibi'nin kendi kamera ekranını açar; geri dönülürse null gelir.
   @override
-  Future<String?> takePhoto() async {
-    final photo = await ImagePicker().pickImage(
-      source: ImageSource.camera,
-      maxWidth: 2000,
-      imageQuality: 90,
+  Future<String?> takePhoto(BuildContext context) {
+    return Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const LabelCameraScreen()),
     );
-    return photo?.path;
   }
 
   @override
