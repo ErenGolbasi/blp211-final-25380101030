@@ -1,6 +1,8 @@
 // Okibi'nin kendi kamera ekranı: önizleme, çerçeve, ipucu ve deklanşör.
 // Fotoğraf çekilince dosya yolu ile geri döner; geri basılırsa null döner.
 
+import 'dart:io';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
@@ -19,6 +21,7 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
   CameraController? _controller;
   String? _error; // ekranda gösterilecek hata metni
   bool _taking = false;
+  bool _starting = false; // başlatma sürerken ikinci kez başlatma
 
   @override
   void initState() {
@@ -29,6 +32,8 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
 
   // Arka kamerayı bulup başlatır.
   Future<void> _startCamera() async {
+    if (_starting) return;
+    _starting = true;
     try {
       final cameras = await availableCameras();
       if (cameras.isEmpty) {
@@ -49,7 +54,10 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
         await controller.dispose();
         return;
       }
-      setState(() => _controller = controller);
+      setState(() {
+        _controller = controller;
+        _error = null;
+      });
     } on CameraException catch (e) {
       final denied =
           e.code == 'CameraAccessDenied' || e.code == 'cameraPermission';
@@ -58,6 +66,8 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
       );
     } catch (_) {
       _showError(AppStrings.unexpectedError);
+    } finally {
+      _starting = false;
     }
   }
 
@@ -70,11 +80,15 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.inactive) {
+      // Fotoğraf çekilirken kamerayı kapatma.
+      if (_taking) return;
       final old = _controller;
       _controller = null;
       old?.dispose();
       if (mounted) setState(() {});
-    } else if (state == AppLifecycleState.resumed && _controller == null) {
+    } else if (state == AppLifecycleState.resumed &&
+        _controller == null &&
+        !_starting) {
       _startCamera();
     }
   }
@@ -85,7 +99,12 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
     setState(() => _taking = true);
     try {
       final file = await controller.takePicture();
-      if (!mounted) return;
+      if (!mounted) {
+        // Ekran kapanmışsa fotoğraf cihazda kalmasın.
+        final orphan = File(file.path);
+        if (orphan.existsSync()) orphan.deleteSync();
+        return;
+      }
       Navigator.of(context).pop(file.path);
     } catch (_) {
       if (!mounted) return;
@@ -103,29 +122,33 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (_error != null)
-            _buildError(_error!)
-          else if (_controller == null)
-            const Center(child: CircularProgressIndicator())
-          else
-            ..._buildCamera(_controller!),
-          // Geri düğmesi sol üstte.
-          SafeArea(
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: IconButton(
-                color: Colors.white,
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => Navigator.of(context).pop(),
+    // Fotoğraf çekilirken geri gidilemez.
+    return PopScope(
+      canPop: !_taking,
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (_error != null)
+              _buildError(_error!)
+            else if (_controller == null)
+              const Center(child: CircularProgressIndicator())
+            else
+              ..._buildCamera(_controller!),
+            // Geri düğmesi sol üstte.
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: IconButton(
+                  color: Colors.white,
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: _taking ? null : () => Navigator.of(context).pop(),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
