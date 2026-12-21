@@ -310,4 +310,37 @@ void main() {
       }
     });
   });
+
+  group('ingredientsSection', () {
+    test('başlıktan öncesini atar', () {
+      expect(ingredientsSection('Marka X\nİçindekiler: buğday unu, şeker'),
+          'İçindekiler: buğday unu, şeker');
+    });
+
+    test('büyük harf ve OCR yanlış okumaları da başlık sayılır', () {
+      for (final text in [
+        'ICINDEKILER: SUT TOZU',
+        'lçindekiler: süt',
+        '1çindekiler: süt',
+        'içindekiler süt',
+      ]) {
+        expect(ingredientsSection(text), text, reason: text);
+      }
+    });
+
+    test('başlık yoksa null', () {
+      for (final text in [
+        'Dışındakiler hariç',
+        'Barkod 8690504158912 Üretim yeri Ankara',
+        '',
+      ]) {
+        expect(ingredientsSection(text), isNull, reason: text);
+      }
+    });
+
+    test('marka adındaki süt sayılmaz', () {
+      final section = ingredientsSection('Sütlü Lezzet\nİçindekiler: şeker, kakao');
+      expect(r(section!, {'lactose'}).status, ResultStatus.safe);
+    });
+  });
 }

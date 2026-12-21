@@ -23,6 +23,23 @@ String foldTurkish(String s) {
   return buffer.toString();
 }
 
+// "İçindekiler" başlığı (harfsiz, küçük harfli metinde). İlk harf yerine l, 1, | ve !
+// da kabul edilir: OCR büyük "İ" harfini sık sık bunlardan biri okur.
+// Başında harf/rakam olmamalı; böylece "Dışındakiler" gibi kelimelerin içi eşleşmez.
+final RegExp _headingPattern = RegExp(r'(?<![a-z0-9])[il1|!]cindekil');
+
+/// Metinde "İçindekiler" başlığını arar; bulursa başlıktan sona kadar olan
+/// ORİJİNAL metni döndürür, bulamazsa null. Başlık öncesi (marka, barkod) analiz edilmez.
+String? ingredientsSection(String text) {
+  final folded = foldTurkish(turkishLower(text));
+  final match = _headingPattern.firstMatch(folded);
+  if (match == null) return null;
+  // Harf dönüşümleri uzunluğu değiştirmediği için konum orijinal metinde de geçerlidir.
+  // Değiştirmişse (beklenmez) konumu güvenle taşıyamayız; metnin tamamını veriyoruz.
+  if (folded.length != text.length) return text;
+  return text.substring(match.start);
+}
+
 final RegExp _wordPattern = RegExp(r'[0-9a-zçğıöşü]+');
 final RegExp _letterPattern = RegExp(r'[a-zçğıöşü]');
 final RegExp _eCodeInText = RegExp(r'\be[\s\-]?(\d{3,4}[a-z]?)\b');
