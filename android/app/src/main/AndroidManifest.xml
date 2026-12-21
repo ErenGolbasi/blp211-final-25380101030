@@ -2,9 +2,12 @@
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.CAMERA"/>
     <!-- KVKK: kullanılmayan izin yok. Kamera eklentisinin getirdiği mikrofon ve
-         depolama izinlerini kaldırıyoruz; kamera zorunlu özellik değil. -->
+         depolama izinlerini kaldırıyoruz. CAMERA izni kamerayı ve otomatik
+         odağı zorunlu özellik yapar; hepsini isteğe bağlı yapıyoruz. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.any" android:required="false" tools:replace="android:required"/>
     <application
         android:label="okibi"

@@ -16,11 +16,17 @@ class LabelCameraScreen extends StatefulWidget {
   State<LabelCameraScreen> createState() => _LabelCameraScreenState();
 }
 
+// Yaşam döngüsü sırası:
+// 1) Uygulama arka plana gidince (inactive) kamera bırakılır.
+// 2) Gerçekten arka plana gidildiyse (paused) not alınır; dönünce (resumed) kamera yeniden açılır.
+// 3) Fotoğraf çekilirken kamera bırakılmaz.
+// 4) İzin penceresi yalnızca inactive/resumed yapar, paused yapmaz; bu yüzden arka plan sayılmaz.
 class _LabelCameraScreenState extends State<LabelCameraScreen>
     with WidgetsBindingObserver {
   CameraController? _controller;
   String? _error; // ekranda gösterilecek hata metni
   bool _taking = false;
+  bool _wasPaused = false; // gerçekten arka plana gidildi mi
   bool _starting = false; // başlatma sürerken ikinci kez başlatma
 
   @override
@@ -46,7 +52,7 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
       );
       final controller = CameraController(
         description,
-        ResolutionPreset.high,
+        ResolutionPreset.veryHigh,
         enableAudio: false,
       );
       await controller.initialize();
@@ -59,8 +65,11 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
         _error = null;
       });
     } on CameraException catch (e) {
-      final denied =
-          e.code == 'CameraAccessDenied' || e.code == 'cameraPermission';
+      final denied = const {
+        'CameraAccessDenied',
+        'CameraAccessDeniedWithoutPrompt',
+        'CameraAccessRestricted',
+      }.contains(e.code);
       _showError(
         denied ? AppStrings.cameraPermissionNeeded : AppStrings.unexpectedError,
       );
@@ -86,10 +95,13 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
       _controller = null;
       old?.dispose();
       if (mounted) setState(() {});
-    } else if (state == AppLifecycleState.resumed &&
-        _controller == null &&
-        !_starting) {
-      _startCamera();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _wasPaused = true;
+    } else if (state == AppLifecycleState.resumed) {
+      // Yalnızca gerçekten arka plandan dönüldüyse yeniden başlat.
+      if (_wasPaused && _controller == null && !_starting) _startCamera();
+      _wasPaused = false;
     }
   }
 

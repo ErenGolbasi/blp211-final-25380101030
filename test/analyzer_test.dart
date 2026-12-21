@@ -331,6 +331,7 @@ void main() {
     test('başlık yoksa null', () {
       for (final text in [
         'Dışındakiler hariç',
+        'Maçindekiler hariç şeker',
         'Barkod 8690504158912 Üretim yeri Ankara',
         '',
       ]) {
