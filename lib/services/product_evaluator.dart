@@ -70,8 +70,11 @@ class ProductEvaluator {
 
     // Her metin ayrı ayrı analiz edilir: Türkçe, İngilizce, çeviri.
     final analyses = <AnalysisResult>[];
-    void analyze(String text) =>
-        analyses.add(analyzer.analyze('İçindekiler: $text', selectedIds));
+    AnalysisResult analyze(String text) {
+      final analysis = analyzer.analyze('İçindekiler: $text', selectedIds);
+      analyses.add(analysis);
+      return analysis;
+    }
 
     if (turkish != null) analyze(turkish);
 
@@ -81,11 +84,11 @@ class ProductEvaluator {
       analyze(english);
       try {
         final translated = await translator.toTurkish(english);
-        // Boş çeviri hiçbir şeyi kontrol etmez: hata sayılır.
-        if (translated.trim().isEmpty) {
+        // Okunamayan (boş, "n/a") çeviri hiçbir şeyi kontrol etmez: hata sayılır.
+        // Bulduğu bir madde varsa yine de sonuca eklenir.
+        if (analyze(translated).unreadable) {
           translationFailed = true;
         } else {
-          analyze(translated);
           usedTranslation = true;
         }
       } catch (_) {

@@ -315,4 +315,30 @@ void main() {
           '(Ağaç kuruyemişleri).',
     ]);
   });
+
+  test('Türkçe "n/a" -> yeşil değil', () async {
+    final e = (await evaluate({'ingredients_text_tr': 'n/a'}, {'lactose'}))!;
+    expect(e.result.status, ResultStatus.caution);
+    expect(e.result.unreadable, isTrue);
+  });
+
+  test('İngilizce "n/a" -> yeşil değil', () async {
+    final e = (await evaluate(
+      {'ingredients_text_en': 'n/a'},
+      {'lactose'},
+      FakeTranslator(output: 'n/a'),
+    ))!;
+    expect(e.result.status, ResultStatus.caution);
+  });
+
+  test('okunamayan çeviri hata sayılır -> sarı', () async {
+    final e = (await evaluate(
+      {'ingredients_text_en': 'sugar, salt, cocoa'},
+      {'lactose'},
+      FakeTranslator(output: '.'),
+    ))!;
+    expect(e.result.status, ResultStatus.caution);
+    expect(e.translationFailed, isTrue);
+    expect(e.usedTranslation, isFalse);
+  });
 }

@@ -725,5 +725,19 @@ void main() {
       expect(res.findings.single.kind, FindingKind.trace);
     });
   });
-}
 
+  test('"İçindekiler" başlığının harfleri sayılmaz', () {
+    for (final text in [
+      'İçindekiler: n/a',
+      'İçindekiler: yok yok',
+      'İçindekiler: x y',
+    ]) {
+      final res = r(text, {'lactose'});
+      expect(res.status, ResultStatus.caution, reason: text);
+      expect(res.unreadable, isTrue, reason: text);
+    }
+    final res = r('İçindekiler: şeker, kakao, tuz.', {'lactose'});
+    expect(res.status, ResultStatus.safe);
+    expect(res.unreadable, isFalse);
+  });
+}

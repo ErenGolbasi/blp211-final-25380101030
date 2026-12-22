@@ -248,7 +248,8 @@ class Analyzer {
   /// 3'ten az kelime ya da 10'dan az harf varsa okunamaz.
   bool _isUnreadable(List<_Word> words) {
     if (words.length < 3) return true;
-    final letters = words.fold<int>(
+    // "İçindekiler" başlığının harfleri içerik sayılmaz ("İçindekiler: n/a").
+    final letters = words.where((w) => !_isHeading(w)).fold<int>(
         0, (sum, w) => sum + _letterPattern.allMatches(w.original).length);
     return letters < 10;
   }
