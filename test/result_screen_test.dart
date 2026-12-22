@@ -90,19 +90,6 @@ void main() {
       expect(find.text(AppStrings.resultDanger), findsOneWidget);
       expect(find.text('Buğday unu: gluten içerir.'), findsOneWidget);
       expect(find.text(AppStrings.checkPackage), findsOneWidget);
-      expect(find.text(AppStrings.sample), findsNothing);
-    });
-    testWidgets('örnek etiketi', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ResultScreen(
-            result: make(ResultStatus.danger, findings: [wheat]),
-            reasons: const ['x'],
-            isSample: true,
-          ),
-        ),
-      );
-      expect(find.text(AppStrings.sample), findsOneWidget);
     });
     testWidgets('neden yoksa risk bulunamadı', (tester) async {
       await tester.pumpWidget(

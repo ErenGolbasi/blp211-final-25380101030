@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.7 |
+| Sürüm | 1.8 |
 | Tarih | 23.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -51,7 +51,7 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 | Profil (sekme) | 15 hassasiyetin işaretlenebilir listesi, "Kaydet" düğmesi; Kaydet'e dokununca "Kaydedildi" bildirimi çıkar ve kullanıcı sekmede kalır | Diğer sekmeler |
 | Barkod okuma | Sekmelerin üstünde tam ekran açılır; kamera görüntüsü, barkod çerçevesi, "Barkodu çerçeveye alın" yazısı; barkod okununca "Ürün aranıyor…" bekleme ekranı (dil paketi inerken bunu da yazar) | Sonuç; ürün bulunamazsa Ana kabuk ve "Ürün bulunamadı, etiketi fotoğraflayın" penceresi ("Kapat" / "Etiketi çek"); geri ile Ana sayfa |
 | Sonuç | Sekmelerin üstünde tam ekran açılır; renkli durum, riskli maddeler ve nedenleri, etiketin "içermez" dediği maddeler ("Etikete göre içermiyor" başlığı altında), "Ambalajı kendiniz de kontrol edin" uyarısı; barkod sonucunda ayrıca ürün adı, kaynak notları ve çeviri kullanıldıysa çeviri notu | Geri ile önceki ekran (Ana sayfa veya Geçmiş) |
-| Geçmiş (sekme) | Tarama satırları (tarih, ürün, renk) | Sonuç |
+| Geçmiş (sekme) | Tarama satırları (renk, ürün adı ya da "Etiket fotoğrafı", tarih-saat, barkod/etiket simgesi), en yeni üstte; satır yana kaydırılınca o kayıt silinir; üstte "Tümünü sil" (onay penceresiyle); kayıt yoksa "Henüz tarama yok" | Sonuç |
 
 Açılışta önceki oturum açık kaldıysa Giriş atlanır ve Ana kabuk açılır; "Çıkış" oturumu kapatır. Telefonda yalnızca hesabın numarası saklanır, şifre saklanmaz.
 
@@ -134,3 +134,4 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 | 1.5 | 23.12.2026 | Barkod okutma Open Food Facts ile çalışır; İngilizce metin cihaz içinde Türkçeye de çevrilir (google_mlkit_translation paketi); barkodda yeşil kuralı ve sonuç notları netleşti | Örnek üründe yalnız İngilizce içindekiler var; kullanıcı Google ML Kit çevirisini seçti |
 | 1.6 | 23.12.2026 | Barkodda internet yokken ayrı uyarı penceresi (internet açın / etiketi tarayın, "Tekrar dene"); uyarı pencerelerinin görünümü yenilendi | Kullanıcı internetin olmadığını açıkça görmek istedi |
 | 1.7 | 23.12.2026 | Etiket kamerası 3 kare çeker ve birleştirir; yuvarlak paket kipi, fener, odak, yakınlaştırma; bozuk okunan başlık ve alerjen kelimeleri tanınır | Kavisli içecek şişelerinde harfler karışıyor, "İçindekiler" bulunamıyordu |
+| 1.8 | 23.12.2026 | Geçmişte kayıt silinebilir (yana kaydırma, onaylı "Tümünü sil"); gösterilen sonuç olduğu gibi saklanır, fotoğraf ve okunan metin saklanmaz | Kullanıcı kendi geçmişini silebilmek istedi; gereksiz veri tutulmaz (KVKK) |

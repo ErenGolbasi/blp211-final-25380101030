@@ -30,7 +30,6 @@ class AppStrings {
       'Hesap oluşturuldu, giriş yapabilirsiniz';
   static const String saved = 'Kaydedildi';
   static const String checkPackage = 'Ambalajı kendiniz de kontrol edin';
-  static const String sample = 'Örnek';
 
   // Alt sekmeler.
   static const String tabHome = 'Ana sayfa';
@@ -78,9 +77,8 @@ class AppStrings {
       "Open Food Facts'te tanınmayan bir alerjen bilgisi var; "
       'ambalajı kontrol edin.';
 
-  // Sonuç sayfası (örnek içerik Geçmiş'te kullanılır).
+  // Sonuç sayfası.
   static const String resultTitle = 'Sonuç';
-  static const String sampleResultDetail = 'Buğday unu: gluten içerir.';
   static const String noRiskFound =
       'Seçtiğiniz hassasiyetlerle eşleşen madde bulunamadı.';
 
@@ -118,13 +116,38 @@ class AppStrings {
   // Open Food Facts'in alerjen etiketinden gelen bulguda "madde" yerine yazılır.
   static const String offTagSource = 'Open Food Facts alerjen bilgisi';
 
-  // Geçmiş sekmesindeki örnek satırlar: ürün adı ve tarih.
-  static const String historyProduct1 = 'Çikolatalı bisküvi';
-  static const String historyDate1 = '14 Aralık 2026';
-  static const String historyProduct2 = 'Meyveli yoğurt';
-  static const String historyDate2 = '12 Aralık 2026';
-  static const String historyProduct3 = 'Zeytinyağı';
-  static const String historyDate3 = '9 Aralık 2026';
+  // Geçmiş sekmesi.
+  static const String historyEmpty = 'Henüz tarama yok';
+  static const String labelPhoto = 'Etiket fotoğrafı';
+  static const String clearHistory = 'Tümünü sil';
+  static const String clearHistoryTitle = 'Tüm geçmiş silinsin mi?';
+  static const String clearHistoryBody = 'Bu işlem geri alınamaz.';
+  static const String delete = 'Sil';
+  static const String cancel = 'Vazgeç';
+
+  static const List<String> _months = [
+    'Ocak',
+    'Şubat',
+    'Mart',
+    'Nisan',
+    'Mayıs',
+    'Haziran',
+    'Temmuz',
+    'Ağustos',
+    'Eylül',
+    'Ekim',
+    'Kasım',
+    'Aralık',
+  ];
+
+  // Tarih ve saat: dateTime(...) → '23 Aralık 2026, 14:10'.
+  static String dateTime(DateTime time) {
+    // Saat ve dakika hep iki haneli yazılır: 9 → '09'.
+    final hour = time.hour.toString().padLeft(2, '0');
+    final minute = time.minute.toString().padLeft(2, '0');
+    final month = _months[time.month - 1];
+    return '${time.day} $month ${time.year}, $hour:$minute';
+  }
 
   // İsim alan yazı: hello('Ayşe') → 'Merhaba, Ayşe'.
   static String hello(String name) => 'Merhaba, $name';

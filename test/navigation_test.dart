@@ -8,6 +8,8 @@ import 'package:http/testing.dart';
 
 import 'package:okibi/app_strings.dart';
 import 'package:okibi/app_theme.dart';
+import 'package:okibi/models/result_status.dart';
+import 'package:okibi/models/scan_record.dart';
 import 'package:okibi/screens/login_screen.dart';
 import 'package:okibi/screens/main_shell.dart';
 import 'package:okibi/screens/product_lookup_screen.dart';
@@ -136,9 +138,17 @@ void main() {
   });
 
   testWidgets('Geçmiş satırı Sonuç açar', (tester) async {
+    await HistoryStore.instance.add(
+      AuthService.instance.currentUser!.id,
+      ScanRecord(
+        createdAt: DateTime(2026, 12, 23, 14, 10),
+        source: ScanSource.label,
+        status: ResultStatus.danger,
+        reasons: const ['Buğday unu: gluten içerir.'],
+      ),
+    );
     await openShell(tester);
     await goTab(tester, AppStrings.tabHistory);
-    expect(find.text(AppStrings.sample), findsOneWidget);
     await tester.tap(find.byType(ListTile).first);
     await tester.pumpAndSettle();
 

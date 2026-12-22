@@ -9,28 +9,17 @@ import '../services/result_text.dart';
 import '../widgets/free_claims.dart';
 import '../widgets/result_card.dart';
 
-// Geçmiş için örnek sonuç (gerçek veri gelene kadar).
-const AnalysisResult sampleResult = AnalysisResult(
-  status: ResultStatus.danger,
-  findings: [Finding('gluten', FindingKind.definite, 'buğday unu')],
-  unreadable: false,
-  noSensitivitiesSelected: false,
-);
-const List<String> sampleReasons = [AppStrings.sampleResultDetail];
-
 class ResultScreen extends StatelessWidget {
   const ResultScreen({
     super.key,
     required this.result,
     required this.reasons,
-    this.isSample = false,
     this.productName,
     this.footnotes = const [],
   });
 
   final AnalysisResult result;
   final List<String> reasons;
-  final bool isSample;
 
   /// Barkodla bulunan ürünün adı; etiket taramasında yoktur.
   final String? productName;
@@ -45,14 +34,6 @@ class ResultScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Örnek veri ise küçük bir etiketle belirtilir.
-          if (isSample) ...[
-            const Text(
-              AppStrings.sample,
-              style: TextStyle(color: AppColors.textSoft),
-            ),
-            const SizedBox(height: 8),
-          ],
           if (productName != null) ...[
             Text(productName!, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
