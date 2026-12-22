@@ -30,7 +30,7 @@ Durum: onaylandı (22.12.2026).
 4. Kısaltma noktaları ("bitk.", "vb.", "vs.", "min.", "max.") cümle bölmez; yoksa listenin
    devamı ayrı uyarı cümlesi sanılır.
 5. **Sonuç ekranı:** "Etikete göre içermiyor" başlığı altında uyarıdaki maddeler tek tek
-   ("Domuz içermez"). Seçili hassasiyetlerden bağımsız, sözlükte olmayanlar da yazılır.
+   ("Domuz içermez"). Seçili hassasiyetlerden bağımsız; sözlükte olmayan bilinen beyan adları (koruyucu gibi) da yazılır.
    Rengi etkilemez; üreticinin beyanıdır, uygulama doğrulamaz.
 6. SPEC 1.3: §3 Sonuç ekranı ve §6 renk kuralı güncellenir, değişiklik günlüğüne yazılır.
 
