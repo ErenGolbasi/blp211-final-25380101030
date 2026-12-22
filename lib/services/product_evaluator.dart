@@ -1,0 +1,149 @@
+// Open Food Facts ürününü değerlendirir: Türkçe ve İngilizce metin, İngilizcenin
+// çevirisi ve alerjen etiketleri birlikte tek bir sonuç verir.
+
+import '../app_strings.dart';
+import '../models/analysis.dart';
+import '../models/off_product.dart';
+import '../models/result_status.dart';
+import 'analyzer.dart';
+import 'translator.dart';
+
+// Open Food Facts alerjen etiketi → Okibi hassasiyet kimlikleri.
+const Map<String, List<String>> _tagSensitivities = {
+  'en:gluten': ['gluten'],
+  'en:milk': ['lactose', 'vegan'],
+  'en:eggs': ['egg', 'vegan'],
+  'en:peanuts': ['peanut'],
+  'en:nuts': ['tree_nuts'],
+  'en:soybeans': ['soy'],
+  'en:sesame-seeds': ['sesame'],
+  'en:fish': ['fish_shellfish', 'vegan', 'vegetarian'],
+  'en:crustaceans': ['fish_shellfish', 'vegan', 'vegetarian'],
+  'en:molluscs': ['fish_shellfish', 'vegan', 'vegetarian'],
+  'en:mustard': ['mustard_celery'],
+  'en:celery': ['mustard_celery'],
+  'en:sulphur-dioxide-and-sulphites': ['sulfite'],
+};
+
+/// Bir ürünün değerlendirme sonucu.
+class ProductEvaluation {
+  const ProductEvaluation({
+    required this.result,
+    required this.usedTranslation,
+    required this.translationFailed,
+    required this.otherLanguageOnly,
+  });
+
+  /// Bütün kontrollerin birleşik sonucu.
+  final AnalysisResult result;
+
+  /// İngilizce metin çeviriyle de kontrol edildi mi?
+  final bool usedTranslation;
+
+  /// İngilizce metin vardı ama çevrilemedi mi?
+  final bool translationFailed;
+
+  /// Ürün metni yalnız başka bir dilde mi?
+  final bool otherLanguageOnly;
+}
+
+class ProductEvaluator {
+  ProductEvaluator(this.analyzer, this.translator);
+
+  final Analyzer analyzer;
+  final Translator translator;
+
+  /// Ne metin ne alerjen etiketi varsa null döner (ürün değerlendirilemez).
+  Future<ProductEvaluation?> evaluate(
+    OffProduct product,
+    Set<String> selectedIds,
+  ) async {
+    final turkish = product.turkishText;
+    final english = product.englishText;
+    if (turkish == null &&
+        english == null &&
+        !product.hasOtherLanguageOnly &&
+        product.allergenTags.isEmpty &&
+        product.traceTags.isEmpty) {
+      return null;
+    }
+
+    // Her metin ayrı ayrı analiz edilir: Türkçe, İngilizce, çeviri.
+    final analyses = <AnalysisResult>[];
+    void analyze(String text) =>
+        analyses.add(analyzer.analyze('İçindekiler: $text', selectedIds));
+
+    if (turkish != null) analyze(turkish);
+
+    var usedTranslation = false;
+    var translationFailed = false;
+    if (english != null) {
+      analyze(english);
+      try {
+        final translated = await translator.toTurkish(english);
+        // Boş çeviri hiçbir şeyi kontrol etmez: hata sayılır.
+        if (translated.trim().isEmpty) {
+          translationFailed = true;
+        } else {
+          analyze(translated);
+          usedTranslation = true;
+        }
+      } catch (_) {
+        translationFailed = true;
+      }
+    }
+
+    // Bulgular ve beyanlar birleştirilir; küme aynı olanı ikinci kez eklemez,
+    // ekleme sırasını da korur.
+    final findings = <Finding>{
+      for (final a in analyses) ...a.findings,
+      ..._tagFindings(product.allergenTags, FindingKind.definite, selectedIds),
+      ..._tagFindings(product.traceTags, FindingKind.trace, selectedIds),
+    }.toList();
+    final freeClaims = <String>{for (final a in analyses) ...a.freeClaims}
+        .toList();
+
+    // En az bir metin analiz edildi ve hiçbiri okunamadı.
+    final unreadable =
+        analyses.isNotEmpty && analyses.every((a) => a.unreadable);
+    final hasText = turkish != null || english != null;
+
+    // Yeşil yalnız Türkçe/İngilizce metin doğrulandıysa verilir.
+    final ResultStatus status;
+    if (findings.any((f) => f.kind == FindingKind.definite)) {
+      status = ResultStatus.danger;
+    } else if (findings.isNotEmpty ||
+        !hasText ||
+        translationFailed ||
+        unreadable) {
+      status = ResultStatus.caution;
+    } else {
+      status = ResultStatus.safe;
+    }
+
+    return ProductEvaluation(
+      result: AnalysisResult(
+        status: status,
+        findings: findings,
+        unreadable: unreadable,
+        noSensitivitiesSelected: selectedIds.isEmpty && !unreadable,
+        freeClaims: freeClaims,
+      ),
+      usedTranslation: usedTranslation,
+      translationFailed: translationFailed,
+      otherLanguageOnly: product.hasOtherLanguageOnly,
+    );
+  }
+
+  // Etiketlerin seçili hassasiyetlere düşen bulguları.
+  List<Finding> _tagFindings(
+    List<String> tags,
+    FindingKind kind,
+    Set<String> selectedIds,
+  ) => [
+    for (final tag in tags)
+      for (final id in _tagSensitivities[tag] ?? const <String>[])
+        if (selectedIds.contains(id))
+          Finding(id, kind, AppStrings.offTagSource),
+  ];
+}

@@ -75,6 +75,9 @@ class AppStrings {
   static const String resultDanger = 'Uygun değil';
   static const String freeClaimsTitle = 'Etikete göre içermiyor';
 
+  // Open Food Facts'in alerjen etiketinden gelen bulguda "madde" yerine yazılır.
+  static const String offTagSource = 'Open Food Facts alerjen bilgisi';
+
   // Geçmiş sekmesindeki örnek satırlar: ürün adı ve tarih.
   static const String historyProduct1 = 'Çikolatalı bisküvi';
   static const String historyDate1 = '14 Aralık 2026';
