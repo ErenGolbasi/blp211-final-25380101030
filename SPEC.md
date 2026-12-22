@@ -51,7 +51,7 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 | Profil (sekme) | 15 hassasiyetin işaretlenebilir listesi, "Kaydet" düğmesi; Kaydet'e dokununca "Kaydedildi" bildirimi çıkar ve kullanıcı sekmede kalır | Diğer sekmeler |
 | Barkod okuma | Sekmelerin üstünde tam ekran açılır; kamera görüntüsü, barkod çerçevesi, "Barkodu çerçeveye alın" yazısı; barkod okununca "Ürün aranıyor…" bekleme ekranı (dil paketi inerken bunu da yazar) | Sonuç; ürün bulunamazsa Ana kabuk ve "Ürün bulunamadı, etiketi fotoğraflayın" penceresi ("Kapat" / "Etiketi çek"); geri ile Ana sayfa |
 | Sonuç | Sekmelerin üstünde tam ekran açılır; renkli durum, riskli maddeler ve nedenleri, etiketin "içermez" dediği maddeler ("Etikete göre içermiyor" başlığı altında), "Ambalajı kendiniz de kontrol edin" uyarısı; barkod sonucunda ayrıca ürün adı, kaynak notları ve çeviri kullanıldıysa çeviri notu | Geri ile önceki ekran (Ana sayfa veya Geçmiş) |
-| Geçmiş (sekme) | Tarama satırları (renk, ürün adı ya da "Etiket fotoğrafı", tarih-saat, barkod/etiket simgesi), en yeni üstte; satır yana kaydırılınca o kayıt silinir; üstte "Tümünü sil" (onay penceresiyle); kayıt yoksa "Henüz tarama yok" | Sonuç |
+| Geçmiş (sekme) | Tarama satırları (renk, ürün adı; ad yoksa barkodda "Barkodlu ürün", etikette "Etiket fotoğrafı", tarih-saat, barkod/etiket simgesi), en yeni üstte; satır yana kaydırılınca o kayıt silinir; üstte "Tümünü sil" (onay penceresiyle); kayıt yoksa "Henüz tarama yok" | Sonuç |
 
 Açılışta önceki oturum açık kaldıysa Giriş atlanır ve Ana kabuk açılır; "Çıkış" oturumu kapatır. Telefonda yalnızca hesabın numarası saklanır, şifre saklanmaz.
 
@@ -74,7 +74,7 @@ Akış: Giriş ↔ Hesap oluştur; Giriş → Ana kabuk; Ana kabuk içinde Ana s
 
 | Kullanıcı | kullanıcı adı, şifre özeti |
 | Profil | hesap, seçili hassasiyetler |
-| Tarama kaydı | hesap, tarih, ürün adı (ya da "etiket fotoğrafı"), durum (yeşil/sarı/kırmızı), riskli maddeler ve nedenleri |
+| Tarama kaydı | hesap, tarih, kaynak (etiket/barkod), ürün adı (yalnız barkodda), durum (yeşil/sarı/kırmızı), riskli maddeler ve nedenleri, etiketin "içermiyor" beyanları, kaynak ve çeviri notları |
 | Sözlük (uygulamayla gelir) | hassasiyet adı, anahtar kelimeler ve E kodları, açıklama |
 
 Veri nerede durur? Cihazda kalıcı; hesaplar, profiller ve geçmiş uygulama kapanınca silinmemeli ve sunucu olmadığı için telefondaki yerel veritabanında tutulmalıdır. Barkod sonucu internetten anlık gelir, kaydedilen sadece tarama sonucudur.

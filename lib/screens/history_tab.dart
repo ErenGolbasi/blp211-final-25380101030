@@ -51,7 +51,12 @@ class _HistoryTabState extends State<HistoryTab> {
       });
     } catch (_) {
       if (!mounted) return;
-      setState(() => _loadFailed = true);
+      // Liste zaten ekrandaysa gizlenmez; yalnız uyarı çıkar.
+      if (_records == null) {
+        setState(() => _loadFailed = true);
+      } else {
+        _showError();
+      }
     }
   }
 
@@ -135,6 +140,15 @@ class _HistoryTabState extends State<HistoryTab> {
     }
   }
 
+  // Satır başlığı: ürün adı; ad yoksa taramanın türü.
+  String _title(ScanRecord record) {
+    final name = record.productName;
+    if (name != null) return name;
+    return record.source == ScanSource.barcode
+        ? AppStrings.barcodeProduct
+        : AppStrings.labelPhoto;
+  }
+
   // Tek satır; yana kaydırılınca kayıt silinir.
   Widget _row(ScanRecord record) {
     return Dismissible(
@@ -154,7 +168,7 @@ class _HistoryTabState extends State<HistoryTab> {
       onDismissed: (_) => _delete(record),
       child: ListTile(
         leading: Icon(Icons.circle, color: _color(record.status), size: 16),
-        title: Text(record.productName ?? AppStrings.labelPhoto),
+        title: Text(_title(record)),
         subtitle: Text(AppStrings.dateTime(record.createdAt)),
         trailing: Icon(
           record.source == ScanSource.barcode

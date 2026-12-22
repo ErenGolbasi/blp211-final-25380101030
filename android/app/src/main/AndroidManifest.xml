@@ -15,7 +15,11 @@
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.any" android:required="false" tools:replace="android:required"/>
+    <!-- KVKK: geçmiş sağlık bilgisi sayılır; bulut yedeğine ve yeni telefona
+         aktarıma kapalı (Android 12+ kuralları res/xml içinde). -->
     <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:label="okibi"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

@@ -119,6 +119,7 @@ class AppStrings {
   // Geçmiş sekmesi.
   static const String historyEmpty = 'Henüz tarama yok';
   static const String labelPhoto = 'Etiket fotoğrafı';
+  static const String barcodeProduct = 'Barkodlu ürün';
   static const String clearHistory = 'Tümünü sil';
   static const String clearHistoryTitle = 'Tüm geçmiş silinsin mi?';
   static const String clearHistoryBody = 'Bu işlem geri alınamaz.';

@@ -33,6 +33,15 @@ class _BrokenListStore extends InMemoryHistoryStore {
       throw Exception('veritabanı');
 }
 
+// İlk okumalar çalışır; fail açılınca okuma hata verir.
+class _FailingReloadStore extends InMemoryHistoryStore {
+  bool fail = false;
+
+  @override
+  Future<List<ScanRecord>> list(int userId) =>
+      fail ? Future.error(Exception('veritabanı')) : super.list(userId);
+}
+
 // Silme ve tümünü silme hep hata verir.
 class _BrokenDeleteStore extends InMemoryHistoryStore {
   @override
@@ -245,6 +254,43 @@ void main() {
     await _openHistory(tester);
 
     expect(tester.takeException(), isNull);
+    expect(find.text(AppStrings.unexpectedError), findsOneWidget);
+  });
+
+  testWidgets('adı olmayan barkod kaydı "Barkodlu ürün" diye listelenir', (
+    tester,
+  ) async {
+    await _add(_label);
+    await _add(
+      ScanRecord(
+        createdAt: DateTime(2026, 12, 23, 15),
+        source: ScanSource.barcode,
+        status: ResultStatus.caution,
+        reasons: const [],
+      ),
+    );
+    await _openHistory(tester);
+
+    final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
+    expect((tiles[0].title! as Text).data, 'Barkodlu ürün');
+    expect((tiles[1].title! as Text).data, AppStrings.labelPhoto);
+  });
+
+  testWidgets('yenileme hata verirse yüklü liste kalır ve uyarı çıkar', (
+    tester,
+  ) async {
+    final store = _FailingReloadStore();
+    HistoryStore.instance = store;
+    await _add(_barcode);
+    await _openHistory(tester);
+
+    store.fail = true;
+    await _add(_label); // değişiklik bildirimi yeniden okutur
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Deneme Bisküvi'), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
     expect(find.text(AppStrings.unexpectedError), findsOneWidget);
   });
 
