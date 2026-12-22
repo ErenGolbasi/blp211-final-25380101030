@@ -74,6 +74,8 @@ class Dictionary {
     this.englishNegations = const [],
     this.englishNouns = const {},
     this.englishFillers = const {},
+    this.commonIngredients = const [],
+    this.englishCommonIngredients = const [],
   });
 
   final String language;
@@ -113,6 +115,12 @@ class Dictionary {
   /// Beyanda araya giren İngilizce sözcükler → Türkçesi (çoğu boş).
   final Map<String, String> englishFillers;
 
+  /// Gerçek bir Türkçe içindekiler listesinde geçen sık kelimeler (tam kelime).
+  final List<String> commonIngredients;
+
+  /// Aynısının İngilizcesi.
+  final List<String> englishCommonIngredients;
+
   factory Dictionary.fromJson(Map<String, dynamic> json) {
     final rules = (json['sensitivities'] as List)
         .map((e) => SensitivityRule.fromJson(e as Map<String, dynamic>))
@@ -124,6 +132,8 @@ class Dictionary {
       englishNegations: _stringList(json['englishNegations']),
       englishNouns: _stringMap(json['englishNouns']),
       englishFillers: _stringMap(json['englishFillers']),
+      commonIngredients: _stringList(json['commonIngredients']),
+      englishCommonIngredients: _stringList(json['englishCommonIngredients']),
       negationWords: _stringList(json['negationWords']),
       noClaimNegations: _stringList(json['noClaimNegations']),
       negationSuffixes: _stringList(json['negationSuffixes']),

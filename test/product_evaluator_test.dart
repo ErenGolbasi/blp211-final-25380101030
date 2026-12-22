@@ -355,4 +355,128 @@ void main() {
     expect(e.translationFailed, isTrue);
     expect(e.usedTranslation, isFalse);
   });
+
+  // Yeşil için gerçek bir içindekiler listesi olduğuna dair kanıt gerekir.
+  group('doğrulanamayan metin yeşil olmaz', () {
+    const german = 'Zucker, Weizenmehl, Vollmilchpulver';
+    final cases = <String, (Map<String, dynamic>, FakeTranslator)>{
+      'lang tr ama Almanca': (
+        {'lang': 'tr', 'ingredients_text': german},
+        FakeTranslator(),
+      ),
+      'lang en ama Almanca': (
+        {'lang': 'en', 'ingredients_text': german},
+        FakeTranslator(output: german),
+      ),
+      'bilgi bulunmamaktadır': (
+        {'ingredients_text_tr': 'bilgi bulunmamaktadır'},
+        FakeTranslator(),
+      ),
+      'not available': (
+        {'ingredients_text_tr': 'not available'},
+        FakeTranslator(),
+      ),
+      '"süß" içindeki "su" sayılmaz': (
+        {'ingredients_text_tr': 'süß, Zucker, Kakao'},
+        FakeTranslator(),
+      ),
+    };
+    for (final entry in cases.entries) {
+      test('${entry.key} -> sarı', () async {
+        final (product, translator) = entry.value;
+        final e = (await evaluate(product, {'gluten', 'lactose'}, translator))!;
+        expect(e.result.status, ResultStatus.caution);
+      });
+    }
+
+    test('Türkçe gerçek liste yeşil kalır', () async {
+      final e = (await evaluate(
+        {'ingredients_text_tr': 'şeker, kakao yağı, tuz'},
+        {'gluten', 'lactose'},
+      ))!;
+      expect(e.result.status, ResultStatus.safe);
+    });
+
+    test('İngilizce gerçek liste + temiz çeviri yeşil kalır', () async {
+      final e = (await evaluate(
+        {'ingredients_text_en': 'sugar, cocoa butter, salt'},
+        {'gluten', 'lactose'},
+        FakeTranslator(output: 'şeker, kakao yağı, tuz'),
+      ))!;
+      expect(e.result.status, ResultStatus.safe);
+    });
+  });
+
+  group('tanınmayan alerjen etiketi', () {
+    for (final field in ['allergens_tags', 'traces_tags']) {
+      test('$field içinde tr:süt -> sarı', () async {
+        final e = (await evaluate(
+          {
+            'ingredients_text_tr': 'şeker, tuz, kakao',
+            field: ['tr:süt'],
+          },
+          {'lactose'},
+        ))!;
+        expect(e.result.status, ResultStatus.caution);
+      });
+    }
+
+    test('en:lupin ve en:none bilinen sayılır -> yeşil', () async {
+      final e = (await evaluate(
+        {
+          'ingredients_text_tr': 'şeker, tuz, kakao',
+          'allergens_tags': ['en:lupin', 'en:none'],
+          'traces_tags': ['en:none'],
+        },
+        {'lactose'},
+      ))!;
+      expect(e.result.status, ResultStatus.safe);
+    });
+  });
+
+  group('"içermez" beyanı yalnız etiketin kendi metninden', () {
+    test('çeviriden gelen beyan listelenmez', () async {
+      final e = (await evaluate(
+        {'ingredients_text_en': 'sugar, salt, cocoa'},
+        {'lactose'},
+        FakeTranslator(output: 'şeker, kakao. Süt içermez.'),
+      ))!;
+      expect(e.result.freeClaims, isEmpty);
+    });
+
+    test('bulguyla çelişen beyan düşer', () async {
+      final e = (await evaluate(
+        {
+          'ingredients_text_en': 'sugar, salt, cocoa. Does not contain milk.',
+          'allergens_tags': ['en:milk'],
+        },
+        {'lactose'},
+      ))!;
+      expect(e.result.status, ResultStatus.danger);
+      expect(e.result.freeClaims, isNot(contains('süt')));
+    });
+
+    test('iz bulgusuyla çelişen beyan da düşer, diğeri kalır', () async {
+      final e = (await evaluate(
+        {
+          'ingredients_text_tr': 'şeker, tuz, kakao. Süt içermez. '
+              'Koruyucu içermez.',
+          'traces_tags': ['en:milk'],
+        },
+        {'lactose'},
+      ))!;
+      expect(e.result.freeClaims, ['koruyucu']);
+    });
+  });
+
+  test('okunamayan çeviri bulgu eklediyse çeviri notu gösterilir', () async {
+    final e = (await evaluate(
+      {'ingredients_text_en': 'sugar, salt, cocoa'},
+      {'lactose'},
+      FakeTranslator(output: 'peynir'),
+    ))!;
+    expect(e.result.status, ResultStatus.danger);
+    expect(e.translationFailed, isTrue);
+    expect(e.usedTranslation, isTrue);
+  });
 }

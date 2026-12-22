@@ -60,11 +60,17 @@ class AppStrings {
 
   // Barkod sonucunda sarının sözlükten gelmeyen nedenleri.
   static const String translationFailedLine =
-      'Çeviri yapılamadı; İngilizce metin tam doğrulanamadı.';
+      'Çeviri yapılamadı; İngilizce metin tam doğrulanamadı. '
+      'Birazdan tekrar deneyin.';
   static const String otherLanguageLine =
       'Türkçe ya da İngilizce içindekiler yok; etiketi fotoğraflayın.';
   static const String noIngredientsTextLine =
       'Bu ürünün içindekiler metni yok; etiketi fotoğraflayın.';
+  static const String unverifiedTextLine =
+      'İçindekiler metni doğrulanamadı; etiketi fotoğraflayın.';
+  static const String unknownAllergenLine =
+      "Open Food Facts'te tanınmayan bir alerjen bilgisi var; "
+      'ambalajı kontrol edin.';
 
   // Sonuç sayfası (örnek içerik Geçmiş'te kullanılır).
   static const String resultTitle = 'Sonuç';

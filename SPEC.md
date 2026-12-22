@@ -95,6 +95,8 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 - Open Food Facts sorgusunda uygulamayı tanıtan bir User-Agent (`Okibi/1.0`) gönderilecek; iletişim adresi koda yazılmaz, istenirse derlerken verilir. Sorgu en fazla 8 saniye bekler.
 - Barkod değerlendirmesi: Türkçe metin ve İngilizce metin sözlükle analiz edilir; İngilizce metin ayrıca Türkçeye çevrilip yeniden analiz edilir (çeviri yalnız bulgu ekler, silmez). Open Food Facts alerjen etiketleri kesin bulgu, "içerebilir" etiketleri eser bulgusu sayılır.
 - Barkodda yeşil yalnızca Türkçe ya da İngilizce metin doğrulandıysa ve bütün kontroller temizse verilir. Çeviri yapılamazsa (60 saniye dolarsa da), metin yalnız başka bir dildeyse ya da hiç metin yoksa sonuç en fazla sarı olur ve nedeni yazılır. Ne metin ne alerjen etiketi varsa ürün bulunamadı sayılır.
+- Barkodda Türkçe ya da İngilizce metinde sık içindekiler kelimelerinden (şeker, tuz, su, sugar, salt gibi) hiçbiri geçmiyorsa metin doğrulanmamış sayılır, sonuç yeşil olmaz ve nedeni yazılır.
+- Open Food Facts'te tanınmayan bir alerjen ya da "içerebilir" etiketi varsa sonuç yeşil olmaz ve nedeni yazılır.
 - Barkod sonucunda "Kaynak: Open Food Facts" ve "Bu bilgileri gönüllüler girer." yazılır; çeviri kullanıldıysa Google çevirisi atfı da gösterilir.
 
 ## 7. Kabul ölçütleri

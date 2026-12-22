@@ -24,6 +24,10 @@ class LabelScanScreen extends StatefulWidget {
 }
 
 class _LabelScanScreenState extends State<LabelScanScreen> {
+  // Ekran hâlâ en üstte mi? Geri basıldıysa sayfa geçişi yapılmaz.
+  // `mounted` kontrolünden sonra sorulur.
+  bool get _isCurrent => ModalRoute.of(context)?.isCurrent ?? false;
+
   @override
   void initState() {
     super.initState();
@@ -33,7 +37,7 @@ class _LabelScanScreenState extends State<LabelScanScreen> {
   Future<void> _scan() async {
     try {
       final text = await LabelReader.instance.readText(widget.photoPath);
-      if (!mounted) return;
+      if (!mounted || !_isCurrent) return;
       // "İçindekiler" başlığı yoksa analiz yapılmaz.
       final section = ingredientsSection(text);
       if (section == null) {
@@ -41,10 +45,10 @@ class _LabelScanScreenState extends State<LabelScanScreen> {
         return;
       }
       final dictionary = await DictionaryLoader.load();
-      if (!mounted) return;
+      if (!mounted || !_isCurrent) return;
       final userId = AuthService.instance.currentUser!.id;
       final selected = await ProfileStore.instance.load(userId);
-      if (!mounted) return;
+      if (!mounted || !_isCurrent) return;
       final result = Analyzer(dictionary).analyze(section, selected);
       final reasons = reasonLines(result, dictionary);
       Navigator.of(context).pushReplacement(
@@ -53,7 +57,7 @@ class _LabelScanScreenState extends State<LabelScanScreen> {
         ),
       );
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || !_isCurrent) return;
       // Ana sayfa hata mesajını gösterir.
       Navigator.of(context).pop(ScanEnd.error);
     }

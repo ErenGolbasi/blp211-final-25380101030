@@ -22,9 +22,7 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
   void _onDetect(BarcodeCapture capture) {
     // Ekran kapanırken gelen okuma alttaki sayfayı kapatmasın.
     if (_done || !mounted || !ModalRoute.of(context)!.isCurrent) return;
-    final barcode = firstProductBarcode(
-      capture.barcodes.map((b) => b.rawValue),
-    );
+    final barcode = firstRetailBarcode(capture.barcodes);
     if (barcode == null) return;
     _done = true;
     Navigator.of(context).pop(barcode);

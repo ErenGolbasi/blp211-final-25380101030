@@ -396,4 +396,44 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
   });
+
+  testWidgets('doğrulanamayan metin: sarı ve nedeni', (tester) async {
+    OffClient.instance = offWith({
+      'ingredients_text_tr': 'bilgi bulunmamaktadır',
+    });
+    await scan(tester);
+
+    expect(find.text(AppStrings.resultCaution), findsOneWidget);
+    expect(
+      find.text('İçindekiler metni doğrulanamadı; etiketi fotoğraflayın.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining(AppStrings.noRiskFound), findsNothing);
+  });
+
+  testWidgets('tanınmayan alerjen etiketi: sarı ve nedeni', (tester) async {
+    OffClient.instance = offWith({
+      'ingredients_text_tr': 'şeker, tuz, kakao',
+      'allergens_tags': ['tr:süt'],
+    });
+    await scan(tester);
+
+    expect(find.text(AppStrings.resultCaution), findsOneWidget);
+    expect(
+      find.text(
+        "Open Food Facts'te tanınmayan bir alerjen bilgisi var; "
+        'ambalajı kontrol edin.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining(AppStrings.noRiskFound), findsNothing);
+  });
+
+  test('çeviri hatası satırı tekrar denemeyi söyler', () {
+    expect(
+      AppStrings.translationFailedLine,
+      'Çeviri yapılamadı; İngilizce metin tam doğrulanamadı. '
+      'Birazdan tekrar deneyin.',
+    );
+  });
 }

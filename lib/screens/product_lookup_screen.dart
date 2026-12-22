@@ -1,5 +1,6 @@
 // Ürün aranırken bekleme ekranı; bulununca Sonuç sayfasına geçer.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
@@ -91,7 +92,8 @@ class _ProductLookupScreenState extends State<ProductLookupScreen> {
           ),
         ),
       );
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('Ürün arama hatası: ${e.runtimeType}');
       if (!mounted || !_isCurrent) return;
       // Ana sayfa hata mesajını gösterir.
       Navigator.of(context).pop(LookupEnd.error);
@@ -104,7 +106,8 @@ class _ProductLookupScreenState extends State<ProductLookupScreen> {
       return await Translator.instance.isReady().timeout(
         const Duration(seconds: 5),
       );
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('Dil paketi sorulamadı: ${e.runtimeType}');
       return true;
     }
   }
@@ -118,6 +121,8 @@ class _ProductLookupScreenState extends State<ProductLookupScreen> {
         AppStrings.otherLanguageLine
       else if (noText)
         AppStrings.noIngredientsTextLine,
+      if (evaluation.unverifiedText) AppStrings.unverifiedTextLine,
+      if (evaluation.unknownAllergen) AppStrings.unknownAllergenLine,
     ];
   }
 

@@ -10,6 +10,7 @@ import 'package:okibi/screens/label_scan_screen.dart';
 import 'package:okibi/screens/main_shell.dart';
 import 'package:okibi/screens/result_screen.dart';
 import 'package:okibi/services/auth_service.dart';
+import 'package:okibi/services/dictionary_loader.dart';
 import 'package:okibi/services/label_reader.dart';
 import 'package:okibi/services/profile_store.dart';
 import 'package:okibi/services/user_store.dart';
@@ -202,4 +203,34 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(ResultScreen), findsNothing);
   });
+
+  // Geri dönüş animasyonu sürerken (ekran hâlâ ağaçtayken) okuma biterse
+  // alttaki Ana sayfa değiştirilmemeli ve kapatılmamalı.
+  final lateEnds = <String, void Function(Completer<String>)>{
+    'sonuç': (gate) => gate.complete('İçindekiler: buğday unu, şeker'),
+    'başlık yok': (gate) => gate.complete('Marka X kurabiye'),
+    'hata': (gate) => gate.completeError(Exception('ocr')),
+  };
+  for (final entry in lateEnds.entries) {
+    testWidgets('geri dönüş sürerken okuma biterse (${entry.key})', (
+      tester,
+    ) async {
+      await tester.runAsync(DictionaryLoader.load);
+      final gate = Completer<String>();
+      await scan(tester, FakeLabelReader(gate: gate), settle: false);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.runAsync(() async {
+        entry.value(gate);
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(ResultScreen), findsNothing);
+      expect(find.byType(LabelScanScreen), findsNothing);
+      expect(find.byType(MainShell), findsOneWidget);
+    });
+  }
 }

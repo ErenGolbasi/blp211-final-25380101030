@@ -2,6 +2,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
 import'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -180,5 +182,20 @@ void main() {
       expect(sent.headers['User-Agent'], 'Okibi/1.0');
       expect(OffClient.userAgent, 'Okibi/1.0');
     });
+  });
+
+  test('hata türü debug çıktısına yazılır', () async {
+    final lines = <String?>[];
+    final original = debugPrint;
+    debugPrint = (message, {wrapWidth}) => lines.add(message);
+    addTearDown(() => debugPrint = original);
+
+    final client = OffClient(
+      client: MockClient((request) async => throw http.ClientException('yok')),
+    );
+    expect(await client.fetch(barcode), isNull);
+    debugPrint = original;
+
+    expect(lines.single, contains('ClientException'));
   });
 }

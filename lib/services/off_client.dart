@@ -3,6 +3,7 @@
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/off_product.dart';
@@ -44,7 +45,8 @@ class OffClient {
       // status 1: ürün bulundu.
       if (body['status'] != 1) return null;
       return OffProduct.fromJson(body['product']);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('Open Food Facts hatası: ${e.runtimeType}');
       // İnternet yok, zaman aşımı, bozuk yanıt: uygulama kapanmaz.
       return null;
     }

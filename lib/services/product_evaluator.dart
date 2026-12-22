@@ -25,6 +25,9 @@ const Map<String, List<String>> _tagSensitivities = {
   'en:sulphur-dioxide-and-sulphites': ['sulfite'],
 };
 
+// Okibi'de karşılığı olmadığı bilinen etiketler; uyarı gerektirmez.
+const Set<String> _ignoredTags = {'en:lupin', 'en:none'};
+
 /// Bir ürünün değerlendirme sonucu.
 class ProductEvaluation {
   const ProductEvaluation({
@@ -32,12 +35,14 @@ class ProductEvaluation {
     required this.usedTranslation,
     required this.translationFailed,
     required this.otherLanguageOnly,
+    required this.unverifiedText,
+    required this.unknownAllergen,
   });
 
   /// Bütün kontrollerin birleşik sonucu.
   final AnalysisResult result;
 
-  /// İngilizce metin çeviriyle de kontrol edildi mi?
+  /// Çeviri sonuca katıldı mı? (Çeviri notu gösterilir.)
   final bool usedTranslation;
 
   /// İngilizce metin vardı ama çevrilemedi mi?
@@ -45,6 +50,12 @@ class ProductEvaluation {
 
   /// Ürün metni yalnız başka bir dilde mi?
   final bool otherLanguageOnly;
+
+  /// Metin var ama gerçek bir içindekiler listesi olduğu doğrulanamadı mı?
+  final bool unverifiedText;
+
+  /// Open Food Facts'te tanımadığımız bir alerjen etiketi var mı?
+  final bool unknownAllergen;
 }
 
 class ProductEvaluator {
@@ -76,24 +87,24 @@ class ProductEvaluator {
       return analysis;
     }
 
-    if (turkish != null) analyze(turkish);
+    // Etiketin kendi metinlerinin analizleri (çeviri burada yer almaz).
+    final originals = <AnalysisResult>[];
+    if (turkish != null) originals.add(analyze(turkish));
 
     var usedTranslation = false;
     var translationFailed = false;
     if (english != null) {
-      analyze(english);
+      originals.add(analyze(english));
       try {
         // Dil paketi indirme dahil en fazla 60 saniye; süre dolarsa hata olur.
         final translated = await translator
             .toTurkish(english)
             .timeout(const Duration(seconds: 60));
         // Okunamayan (boş, "n/a") çeviri hiçbir şeyi kontrol etmez: hata sayılır.
-        // Bulduğu bir madde varsa yine de sonuca eklenir.
-        if (analyze(translated).unreadable) {
-          translationFailed = true;
-        } else {
-          usedTranslation = true;
-        }
+        // Bulduğu bir madde varsa yine de sonuca eklenir ve çeviri notu çıkar.
+        final analysis = analyze(translated);
+        translationFailed = analysis.unreadable;
+        usedTranslation = !analysis.unreadable || analysis.findings.isNotEmpty;
       } catch (_) {
         translationFailed = true;
       }
@@ -119,13 +130,22 @@ class ProductEvaluator {
       ...definiteTags,
       ...traceTags,
     }.toList();
-    final freeClaims = <String>{for (final a in analyses) ...a.freeClaims}
-        .toList();
+    final freeClaims = _freeClaims(originals, findings);
 
     // En az bir metin analiz edildi ve hiçbiri okunamadı.
     final unreadable =
         analyses.isNotEmpty && analyses.every((a) => a.unreadable);
     final hasText = turkish != null || english != null;
+
+    final dictionary = analyzer.dictionary;
+    final unverifiedText =
+        hasText &&
+        !_hasAnyWord(turkish, dictionary.commonIngredients) &&
+        !_hasAnyWord(english, dictionary.englishCommonIngredients);
+    final unknownAllergen = [...product.allergenTags, ...product.traceTags].any(
+      (tag) =>
+          !_tagSensitivities.containsKey(tag) && !_ignoredTags.contains(tag),
+    );
 
     // Yeşil yalnız Türkçe/İngilizce metin doğrulandıysa verilir.
     final ResultStatus status;
@@ -134,7 +154,9 @@ class ProductEvaluator {
     } else if (findings.isNotEmpty ||
         !hasText ||
         translationFailed ||
-        unreadable) {
+        unreadable ||
+        unverifiedText ||
+        unknownAllergen) {
       status = ResultStatus.caution;
     } else {
       status = ResultStatus.safe;
@@ -151,7 +173,37 @@ class ProductEvaluator {
       usedTranslation: usedTranslation,
       translationFailed: translationFailed,
       otherLanguageOnly: product.hasOtherLanguageOnly,
+      unverifiedText: unverifiedText,
+      unknownAllergen: unknownAllergen,
     );
+  }
+
+  // Metinde listedeki kelimelerden biri TAM olarak geçiyor mu?
+  bool _hasAnyWord(String? text, List<String> wordList) {
+    if (text == null) return false;
+    String fold(String s) => foldTurkish(turkishLower(s));
+    final wanted = wordList.map(fold).toSet();
+    // Bütün dillerin harfleri kelimeye dahildir ("süß" içinden "su" çıkmaz).
+    final separator = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+    return fold(text).split(separator).any(wanted.contains);
+  }
+
+  // Etiketin "içermez" beyanları. Sonuçtaki kesin ya da iz bulgusuyla aynı
+  // hassasiyete ait beyan listelenmez.
+  List<String> _freeClaims(
+    List<AnalysisResult> originals,
+    List<Finding> findings,
+  ) {
+    final foundIds = {
+      for (final f in findings)
+        if (f.kind != FindingKind.suspicious) f.sensitivityId,
+    };
+    final allIds = {for (final s in analyzer.dictionary.sensitivities) s.id};
+    final claims = <String>{for (final a in originals) ...a.freeClaims};
+    return claims.where((claim) {
+      final claimed = analyzer.analyze('İçindekiler: $claim', allIds).findings;
+      return !claimed.any((f) => foundIds.contains(f.sensitivityId));
+    }).toList();
   }
 
   // Etiketlerin seçili hassasiyetlere düşen bulguları.

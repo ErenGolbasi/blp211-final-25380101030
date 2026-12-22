@@ -740,4 +740,24 @@ void main() {
     expect(res.status, ResultStatus.safe);
     expect(res.unreadable, isFalse);
   });
+
+  group('eklenen İngilizce adlar', () {
+    const cases = [
+      ('prawn', 'fish_shellfish', 'prawn (karides)'),
+      ('cod', 'fish_shellfish', 'cod (morina)'),
+      ('semolina', 'gluten', 'semolina (irmik)'),
+      ('buttermilk', 'lactose', 'buttermilk (yayık ayranı)'),
+      ('buttermilk', 'vegan', 'buttermilk (yayık ayranı)'),
+      ('metabisulphite', 'sulfite', 'metabisulphite (metabisülfit)'),
+      // Türkçe "metabisülfit" kelimesi bunu zaten yakalar; etiket yalın kalır.
+      ('metabisulfite', 'sulfite', 'metabisulfite'),
+      ('filbert', 'tree_nuts', 'filbert (fındık)'),
+    ];
+    for (final (word, id, label) in cases) {
+      test('$word -> $id', () {
+        final res = r('İçindekiler: sugar, salt, $word.', {id});
+        expect(res.findings, [Finding(id, FindingKind.definite, label)]);
+      });
+    }
+  });
 }
