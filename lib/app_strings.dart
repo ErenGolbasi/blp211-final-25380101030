@@ -101,6 +101,19 @@ class AppStrings {
       'Metin okunamadı ya da çok kısa, etiketi yeniden çekin.';
   static const String noSensitivitiesSelected = 'Profilde hassasiyet seçilmedi';
   static const String devTryText = 'Metni dene (geliştirme)';
+
+  // Kavis denemesi (yalnız geliştirme sürümü).
+  static const String devCurve = 'Kavis denemesi (geliştirme)';
+  static const String devCurveShoot = 'Şişe fotoğrafı çek';
+  static const String devCurveHint =
+      'Şişenin iki kenarını beyaz çizgilere oturtun';
+  static const String devCurveFlat = 'Düzleştirilmiş';
+  static const String devCurveOriginal = 'Asıl fotoğraf';
+
+  static String devCurveSummary(String title, String text) {
+    final heading = text.toLowerCase().contains('çindekil') ? 'var' : 'yok';
+    return '$title — İçindekiler: $heading, ${text.length} karakter';
+  }
   static const String analyze = 'Analiz et';
   static const String pasteIngredients = 'İçindekiler metnini yapıştırın';
   static const String resultSafe = 'Uygun görünüyor';

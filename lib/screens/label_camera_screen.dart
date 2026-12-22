@@ -10,7 +10,10 @@ import '../app_strings.dart';
 import '../app_theme.dart';
 
 class LabelCameraScreen extends StatefulWidget {
-  const LabelCameraScreen({super.key});
+  const LabelCameraScreen({super.key, this.cylinderGuides = false});
+
+  /// DENEME: şişe kenarı kılavuz çizgileri, daha yüksek çözünürlük ve fener.
+  final bool cylinderGuides;
 
   @override
   State<LabelCameraScreen> createState() => _LabelCameraScreenState();
@@ -28,6 +31,7 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
   bool _taking = false;
   bool _wasPaused = false; // gerçekten arka plana gidildi mi
   bool _starting = false; // başlatma sürerken ikinci kez başlatma
+  bool _torch = false; // fener açık mı
 
   @override
   void initState() {
@@ -52,7 +56,9 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
       );
       final controller = CameraController(
         description,
-        ResolutionPreset.veryHigh,
+        widget.cylinderGuides
+            ? ResolutionPreset.ultraHigh
+            : ResolutionPreset.veryHigh,
         enableAudio: false,
       );
       await controller.initialize();
@@ -102,6 +108,18 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
       // Yalnızca gerçekten arka plandan dönüldüyse yeniden başlat.
       if (_wasPaused && _controller == null && !_starting) _startCamera();
       _wasPaused = false;
+    }
+  }
+
+  // Fener: karanlıkta ya da küçük yazıda işe yarar, parlak pakette yansıma yapabilir.
+  Future<void> _toggleTorch() async {
+    final controller = _controller;
+    if (controller == null) return;
+    try {
+      await controller.setFlashMode(_torch ? FlashMode.off : FlashMode.torch);
+      if (mounted) setState(() => _torch = !_torch);
+    } catch (_) {
+      // Feneri olmayan cihazda düğme etkisiz kalır.
     }
   }
 
@@ -180,20 +198,41 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
 
   List<Widget> _buildCamera(CameraController controller) {
     return [
-      Center(child: CameraPreview(controller)),
-      // Mor çerçeve: etiketin İçindekiler bölümü buraya gelmeli.
       Center(
-        child: FractionallySizedBox(
-          widthFactor: 0.85,
-          heightFactor: 0.4,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border.all(color: AppColors.purple, width: 3),
-              borderRadius: BorderRadius.circular(12),
+        child: CameraPreview(
+          controller,
+          child: widget.cylinderGuides ? _buildGuides() : null,
+        ),
+      ),
+      if (widget.cylinderGuides)
+        SafeArea(
+          child: Align(
+            alignment: Alignment.bottomRight,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 40, right: 24),
+              child: IconButton(
+                color: Colors.white,
+                iconSize: 32,
+                icon: Icon(_torch ? Icons.flash_on : Icons.flash_off),
+                onPressed: _toggleTorch,
+              ),
             ),
           ),
         ),
-      ),
+      // Mor çerçeve: etiketin İçindekiler bölümü buraya gelmeli.
+      if (!widget.cylinderGuides)
+        Center(
+          child: FractionallySizedBox(
+            widthFactor: 0.85,
+            heightFactor: 0.4,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.purple, width: 3),
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ),
       // İpucu yazısı koyu yarı saydam şeritte.
       SafeArea(
         child: Align(
@@ -202,10 +241,12 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
             margin: const EdgeInsets.only(top: 56, left: 16, right: 16),
             padding: const EdgeInsets.all(12),
             color: Colors.black54,
-            child: const Text(
-              AppStrings.cameraHint,
+            child: Text(
+              widget.cylinderGuides
+                  ? AppStrings.devCurveHint
+                  : AppStrings.cameraHint,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white),
+              style: const TextStyle(color: Colors.white),
             ),
           ),
         ),
@@ -227,5 +268,19 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
         ),
       ),
     ];
+  }
+
+  // Şişenin iki kenarının oturacağı çizgiler (önizleme genişliğinin %10 ve %90'ı).
+  Widget _buildGuides() {
+    Widget line() => Container(width: 2, color: Colors.white);
+    return Row(
+      children: [
+        const Spacer(flex: 1),
+        line(),
+        const Spacer(flex: 8),
+        line(),
+        const Spacer(flex: 1),
+      ],
+    );
   }
 }
