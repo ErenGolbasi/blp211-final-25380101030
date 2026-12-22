@@ -1,19 +1,18 @@
 // Okibi'nin kendi kamera ekranı: önizleme, çerçeve, ipucu ve deklanşör.
-// Fotoğraf çekilince dosya yolu ile geri döner; geri basılırsa null döner.
-
-import 'dart:io';
+// Tek deklanşörle arka arkaya birkaç kare çekip geri döner; geri basılırsa null.
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
 import '../app_theme.dart';
+import '../services/label_reader.dart';
 
 class LabelCameraScreen extends StatefulWidget {
-  const LabelCameraScreen({super.key, this.cylinderGuides = false});
+  const LabelCameraScreen({super.key});
 
-  /// DENEME: şişe kenarı kılavuz çizgileri, daha yüksek çözünürlük ve fener.
-  final bool cylinderGuides;
+  /// Tek deklanşörde çekilen kare sayısı; biri bulanıksa diğerleri yeter.
+  static const frameCount = 3;
 
   @override
   State<LabelCameraScreen> createState() => _LabelCameraScreenState();
@@ -32,6 +31,10 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
   bool _wasPaused = false; // gerçekten arka plana gidildi mi
   bool _starting = false; // başlatma sürerken ikinci kez başlatma
   bool _torch = false; // fener açık mı
+  bool _round = false; // yuvarlak paket kipi
+  double _zoom = 1;
+  double _zoomAtStart = 1; // iki parmak hareketi başlarkenki yakınlık
+  double _maxZoom = 1;
 
   @override
   void initState() {
@@ -56,12 +59,12 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
       );
       final controller = CameraController(
         description,
-        widget.cylinderGuides
-            ? ResolutionPreset.ultraHigh
-            : ResolutionPreset.veryHigh,
+        // Küçük etiket yazısı için yüksek çözünürlük.
+        ResolutionPreset.ultraHigh,
         enableAudio: false,
       );
       await controller.initialize();
+      final maxZoom = await controller.getMaxZoomLevel();
       if (!mounted) {
         await controller.dispose();
         return;
@@ -69,6 +72,9 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
       setState(() {
         _controller = controller;
         _error = null;
+        _zoom = 1;
+        _maxZoom = maxZoom;
+        _torch = false;
       });
     } on CameraException catch (e) {
       final denied = const {
@@ -123,24 +129,56 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
     }
   }
 
+  // Dokunulan yere odaklan; [point] önizlemede 0-1 arası konum.
+  Future<void> _focusAt(Offset point) async {
+    final controller = _controller;
+    if (controller == null) return;
+    try {
+      await controller.setFocusPoint(point);
+      await controller.setExposurePoint(point);
+    } catch (_) {
+      // Desteklemeyen cihazda dokunma etkisiz kalır.
+    }
+  }
+
+  // İki parmakla yakınlaştırma.
+  Future<void> _zoomTo(double zoom) async {
+    final controller = _controller;
+    if (controller == null) return;
+    final value = zoom.clamp(1.0, _maxZoom);
+    if (value == _zoom) return;
+    _zoom = value;
+    try {
+      await controller.setZoomLevel(value);
+    } catch (_) {
+      // Desteklemeyen cihazda yakınlaştırma olmaz.
+    }
+  }
+
   Future<void> _takePicture() async {
     final controller = _controller;
     if (controller == null || _taking) return;
     setState(() => _taking = true);
+    final paths = <String>[];
     try {
-      final file = await controller.takePicture();
-      if (!mounted) {
-        // Ekran kapanmışsa fotoğraf cihazda kalmasın.
-        final orphan = File(file.path);
-        if (orphan.existsSync()) orphan.deleteSync();
-        return;
+      for (var i = 0; i < LabelCameraScreen.frameCount; i++) {
+        paths.add((await controller.takePicture()).path);
       }
-      Navigator.of(context).pop(file.path);
     } catch (_) {
-      if (!mounted) return;
+      // İlk kareden sonraki hata: eldeki kareler kullanılır.
+    }
+    final photo = LabelPhoto(paths, isRound: _round);
+    if (!mounted) {
+      // Ekran kapanmışsa fotoğraflar cihazda kalmasın.
+      photo.delete();
+      return;
+    }
+    if (paths.isEmpty) {
       setState(() => _taking = false);
       _showError(AppStrings.unexpectedError);
+      return;
     }
+    Navigator.of(context).pop(photo);
   }
 
   @override
@@ -198,41 +236,54 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
 
   List<Widget> _buildCamera(CameraController controller) {
     return [
+      // Dokunarak odaklama ve iki parmakla yakınlaştırma önizleme üstünde.
       Center(
         child: CameraPreview(
           controller,
-          child: widget.cylinderGuides ? _buildGuides() : null,
+          child: LayoutBuilder(
+            builder: (context, size) => GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: (tap) => _focusAt(
+                Offset(
+                  (tap.localPosition.dx / size.maxWidth).clamp(0.0, 1.0),
+                  (tap.localPosition.dy / size.maxHeight).clamp(0.0, 1.0),
+                ),
+              ),
+              onScaleStart: (_) => _zoomAtStart = _zoom,
+              onScaleUpdate: (details) => _zoomTo(_zoomAtStart * details.scale),
+              child: _round ? _buildGuides() : const SizedBox.expand(),
+            ),
+          ),
         ),
       ),
-      if (widget.cylinderGuides)
-        SafeArea(
-          child: Align(
-            alignment: Alignment.bottomRight,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 40, right: 24),
-              child: IconButton(
-                color: Colors.white,
-                iconSize: 32,
-                icon: Icon(_torch ? Icons.flash_on : Icons.flash_off),
-                onPressed: _toggleTorch,
-              ),
-            ),
-          ),
-        ),
       // Mor çerçeve: etiketin İçindekiler bölümü buraya gelmeli.
-      if (!widget.cylinderGuides)
-        Center(
-          child: FractionallySizedBox(
-            widthFactor: 0.85,
-            heightFactor: 0.4,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border.all(color: AppColors.purple, width: 3),
-                borderRadius: BorderRadius.circular(12),
+      if (!_round)
+        IgnorePointer(
+          child: Center(
+            child: FractionallySizedBox(
+              widthFactor: 0.85,
+              heightFactor: 0.4,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(color: AppColors.purple, width: 3),
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ),
         ),
+      // Sağ üstte fener.
+      SafeArea(
+        child: Align(
+          alignment: Alignment.topRight,
+          child: IconButton(
+            tooltip: AppStrings.torch,
+            color: Colors.white,
+            icon: Icon(_torch ? Icons.flash_on : Icons.flash_off),
+            onPressed: _toggleTorch,
+          ),
+        ),
+      ),
       // İpucu yazısı koyu yarı saydam şeritte.
       SafeArea(
         child: Align(
@@ -242,8 +293,10 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
             padding: const EdgeInsets.all(12),
             color: Colors.black54,
             child: Text(
-              widget.cylinderGuides
-                  ? AppStrings.devCurveHint
+              _taking
+                  ? AppStrings.holdStill
+                  : _round
+                  ? AppStrings.roundHint
                   : AppStrings.cameraHint,
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white),
@@ -257,12 +310,23 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
           alignment: Alignment.bottomCenter,
           child: Padding(
             padding: const EdgeInsets.only(bottom: 24),
-            child: IconButton(
-              tooltip: AppStrings.takePhoto,
-              iconSize: 72,
-              color: Colors.white,
-              icon: const Icon(Icons.circle_outlined),
-              onPressed: _taking ? null : _takePicture,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FilterChip(
+                  label: const Text(AppStrings.roundPackage),
+                  selected: _round,
+                  onSelected: (value) => setState(() => _round = value),
+                ),
+                const SizedBox(height: 8),
+                IconButton(
+                  tooltip: AppStrings.takePhoto,
+                  iconSize: 72,
+                  color: Colors.white,
+                  icon: const Icon(Icons.circle_outlined),
+                  onPressed: _taking ? null : _takePicture,
+                ),
+              ],
             ),
           ),
         ),

@@ -8,6 +8,7 @@ import '../services/auth_service.dart';
 import '../services/dictionary_loader.dart';
 import '../services/label_reader.dart';
 import '../services/profile_store.dart';
+import '../services/reading_merger.dart';
 import '../services/result_text.dart';
 import 'result_screen.dart';
 
@@ -15,9 +16,9 @@ import 'result_screen.dart';
 enum ScanEnd { error, noIngredients }
 
 class LabelScanScreen extends StatefulWidget {
-  const LabelScanScreen({super.key, required this.photoPath});
+  const LabelScanScreen({super.key, required this.photo});
 
-  final String photoPath;
+  final LabelPhoto photo;
 
   @override
   State<LabelScanScreen> createState() => _LabelScanScreenState();
@@ -36,20 +37,19 @@ class _LabelScanScreenState extends State<LabelScanScreen> {
 
   Future<void> _scan() async {
     try {
-      final text = await LabelReader.instance.readText(widget.photoPath);
+      final texts = await LabelReader.instance.readTexts(widget.photo);
       if (!mounted || !_isCurrent) return;
-      // "İçindekiler" başlığı yoksa analiz yapılmaz.
-      final section = ingredientsSection(text);
-      if (section == null) {
-        Navigator.of(context).pop(ScanEnd.noIngredients);
-        return;
-      }
       final dictionary = await DictionaryLoader.load();
       if (!mounted || !_isCurrent) return;
       final userId = AuthService.instance.currentUser!.id;
       final selected = await ProfileStore.instance.load(userId);
       if (!mounted || !_isCurrent) return;
-      final result = Analyzer(dictionary).analyze(section, selected);
+      // Hiçbir okumada "İçindekiler" başlığı yoksa analiz yapılmaz.
+      final result = analyzeReadings(Analyzer(dictionary), texts, selected);
+      if (result == null) {
+        Navigator.of(context).pop(ScanEnd.noIngredients);
+        return;
+      }
       final reasons = reasonLines(result, dictionary);
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(

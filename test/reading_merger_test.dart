@@ -1,0 +1,55 @@
+// Aynı etiketin birden çok okumasını birleştirme.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:okibi/models/dictionary.dart';
+import 'package:okibi/models/result_status.dart';
+import 'package:okibi/services/analyzer.dart';
+import 'package:okibi/services/reading_merger.dart';
+
+void main() {
+  final a = Analyzer(
+    Dictionary.parse(File('assets/dictionary/tr.json').readAsStringSync()),
+  );
+
+  test('hiçbirinde başlık yoksa null', () {
+    expect(analyzeReadings(a, ['şeker, tuz', 'marka adı'], {'gluten'}), isNull);
+  });
+
+  test('bir okumada görülen alerjen sonuca girer', () {
+    final res = analyzeReadings(a, [
+      'İçindekiler: şeker, kakao yağı, tuz',
+      'İçindekiler: şeker, buğday unu, tuz',
+    ], {'gluten'})!;
+    expect(res.status, ResultStatus.danger);
+    expect(res.findings.length, 1);
+  });
+
+  test('biri okunamaz, biri temizse yeşil', () {
+    final res = analyzeReadings(a, [
+      'xx',
+      'İçindekiler: şeker, kakao yağı, tuz',
+    ], {'gluten'})!;
+    expect(res.status, ResultStatus.safe);
+    expect(res.unreadable, isFalse);
+  });
+
+  test('aynı bulgu tek satır; net bulgu bozuk okumayı siler', () {
+    final res = analyzeReadings(a, [
+      'İçindekiler: şeker, buğdav, tuz',
+      'İçindekiler: şeker, buğday unu, tuz',
+      'İçindekiler: şeker, buğday unu, tuz',
+    ], {'gluten'})!;
+    expect(res.findings.map((f) => f.matchedText), ['buğday unu']);
+  });
+
+  test('kırmızı maddenin "içermez" beyanı listelenmez', () {
+    final res = analyzeReadings(a, [
+      'İçindekiler: şeker, tuz. Süt içermez.',
+      'İçindekiler: şeker, süt tozu, tuz',
+    ], {'lactose'})!;
+    expect(res.status, ResultStatus.danger);
+    expect(res.freeClaims, isEmpty);
+  });
+}

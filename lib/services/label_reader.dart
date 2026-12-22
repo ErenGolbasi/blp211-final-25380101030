@@ -5,39 +5,75 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+
 import '../screens/label_camera_screen.dart';
+import 'cylinder_unwrap.dart';
+
+/// Tek deklanşörle çekilen kareler. [isRound]: yuvarlak paket (düzleştirilir).
+class LabelPhoto {
+  const LabelPhoto(this.paths, {this.isRound = false});
+  final List<String> paths;
+  final bool isRound;
+
+  /// Kare dosyalarını cihazdan siler.
+  void delete() {
+    for (final path in paths) {
+      final file = File(path);
+      if (file.existsSync()) file.deleteSync();
+    }
+  }
+}
 
 abstract class LabelReader {
   static LabelReader instance = MlKitLabelReader();
 
   // Fotoğraf çeker; kullanıcı vazgeçerse null döner.
-  Future<String?> takePhoto(BuildContext context);
+  Future<LabelPhoto?> takePhoto(BuildContext context);
 
-  // Fotoğraftaki yazıyı döndürür ve fotoğraf dosyasını siler.
-  Future<String> readText(String photoPath);
+  // Her karedeki yazıyı ayrı ayrı döndürür ve fotoğraf dosyalarını siler.
+  Future<List<String>> readTexts(LabelPhoto photo);
 }
 
 class MlKitLabelReader implements LabelReader {
   // Okibi'nin kendi kamera ekranını açar; geri dönülürse null gelir.
   @override
-  Future<String?> takePhoto(BuildContext context) {
-    return Navigator.of(context).push<String>(
+  Future<LabelPhoto?> takePhoto(BuildContext context) {
+    return Navigator.of(context).push<LabelPhoto>(
       MaterialPageRoute(builder: (_) => const LabelCameraScreen()),
     );
   }
 
   @override
-  Future<String> readText(String photoPath) async {
+  Future<List<String>> readTexts(LabelPhoto photo) async {
     final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
+    final flatPath = '${photo.paths.first}.flat.png';
     try {
-      final input = InputImage.fromFilePath(photoPath);
-      final recognized = await recognizer.processImage(input);
-      return recognized.text;
+      final texts = <String>[];
+      for (final path in photo.paths) {
+        texts.add(await _read(recognizer, path));
+      }
+      // Yuvarlak pakette ilk kare bir de düzleştirilip okunur.
+      if (photo.isRound) {
+        final flat = await unwrapCylinder(
+          await File(photo.paths.first).readAsBytes(),
+          radiusFraction: 0.4,
+        );
+        await File(flatPath).writeAsBytes(flat);
+        texts.add(await _read(recognizer, flatPath));
+      }
+      return texts;
     } finally {
-      // Hata olsa da kaynağı kapat, fotoğrafı cihazda bırakma.
+      // Hata olsa da kaynağı kapat, fotoğrafları cihazda bırakma.
       await recognizer.close();
-      final file = File(photoPath);
-      if (file.existsSync()) file.deleteSync();
+      photo.delete();
+      LabelPhoto([flatPath]).delete();
     }
+  }
+
+  Future<String> _read(TextRecognizer recognizer, String path) async {
+    final recognized = await recognizer.processImage(
+      InputImage.fromFilePath(path),
+    );
+    return recognized.text;
   }
 }

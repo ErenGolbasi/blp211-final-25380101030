@@ -28,11 +28,13 @@ class _FakeBarcodeReader implements BarcodeReader {
 // Kamera ve OCR yerine sabit metin döndüren sahte okuyucu.
 class _FakeReader implements LabelReader {
   @override
-  Future<String?> takePhoto(BuildContext context) async => 'x.jpg';
+  Future<LabelPhoto?> takePhoto(BuildContext context) async =>
+      const LabelPhoto(['x.jpg']);
 
   @override
-  Future<String> readText(String photoPath) async =>
-      'İçindekiler: buğday unu, şeker';
+  Future<List<String>> readTexts(LabelPhoto photo) async => [
+    'İçindekiler: buğday unu, şeker',
+  ];
 }
 
 void main() {

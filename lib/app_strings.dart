@@ -102,18 +102,12 @@ class AppStrings {
   static const String noSensitivitiesSelected = 'Profilde hassasiyet seçilmedi';
   static const String devTryText = 'Metni dene (geliştirme)';
 
-  // Kavis denemesi (yalnız geliştirme sürümü).
-  static const String devCurve = 'Kavis denemesi (geliştirme)';
-  static const String devCurveShoot = 'Şişe fotoğrafı çek';
-  static const String devCurveHint =
+  // Etiket kamerası: yuvarlak paket ve netlik.
+  static const String roundPackage = 'Yuvarlak paket';
+  static const String roundHint =
       'Şişenin iki kenarını beyaz çizgilere oturtun';
-  static const String devCurveFlat = 'Düzleştirilmiş';
-  static const String devCurveOriginal = 'Asıl fotoğraf';
-
-  static String devCurveSummary(String title, String text) {
-    final heading = text.toLowerCase().contains('çindekil') ? 'var' : 'yok';
-    return '$title — İçindekiler: $heading, ${text.length} karakter';
-  }
+  static const String torch = 'Fener';
+  static const String holdStill = 'Sabit tutun…';
   static const String analyze = 'Analiz et';
   static const String pasteIngredients = 'İçindekiler metnini yapıştırın';
   static const String resultSafe = 'Uygun görünüyor';
@@ -188,6 +182,8 @@ class AppStrings {
         return '$word: $description.';
       case FindingKind.trace:
         return '$word: eser miktarda bulunabilir ($name).';
+      case FindingKind.unclear:
+        return '$word: yazı net okunamadı, ambalajda $name için kontrol edin.';
       case FindingKind.suspicious:
         return '$word: kaynağı belirtilmemiş, $name için uygun olmayabilir.';
     }

@@ -22,6 +22,7 @@ class FakeLabelReader implements LabelReader {
     this.texts,
     this.text = '',
     this.takeError,
+    this.otherReadings = const [],
     this.readError,
     this.gate,
   });
@@ -32,6 +33,8 @@ class FakeLabelReader implements LabelReader {
   final List<String>? texts;
   final String text;
   final Object? takeError;
+  // Aynı fotoğrafın ek okumaları (seri çekim / düzleştirilmiş).
+  final List<String> otherReadings;
   final Object? readError;
   final Completer<String>? gate;
 
@@ -39,20 +42,19 @@ class FakeLabelReader implements LabelReader {
   int readCount = 0;
 
   @override
-  Future<String?> takePhoto(BuildContext context) async {
+  Future<LabelPhoto?> takePhoto(BuildContext context) async {
     takeCount++;
     if (takeError != null) throw takeError!;
-    if (paths != null) return paths![takeCount - 1];
-    return path;
+    final taken = paths != null ? paths![takeCount - 1] : path;
+    return taken == null ? null : LabelPhoto([taken]);
   }
 
   @override
-  Future<String> readText(String photoPath) async {
+  Future<List<String>> readTexts(LabelPhoto photo) async {
     if (readError != null) throw readError!;
-    if (gate != null) return gate!.future;
+    if (gate != null) return [await gate!.future];
     readCount++;
-    if (texts != null) return texts![readCount - 1];
-    return text;
+    return [texts != null ? texts![readCount - 1] : text, ...otherReadings];
   }
 }
 
@@ -233,4 +235,18 @@ void main() {
       expect(find.byType(MainShell), findsOneWidget);
     });
   }
+
+  testWidgets('başlık yalnız ikinci okumada: yine sonuç açılır', (tester) async {
+    await scan(
+      tester,
+      FakeLabelReader(
+        text: 'Marka adı 1 L',
+        otherReadings: ['İçindekiler: buğday unu, şeker, tuz.'],
+      ),
+    );
+
+    expect(find.text(AppStrings.resultDanger), findsOneWidget);
+    expect(find.text('Buğday unu: gluten içerir.'), findsOneWidget);
+  });
 }
+

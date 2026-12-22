@@ -74,6 +74,7 @@ class Dictionary {
     this.englishNegations = const [],
     this.englishNouns = const {},
     this.englishFillers = const {},
+    this.ocrLookalikes = const [],
     this.commonIngredients = const [],
     this.englishCommonIngredients = const [],
   });
@@ -115,6 +116,9 @@ class Dictionary {
   /// Beyanda araya giren İngilizce sözcükler → Türkçesi (çoğu boş).
   final Map<String, String> englishFillers;
 
+  /// Alerjene bir harf benzeyen ama alerjen olmayan kelimeler ("kafein" ≠ "kazein").
+  final List<String> ocrLookalikes;
+
   /// Gerçek bir Türkçe içindekiler listesinde geçen sık kelimeler (tam kelime).
   final List<String> commonIngredients;
 
@@ -132,6 +136,7 @@ class Dictionary {
       englishNegations: _stringList(json['englishNegations']),
       englishNouns: _stringMap(json['englishNouns']),
       englishFillers: _stringMap(json['englishFillers']),
+      ocrLookalikes: _stringList(json['ocrLookalikes']),
       commonIngredients: _stringList(json['commonIngredients']),
       englishCommonIngredients: _stringList(json['englishCommonIngredients']),
       negationWords: _stringList(json['negationWords']),

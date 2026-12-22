@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.6 |
+| Sürüm | 1.7 |
 | Tarih | 23.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -47,7 +47,7 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 | Hesap oluştur | Kullanıcı adı, şifre, şifre tekrar kutuları, "Kaydet" düğmesi | Giriş |
 | Ana kabuk | Alt sekme çubuğu (Ana sayfa, Geçmiş, Profil); üst şeritte solda "Çıkış" | Sekmeler arası geçiş, Giriş (Çıkış) |
 | Ana sayfa (sekme) | "Etiket tara", "Barkod okut" düğmeleri | Etiket kamerası, Barkod okuma |
-| Etiket kamerası | Sekmelerin üstünde tam ekran açılır; uygulama içi canlı kamera görüntüsü, yol gösteren çerçeve, "Yalnızca \"İçindekiler\" yazan bölümü çerçeveye alın" uyarısı, deklanşör düğmesi | Sonuç; "İçindekiler" bulunamazsa uyarı ("Tekrar çek" / "Kapat"); geri ile Ana sayfa |
+| Etiket kamerası | Sekmelerin üstünde tam ekran açılır; uygulama içi canlı kamera görüntüsü, yol gösteren çerçeve, "Yalnızca \"İçindekiler\" yazan bölümü çerçeveye alın" uyarısı, deklanşör düğmesi (tek dokunuşla arka arkaya 3 kare), fener, dokunarak odaklama, iki parmakla yakınlaştırma, "Yuvarlak paket" seçeneği (kenar çizgileri; kare ayrıca düzleştirilip okunur) | Sonuç; "İçindekiler" bulunamazsa uyarı ("Tekrar çek" / "Kapat"); geri ile Ana sayfa |
 | Profil (sekme) | 15 hassasiyetin işaretlenebilir listesi, "Kaydet" düğmesi; Kaydet'e dokununca "Kaydedildi" bildirimi çıkar ve kullanıcı sekmede kalır | Diğer sekmeler |
 | Barkod okuma | Sekmelerin üstünde tam ekran açılır; kamera görüntüsü, barkod çerçevesi, "Barkodu çerçeveye alın" yazısı; barkod okununca "Ürün aranıyor…" bekleme ekranı (dil paketi inerken bunu da yazar) | Sonuç; ürün bulunamazsa Ana kabuk ve "Ürün bulunamadı, etiketi fotoğraflayın" penceresi ("Kapat" / "Etiketi çek"); geri ile Ana sayfa |
 | Sonuç | Sekmelerin üstünde tam ekran açılır; renkli durum, riskli maddeler ve nedenleri, etiketin "içermez" dediği maddeler ("Etikete göre içermiyor" başlığı altında), "Ambalajı kendiniz de kontrol edin" uyarısı; barkod sonucunda ayrıca ürün adı, kaynak notları ve çeviri kullanıldıysa çeviri notu | Geri ile önceki ekran (Ana sayfa veya Geçmiş) |
@@ -91,6 +91,7 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 - İngilizce beyanlar ("does not contain", "contains no", "free from", "… free") kırmızı yapmaz, "may contain" sarıdır. Yalnızca bilinen İngilizce kelimeler değerlendirilir.
 - "… içermez" beyanları kırmızı yapmaz; emin olunamazsa beyan sayılmaz. Beyan yalnızca uygulamanın tanıdığı kelimeler için algılanır. Aynı madde listede ayrıca gerçek içerik olarak geçiyorsa yine kırmızı olur. Listelenen beyan üreticinindir, uygulama doğrulamaz; listenin gösterilmesi rengi değiştirmez.
 - Etiket fotoğrafında "İçindekiler" başlığı (OCR hatalarına toleranslı) bulunamazsa analiz yapılmaz ve renk gösterilmez; kullanıcıya yalnızca o bölümü çekmesi söylenir. Bulunursa yalnızca başlıktan sonraki metin değerlendirilir. Barkod (Open Food Facts) metni bu kurala tabi değildir.
+- Başlık ve alerjen kelimeleri OCR hatalarına toleranslı aranır: bozuk okunan (bir harfi yanlış ya da satır sonunda yarım) alerjen kırmızı değil sarı "yazı net okunamadı" uyarısı verir. Karelerden birinde görülen alerjen sonuca girer.
 - İnternet yalnızca barkod sorgusu ve çeviri dil paketinin bir kez indirilmesi (yaklaşık 30 MB, mobil veride de; ekranda yazar) için kullanılır; diğer her şey çevrimdışı çalışır. Çevrilen metin telefondan dışarı gönderilmez.
 - Open Food Facts sorgusunda uygulamayı tanıtan bir User-Agent (`Okibi/1.0`) gönderilecek; iletişim adresi koda yazılmaz, istenirse derlerken verilir. Sorgu en fazla 8 saniye bekler.
 - Barkod değerlendirmesi: Türkçe metin ve İngilizce metin sözlükle analiz edilir; İngilizce metin ayrıca Türkçeye çevrilip yeniden analiz edilir (çeviri yalnız bulgu ekler, silmez). Open Food Facts alerjen etiketleri kesin bulgu, "içerebilir" etiketleri eser bulgusu sayılır.
@@ -132,3 +133,4 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 | 1.4 | 22.12.2026 | Oturum hatırlanır (Çıkış'a kadar şifre sorulmaz); etiketteki İngilizce "içermez" beyanları ve yaygın alerjen adları tanınır | "Doesn't contain any pork derivatives" yazan paket yanlışlıkla uygun değil çıkıyordu; kullanıcı her açılışta şifre girmek istemedi |
 | 1.5 | 23.12.2026 | Barkod okutma Open Food Facts ile çalışır; İngilizce metin cihaz içinde Türkçeye de çevrilir (google_mlkit_translation paketi); barkodda yeşil kuralı ve sonuç notları netleşti | Örnek üründe yalnız İngilizce içindekiler var; kullanıcı Google ML Kit çevirisini seçti |
 | 1.6 | 23.12.2026 | Barkodda internet yokken ayrı uyarı penceresi (internet açın / etiketi tarayın, "Tekrar dene"); uyarı pencerelerinin görünümü yenilendi | Kullanıcı internetin olmadığını açıkça görmek istedi |
+| 1.7 | 23.12.2026 | Etiket kamerası 3 kare çeker ve birleştirir; yuvarlak paket kipi, fener, odak, yakınlaştırma; bozuk okunan başlık ve alerjen kelimeleri tanınır | Kavisli içecek şişelerinde harfler karışıyor, "İçindekiler" bulunamıyordu |

@@ -23,23 +23,55 @@ String foldTurkish(String s) {
   return buffer.toString();
 }
 
-// "İçindekiler" başlığı (harfsiz, küçük harfli metinde). İlk harf yerine l, 1, | ve !
-// da kabul edilir: OCR büyük "İ" harfini sık sık bunlardan biri okur.
-// Başında harf/rakam olmamalı; böylece "Dışındakiler" gibi kelimelerin içi eşleşmez.
-// Kök "cindekil": OCR sonunu yarım ya da yanlış okusa da ("İçindekilcr") başlık sayılır.
-const _headingStem = 'cindekil';
-final RegExp _headingPattern = RegExp('(?<![a-z0-9])[il1|!]$_headingStem');
+// Harf/rakam dizileri (başlık ararken; OCR ilk harfi | ya da ! okuyabilir).
+final RegExp _headingWord = RegExp(r'[a-z0-9|!]+');
+
+/// Harfsiz küçük kelime "içindekiler" başlığı mı? Kavisli paketlerde OCR başlığı
+/// bozabiliyor ("ondeiler"): "nde" + "i/k" taşıyan, "er" ile biten ve en çok
+/// 4 harf farklı kelimeler de başlık sayılır.
+bool isIngredientsHeading(String word) {
+  // Doğru okunan başlık kelimenin başındadır ("maçindekiler" sayılmaz).
+  if (word.contains('cindekil')) {
+    return RegExp(r'^[il1|!]?cindekil').hasMatch(word);
+  }
+  return word.length >= 8 &&
+      word.length <= 13 &&
+      word.endsWith('er') &&
+      RegExp('nde[ik]').hasMatch(word) &&
+      !word.startsWith('uzerin') &&
+      !word.startsWith('altin') &&
+      !word.startsWith('paket') &&
+      editDistance(word, 'icindekiler') <= 4;
+}
+
+/// İki kelime arasında en az kaç harf ekleme/silme/değiştirme var (Levenshtein).
+int editDistance(String a, String b) {
+  var previous = List<int>.generate(b.length + 1, (j) => j);
+  for (var i = 1; i <= a.length; i++) {
+    final current = List<int>.filled(b.length + 1, i);
+    for (var j = 1; j <= b.length; j++) {
+      final change = previous[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1);
+      final insert = current[j - 1] + 1;
+      final delete = previous[j] + 1;
+      current[j] = [change, insert, delete].reduce((x, y) => x < y ? x : y);
+    }
+    previous = current;
+  }
+  return previous[b.length];
+}
 
 /// Metinde "İçindekiler" başlığını arar; bulursa başlıktan sona kadar olan
 /// ORİJİNAL metni döndürür, bulamazsa null. Başlık öncesi (marka, barkod) analiz edilmez.
 String? ingredientsSection(String text) {
   final folded = foldTurkish(turkishLower(text));
-  final match = _headingPattern.firstMatch(folded);
-  if (match == null) return null;
-  // Harf dönüşümleri uzunluğu değiştirmediği için konum orijinal metinde de geçerlidir.
-  // Değiştirmişse (beklenmez) konumu güvenle taşıyamayız; metnin tamamını veriyoruz.
-  if (folded.length != text.length) return text;
-  return text.substring(match.start);
+  for (final match in _headingWord.allMatches(folded)) {
+    if (!isIngredientsHeading(match[0]!)) continue;
+    // Harf dönüşümleri uzunluğu değiştirmediği için konum orijinal metinde de geçerlidir.
+    // Değiştirmişse (beklenmez) konumu güvenle taşıyamayız; metnin tamamını veriyoruz.
+    if (folded.length != text.length) return text;
+    return text.substring(match.start);
+  }
+  return null;
 }
 
 final RegExp _wordPattern = RegExp(r'[0-9a-zçğıöşü]+');
@@ -161,7 +193,12 @@ class Analyzer {
   late final List<_Phrase> _allPhrases;
   late final List<_Phrase> _englishItems;
 
-  AnalysisResult analyze(String text, Set<String> selectedIds) {
+  /// [fuzzy]: metin OCR'dan geliyorsa bozuk okunan alerjen kelimeleri de aranır.
+  AnalysisResult analyze(
+    String text,
+    Set<String> selectedIds, {
+    bool fuzzy = false,
+  }) {
     final listSentences = <int>{}; // içindekiler listesi olan cümleler
     final words = _splitIntoWords(_prepare(text), listSentences);
     final unreadable = _isUnreadable(words);
@@ -174,7 +211,11 @@ class Analyzer {
     final findings = <Finding>[];
     for (final rule in dictionary.sensitivities) {
       if (!selectedIds.contains(rule.id)) continue;
-      findings.addAll(_findForRule(rule, words, traceStart, negated));
+      final found = _findForRule(rule, words, traceStart, negated);
+      findings.addAll(found);
+      if (fuzzy && found.every((f) => f.kind != FindingKind.definite)) {
+        findings.addAll(_findUnclear(rule, words, negated));
+      }
     }
 
     final hasDefinite = findings.any((f) => f.kind == FindingKind.definite);
@@ -243,7 +284,7 @@ class Analyzer {
   }
 
   /// "İçindekiler" başlığı mı? OCR ilk harfi yanlış okuyabildiği için ilk harfe bakmaz.
-  bool _isHeading(_Word w) => w.folded.contains(_headingStem);
+  bool _isHeading(_Word w) => isIngredientsHeading(w.folded);
 
   /// 3'ten az kelime ya da 10'dan az harf varsa okunamaz.
   bool _isUnreadable(List<_Word> words) {
@@ -686,6 +727,60 @@ class Analyzer {
       if (!findings.contains(finding)) findings.add(finding);
     }
     return findings;
+  }
+
+  // ---- bozuk okunan kelimeler (yalnız OCR metni) ----
+
+  /// Kesin anahtar kelimeye bir harf benzeyen ya da satır sonunda yarım kalan
+  /// kelimeler. Emin olunmadığı için kırmızı değil "net okunamadı" (sarı) sayılır.
+  List<Finding> _findUnclear(
+    SensitivityRule rule,
+    List<_Word> words,
+    List<bool> negated,
+  ) {
+    final blocked = _blockedWords(
+      words,
+      rule.exceptions.map(_splitLower).toList(),
+    );
+    final lookalikes = dictionary.ocrLookalikes
+        .map((w) => foldTurkish(turkishLower(w)))
+        .toList();
+    final findings = <Finding>[];
+    for (var i = 0; i < words.length; i++) {
+      final word = words[i].folded;
+      if (negated[i] || blocked[i] || word.length < 4) continue;
+      if (lookalikes.any(word.startsWith)) continue;
+      // Doğru okunmuş bir sözlük kelimesi bozuk sayılmaz.
+      if (_allPhrases.any((p) => p.words.length == 1 && _phraseFits(p, words, i))) {
+        continue;
+      }
+      final lineEnd = i + 1 == words.length || words[i + 1].line != words[i].line;
+      for (final keyword in rule.keywords) {
+        final k = foldTurkish(turkishLower(keyword));
+        if (k.length < 6 || k.contains(' ')) continue;
+        final truncated =
+            lineEnd && k.startsWith(word) && k.length - word.length <= 2;
+        if (truncated || _oneLetterOff(word, k)) {
+          final finding = Finding(
+            rule.id,
+            FindingKind.unclear,
+            '${words[i].original} ($keyword?)',
+          );
+          if (!findings.contains(finding)) findings.add(finding);
+          break;
+        }
+      }
+    }
+    return findings;
+  }
+
+  /// Kelimenin başı (ek olabilir) anahtar kelimeden tam bir harf farklı mı?
+  bool _oneLetterOff(String word, String keyword) {
+    for (var length = keyword.length - 1; length <= keyword.length + 1; length++) {
+      if (length > word.length) break;
+      if (editDistance(word.substring(0, length), keyword) == 1) return true;
+    }
+    return false;
   }
 
   /// Kuralın ifadeleri: uzun olan önce; eşit uzunlukta kesinler şüphelilerden önce.

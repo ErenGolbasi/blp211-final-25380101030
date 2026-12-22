@@ -74,13 +74,13 @@ class FakeLabelReader implements LabelReader {
   int takeCount = 0;
 
   @override
-  Future<String?> takePhoto(BuildContext context) async {
+  Future<LabelPhoto?> takePhoto(BuildContext context) async {
     takeCount++;
     return null;
   }
 
   @override
-  Future<String> readText(String photoPath) async => '';
+  Future<List<String>> readTexts(LabelPhoto photo) async => [];
 }
 
 class BrokenProfileStore extends InMemoryProfileStore {

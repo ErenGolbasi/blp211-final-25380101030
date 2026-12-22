@@ -1,7 +1,5 @@
 // Ana sayfa sekmesi: karşılama ve tarama düğmeleri.
 
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -10,7 +8,6 @@ import '../services/auth_service.dart';
 import '../widgets/notice_dialog.dart';
 import '../services/barcode_reader.dart';
 import 'dev_analyze_screen.dart';
-import 'dev_curve_screen.dart';
 import '../services/label_reader.dart';
 import 'label_scan_screen.dart';
 import 'product_lookup_screen.dart';
@@ -30,18 +27,15 @@ class _HomeTabState extends State<HomeTab> {
     setState(() => _busy = true);
     ScanEnd? end;
     try {
-      final path = await LabelReader.instance.takePhoto(context);
+      final photo = await LabelReader.instance.takePhoto(context);
       if (!mounted) {
         // Sayfa kapanmışsa fotoğrafı cihazda bırakma.
-        if (path != null) {
-          final file = File(path);
-          if (file.existsSync()) file.deleteSync();
-        }
+        photo?.delete();
         return;
       }
-      if (path != null) {
+      if (photo != null) {
         end = await Navigator.of(context).push<ScanEnd>(
-          MaterialPageRoute(builder: (_) => LabelScanScreen(photoPath: path)),
+          MaterialPageRoute(builder: (_) => LabelScanScreen(photo: photo)),
         );
       }
     } catch (_) {
@@ -195,13 +189,6 @@ class _HomeTabState extends State<HomeTab> {
               label: const Text(AppStrings.devTryText),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const DevAnalyzeScreen()),
-              ),
-            ),
-            TextButton.icon(
-              icon: const Icon(Icons.wine_bar_outlined),
-              label: const Text(AppStrings.devCurve),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const DevCurveScreen()),
               ),
             ),
           ],

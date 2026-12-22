@@ -4,7 +4,8 @@
 import 'result_status.dart';
 
 /// Bulgunun türü: kesin (kırmızı), iz miktarı (sarı) ya da şüpheli (sarı).
-enum FindingKind { definite, trace, suspicious }
+// unclear: OCR'ın bozuk okuduğu, alerjen olabilecek kelime (yalnız etiket fotoğrafında).
+enum FindingKind { definite, trace, suspicious, unclear }
 
 /// Metinde bulunan tek bir eşleşme.
 class Finding {
