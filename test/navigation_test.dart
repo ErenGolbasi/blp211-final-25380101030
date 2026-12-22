@@ -129,6 +129,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Buğday unu: gluten içerir.'), findsOneWidget);
+    // Ürünün adı yok: ad penceresi açılır, atlanır.
+    await tester.tap(find.text(AppStrings.skip));
+    await tester.pumpAndSettle();
 
     // Geri dönünce Barkod sayfaları kapanmış, Ana sayfa görünmeli.
     await tester.pageBack();

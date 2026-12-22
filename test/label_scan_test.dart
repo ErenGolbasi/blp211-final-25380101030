@@ -64,7 +64,7 @@ class FakeLabelReader implements LabelReader {
 // Kaydetme hep hata verir.
 class BrokenHistoryStore extends InMemoryHistoryStore {
   @override
-  Future<void> add(int userId, ScanRecord record) async =>
+  Future<int> add(int userId, ScanRecord record) async =>
       throw Exception('veritabanı');
 }
 
@@ -73,9 +73,9 @@ class SlowHistoryStore extends InMemoryHistoryStore {
   final Completer<void> gate = Completer<void>();
 
   @override
-  Future<void> add(int userId, ScanRecord record) async {
+  Future<int> add(int userId, ScanRecord record) async {
     await gate.future;
-    await super.add(userId, record);
+    return super.add(userId, record);
   }
 }
 
@@ -148,12 +148,51 @@ void main() {
     expect(record.footnotes, isEmpty);
   });
 
+  Future<void> answer(
+    WidgetTester tester,
+    String button, [
+    String? name,
+  ]) async {
+    if (name != null) await tester.enterText(find.byType(TextField), name);
+    await tester.tap(find.text(button));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('etiket sonucunda ürün adı sorulur ve geçmişe yazılır', (
+    tester,
+  ) async {
+    await scan(tester, FakeLabelReader(text: 'İçindekiler: buğday unu, şeker'));
+
+    expect(find.text(AppStrings.productNameTitle), findsOneWidget);
+    await answer(tester, AppStrings.save, '  Kakaolu bisküvi ');
+
+    expect(find.text(AppStrings.productNameTitle), findsNothing);
+    expect(find.text('Kakaolu bisküvi'), findsOneWidget);
+    expect(find.text(AppStrings.resultDanger), findsOneWidget);
+    expect((await history()).single.productName, 'Kakaolu bisküvi');
+  });
+
+  testWidgets('Atla ya da boş ad: kayıt adsız kalır', (tester) async {
+    await scan(tester, FakeLabelReader(text: 'İçindekiler: buğday unu, şeker'));
+    await answer(tester, AppStrings.skip, 'yazıldı ama atlandı');
+    expect((await history()).single.productName, isNull);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await scan(tester, FakeLabelReader(text: 'İçindekiler: buğday unu, şeker'));
+    await answer(tester, AppStrings.save, '   ');
+    expect(find.text(AppStrings.productNameTitle), findsNothing);
+    expect((await history()).first.productName, isNull);
+  });
+
   testWidgets('kaydetme hata verse de Sonuç açılır', (tester) async {
     HistoryStore.instance = BrokenHistoryStore();
     await scan(tester, FakeLabelReader(text: 'İçindekiler: buğday unu, şeker'));
 
     expect(tester.takeException(), isNull);
     expect(find.text(AppStrings.resultDanger), findsOneWidget);
+    // Kayıt yoksa ad da sorulmaz.
+    expect(find.text(AppStrings.productNameTitle), findsNothing);
   });
 
   testWidgets('kayıt sürerken geri dönülürse Sonuç açılmaz', (tester) async {
@@ -308,7 +347,9 @@ void main() {
     });
   }
 
-  testWidgets('başlık yalnız ikinci okumada: yine sonuç açılır', (tester) async {
+  testWidgets('başlık yalnız ikinci okumada: yine sonuç açılır', (
+    tester,
+  ) async {
     await scan(
       tester,
       FakeLabelReader(
@@ -321,4 +362,3 @@ void main() {
     expect(find.text('Buğday unu: gluten içerir.'), findsOneWidget);
   });
 }
-

@@ -26,7 +26,7 @@ class ScanRecord {
   final DateTime createdAt;
   final ScanSource source;
 
-  /// Yalnız barkodla bulunan üründe vardır.
+  /// Barkoddan gelen ya da kullanıcının yazdığı ürün adı; yoksa null.
   final String? productName;
 
   final ResultStatus status;
@@ -39,6 +39,18 @@ class ScanRecord {
 
   /// Sonuç sayfasının altındaki kaynak ve çeviri notları.
   final List<String> footnotes;
+
+  /// Numarası ya da adı değiştirilmiş kopya.
+  ScanRecord copyWith({int? id, String? productName}) => ScanRecord(
+    id: id ?? this.id,
+    createdAt: createdAt,
+    source: source,
+    productName: productName ?? this.productName,
+    status: status,
+    reasons: reasons,
+    claims: claims,
+    footnotes: footnotes,
+  );
 
   /// Üç listeyi `findings` sütununa yazılacak JSON metnine çevirir.
   String toSnapshot() => jsonEncode({

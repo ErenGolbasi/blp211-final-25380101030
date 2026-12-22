@@ -71,6 +71,46 @@ void main() {
     expect(await store.list(1), isEmpty);
   });
 
+  test('add yeni kaydın numarasını döner', () async {
+    final id = await store.add(1, record('ilk'));
+    expect(id, (await store.list(1)).single.id);
+  });
+
+  test('rename yalnız kendi kaydının adını değiştirir', () async {
+    final id = await store.add(1, record('ilk'));
+    var calls = 0;
+    store.changes.addListener(() => calls++);
+
+    await store.rename(2, id, 'başkası');
+    expect(await names(1), ['ilk']);
+
+    await store.rename(1, id, 'Kakaolu bisküvi');
+    final renamed = (await store.list(1)).single;
+    expect(renamed.productName, 'Kakaolu bisküvi');
+    expect(renamed.id, id);
+    expect(renamed.reasons, ['Buğday unu: gluten içerir.']);
+    expect(calls, greaterThan(0));
+  });
+
+  test('silinen ve temizlenen kayıtlar silinenlerde saklanır', () async {
+    final first = await store.add(1, record('ilk'));
+    await store.add(1, record('ikinci'));
+
+    await store.delete(2, first); // başka hesap: hiçbir şey olmaz
+    expect(store.deletedRecords(1), isEmpty);
+
+    await store.delete(1, first);
+    expect(store.deletedRecords(1).map((r) => r.productName), ['ilk']);
+
+    await store.clear(1);
+    expect(await store.list(1), isEmpty);
+    expect(store.deletedRecords(1).map((r) => r.productName), [
+      'ilk',
+      'ikinci',
+    ]);
+    expect(store.deletedRecords(2), isEmpty);
+  });
+
   test('her değişiklikte dinleyiciye haber verilir', () async {
     var calls = 0;
     store.changes.addListener(() => calls++);

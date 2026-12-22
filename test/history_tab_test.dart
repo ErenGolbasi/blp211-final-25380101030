@@ -165,6 +165,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 500));
     });
     await tester.pumpAndSettle();
+    await _tapText(tester, AppStrings.skip); // ürün adı penceresi
     await tester.pageBack();
     await tester.pumpAndSettle();
 

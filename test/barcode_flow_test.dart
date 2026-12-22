@@ -93,7 +93,7 @@ class BrokenProfileStore extends InMemoryProfileStore {
 
 class BrokenHistoryStore extends InMemoryHistoryStore {
   @override
-  Future<void> add(int userId, ScanRecord record) async =>
+  Future<int> add(int userId, ScanRecord record) async =>
       throw Exception('veritabanı');
 }
 
@@ -205,10 +205,25 @@ void main() {
     expect(record.productName, 'Deneme Bisküvi');
     expect(record.status, ResultStatus.danger);
     expect(record.reasons, ['Buğday unu: gluten içerir.']);
-    expect(record.footnotes, [
-      AppStrings.offSource,
-      AppStrings.offVolunteers,
-    ]);
+    expect(record.footnotes, [AppStrings.offSource, AppStrings.offVolunteers]);
+  });
+
+  testWidgets('adı olan barkod ürününde ad sorulmaz', (tester) async {
+    await scan(tester);
+    expect(find.text(AppStrings.productNameTitle), findsNothing);
+  });
+
+  testWidgets('adı olmayan barkod ürününde ad sorulur', (tester) async {
+    OffClient.instance = offWith({'ingredients_text_tr': 'buğday unu, şeker'});
+    await scan(tester);
+
+    expect(find.text(AppStrings.productNameTitle), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Ev bisküvisi');
+    await tester.tap(find.text(AppStrings.save));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ev bisküvisi'), findsOneWidget);
+    expect((await history()).single.productName, 'Ev bisküvisi');
   });
 
   testWidgets('kaydetme hata verse de Sonuç açılır', (tester) async {
@@ -421,8 +436,10 @@ void main() {
   });
 
   test('yalnız 8-14 rakamlı ilk değer barkod sayılır', () {
-    expect(firstProductBarcode([null, 'abc', '123', '8690504158912']),
-        '8690504158912');
+    expect(
+      firstProductBarcode([null, 'abc', '123', '8690504158912']),
+      '8690504158912',
+    );
     expect(firstProductBarcode(['12345678', '8690504158912']), '12345678');
     expect(firstProductBarcode(['123456789012345', 'https://x']), isNull);
     expect(firstProductBarcode([]), isNull);

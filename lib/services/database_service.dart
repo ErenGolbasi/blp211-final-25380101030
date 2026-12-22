@@ -17,12 +17,14 @@ class DatabaseService {
     final path = p.join(await getDatabasesPath(), 'okibi.db');
     return openDatabase(
       path,
-      version: 2, // 2: session tablosu (oturumu hatırlama)
+      // 2: session tablosu (oturumu hatırlama), 3: deleted_scans (silinenler)
+      version: 3,
       // Yabancı anahtar (ON DELETE CASCADE) için gerekli.
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       // Eski sürümden güncelleyen telefonda yalnızca yeni tablo eklenir; hesaplar kalır.
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) await _createSessionTable(db);
+        if (oldVersion < 3) await _createDeletedScansTable(db);
       },
       onCreate: (db, version) async {
         await db.execute('''
@@ -51,8 +53,26 @@ CREATE TABLE scans(
   analyzed_text TEXT
 )''');
         await _createSessionTable(db);
+        await _createDeletedScansTable(db);
       },
     );
+  }
+
+  // Geçmişten silinen taramalar. Ekranda gösterilmez, telefonda saklanır.
+  // Hesap silinirse (ON DELETE CASCADE) bunlar da silinir.
+  Future<void> _createDeletedScansTable(Database db) {
+    return db.execute('''
+CREATE TABLE deleted_scans(
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  source TEXT NOT NULL,
+  product_name TEXT,
+  status TEXT NOT NULL,
+  findings TEXT NOT NULL,
+  analyzed_text TEXT,
+  deleted_at TEXT NOT NULL
+)''');
   }
 
   // Açık oturum: en fazla bir satır, yalnızca kullanıcının numarası (şifre yok).

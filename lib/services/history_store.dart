@@ -11,25 +11,30 @@ abstract class HistoryStore {
   /// Her değişiklikte artar; dinleyen ekran listesini yeniler.
   ValueListenable<int> get changes;
 
-  /// Kullanıcının geçmişine yeni kayıt ekler.
-  Future<void> add(int userId, ScanRecord record);
+  /// Kullanıcının geçmişine yeni kayıt ekler; kaydın numarasını döner.
+  Future<int> add(int userId, ScanRecord record);
+
+  /// Kullanıcının bir kaydına ürün adı yazar.
+  Future<void> rename(int userId, int id, String name);
 
   /// Kullanıcının kayıtları, en yeni önce.
   Future<List<ScanRecord>> list(int userId);
 
-  /// Kullanıcının tek bir kaydını siler.
+  /// Kaydı geçmişten kaldırır. Veritabanında "silinenler" tablosunda kalır.
   Future<void> delete(int userId, int id);
 
-  /// Kullanıcının bütün geçmişini siler.
+  /// Bütün geçmişi kaldırır; kayıtlar "silinenler" tablosunda kalır.
   Future<void> clear(int userId);
 }
 
-/// Sonucu geçmişe yazar. Yazılamazsa hata yutulur: sonuç yine gösterilmeli.
-Future<void> addToHistory(int userId, ScanRecord record) async {
+/// Sonucu geçmişe yazar ve kaydın numarasını döner.
+/// Yazılamazsa null döner, hata yutulur: sonuç yine gösterilmeli.
+Future<int?> addToHistory(int userId, ScanRecord record) async {
   try {
-    await HistoryStore.instance.add(userId, record);
+    return await HistoryStore.instance.add(userId, record);
   } catch (e) {
     if (kDebugMode) debugPrint('Geçmişe kaydedilemedi: ${e.runtimeType}');
+    return null;
   }
 }
 
@@ -37,6 +42,8 @@ Future<void> addToHistory(int userId, ScanRecord record) async {
 class InMemoryHistoryStore implements HistoryStore {
   // Kullanıcı numarası → o kullanıcının kayıtları (eskiden yeniye).
   final Map<int, List<ScanRecord>> _records = {};
+  // Silinenler: gerçek veritabanındaki `deleted_scans` tablosunun karşılığı.
+  final Map<int, List<ScanRecord>> _deleted = {};
   final ValueNotifier<int> _changes = ValueNotifier(0);
   int _lastId = 0;
 
@@ -44,22 +51,26 @@ class InMemoryHistoryStore implements HistoryStore {
   ValueListenable<int> get changes => _changes;
 
   @override
-  Future<void> add(int userId, ScanRecord record) async {
+  Future<int> add(int userId, ScanRecord record) async {
     // Gerçek veritabanı gibi her kayda yeni bir numara verilir.
-    _records.putIfAbsent(userId, () => []).add(
-      ScanRecord(
-        id: ++_lastId,
-        createdAt: record.createdAt,
-        source: record.source,
-        productName: record.productName,
-        status: record.status,
-        reasons: record.reasons,
-        claims: record.claims,
-        footnotes: record.footnotes,
-      ),
-    );
+    final id = ++_lastId;
+    _records.putIfAbsent(userId, () => []).add(record.copyWith(id: id));
+    _changes.value++;
+    return id;
+  }
+
+  @override
+  Future<void> rename(int userId, int id, String name) async {
+    final records = _records[userId] ?? [];
+    final index = records.indexWhere((record) => record.id == id);
+    if (index < 0) return;
+    records[index] = records[index].copyWith(productName: name);
     _changes.value++;
   }
+
+  /// Yalnız testler için: silinen kayıtlar (silinme sırasıyla).
+  List<ScanRecord> deletedRecords(int userId) =>
+      List.unmodifiable(_deleted[userId] ?? const <ScanRecord>[]);
 
   @override
   Future<List<ScanRecord>> list(int userId) async =>
@@ -67,13 +78,18 @@ class InMemoryHistoryStore implements HistoryStore {
 
   @override
   Future<void> delete(int userId, int id) async {
-    _records[userId]?.removeWhere((record) => record.id == id);
+    final records = _records[userId] ?? [];
+    final index = records.indexWhere((record) => record.id == id);
+    if (index >= 0) {
+      _deleted.putIfAbsent(userId, () => []).add(records.removeAt(index));
+    }
     _changes.value++;
   }
 
   @override
   Future<void> clear(int userId) async {
-    _records.remove(userId);
+    final records = _records.remove(userId) ?? [];
+    _deleted.putIfAbsent(userId, () => []).addAll(records);
     _changes.value++;
   }
 }

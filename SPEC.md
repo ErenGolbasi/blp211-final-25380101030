@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.9 |
+| Sürüm | 1.10 |
 | Tarih | 23.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -50,8 +50,8 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 | Etiket kamerası | Sekmelerin üstünde tam ekran açılır; uygulama içi canlı kamera görüntüsü, yol gösteren çerçeve, "Yalnızca \"İçindekiler\" yazan bölümü çerçeveye alın" uyarısı, deklanşör düğmesi (tek dokunuşla arka arkaya 3 kare), fener, dokunarak odaklama, iki parmakla yakınlaştırma, "Yuvarlak paket" seçeneği (kenar çizgileri; kare ayrıca düzleştirilip okunur) | Sonuç; "İçindekiler" bulunamazsa uyarı ("Tekrar çek" / "Kapat"); geri ile Ana sayfa |
 | Profil (sekme) | 15 hassasiyetin işaretlenebilir listesi, "Kaydet" düğmesi; Kaydet'e dokununca "Kaydedildi" bildirimi çıkar ve kullanıcı sekmede kalır | Diğer sekmeler |
 | Barkod okuma | Sekmelerin üstünde tam ekran açılır; kamera görüntüsü, barkod çerçevesi, "Barkodu çerçeveye alın" yazısı; barkod okununca "Ürün aranıyor…" bekleme ekranı (dil paketi inerken bunu da yazar) | Sonuç; ürün bulunamazsa Ana kabuk ve "Ürün bulunamadı, etiketi fotoğraflayın" penceresi ("Kapat" / "Etiketi çek"); geri ile Ana sayfa |
-| Sonuç | Sekmelerin üstünde tam ekran açılır; renkli durum, riskli maddeler ve nedenleri, etiketin "içermez" dediği maddeler ("Etikete göre içermiyor" başlığı altında), "Ambalajı kendiniz de kontrol edin" uyarısı; barkod sonucunda ayrıca ürün adı, kaynak notları ve çeviri kullanıldıysa çeviri notu | Geri ile önceki ekran (Ana sayfa veya Geçmiş) |
-| Geçmiş (sekme) | Tarama satırları (renk, ürün adı; ad yoksa barkodda "Barkodlu ürün", etikette "Etiket fotoğrafı", tarih-saat, barkod/etiket simgesi), en yeni üstte; satır yana kaydırılınca o kayıt silinir; üstte "Tümünü sil" (onay penceresiyle); kayıt yoksa "Henüz tarama yok" | Sonuç |
+| Sonuç | Sekmelerin üstünde tam ekran açılır; renkli durum, riskli maddeler ve nedenleri, etiketin "içermez" dediği maddeler ("Etikete göre içermiyor" başlığı altında), "Ambalajı kendiniz de kontrol edin" uyarısı; barkod sonucunda ayrıca kaynak notları ve çeviri kullanıldıysa çeviri notu; adı olmayan yeni taramada (etiket ya da adsız barkod) "Ürünün adı ne?" penceresi açılır (Kaydet / Atla), bilinen ürün adı üstte yazar | Geri ile önceki ekran (Ana sayfa veya Geçmiş) |
+| Geçmiş (sekme) | Tarama satırları (renk, ürün adı; ad yoksa barkodda "Barkodlu ürün", etikette "Etiket fotoğrafı", tarih-saat, barkod/etiket simgesi), en yeni üstte; satır yana kaydırılınca o kayıt silinir; üstte "Tümünü sil" (onay penceresiyle); silinen kayıt listeden kalkar, telefonun veritabanında ayrı bir "silinenler" tablosunda saklanır; kayıt yoksa "Henüz tarama yok" | Sonuç |
 
 Açılışta önceki oturum açık kaldıysa Giriş atlanır ve Ana kabuk açılır; "Çıkış" oturumu kapatır. Telefonda yalnızca hesabın numarası saklanır, şifre saklanmaz.
 
@@ -74,7 +74,8 @@ Akış: Giriş ↔ Hesap oluştur; Giriş → Ana kabuk; Ana kabuk içinde Ana s
 
 | Kullanıcı | kullanıcı adı, şifre özeti |
 | Profil | hesap, seçili hassasiyetler |
-| Tarama kaydı | hesap, tarih, kaynak (etiket/barkod), ürün adı (yalnız barkodda), durum (yeşil/sarı/kırmızı), riskli maddeler ve nedenleri, etiketin "içermiyor" beyanları, kaynak ve çeviri notları |
+| Tarama kaydı | hesap, tarih, kaynak (etiket/barkod), ürün adı (barkoddan ya da kullanıcıdan), durum (yeşil/sarı/kırmızı), riskli maddeler ve nedenleri, etiketin "içermiyor" beyanları, kaynak ve çeviri notları |
+| Silinen tarama | tarama kaydının alanları, silinme zamanı; ekranda gösterilmez, yalnız telefonda durur |
 | Sözlük (uygulamayla gelir) | hassasiyet adı, anahtar kelimeler ve E kodları, açıklama |
 
 Veri nerede durur? Cihazda kalıcı; hesaplar, profiller ve geçmiş uygulama kapanınca silinmemeli ve sunucu olmadığı için telefondaki yerel veritabanında tutulmalıdır. Barkod sonucu internetten anlık gelir, kaydedilen sadece tarama sonucudur.
@@ -139,3 +140,4 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 | 1.7 | 23.12.2026 | Etiket kamerası 3 kare çeker ve birleştirir; yuvarlak paket kipi, fener, odak, yakınlaştırma; bozuk okunan başlık ve alerjen kelimeleri tanınır | Kavisli içecek şişelerinde harfler karışıyor, "İçindekiler" bulunamıyordu |
 | 1.8 | 23.12.2026 | Geçmişte kayıt silinebilir (yana kaydırma, onaylı "Tümünü sil"); gösterilen sonuç olduğu gibi saklanır, fotoğraf ve okunan metin saklanmaz | Kullanıcı kendi geçmişini silebilmek istedi; gereksiz veri tutulmaz (KVKK) |
 | 1.9 | 23.12.2026 | Telefon yedeklemesi kapatıldı; başlığı okunamayan karedeki alerjen sarı olur; doğrulanamayan etiket metni yeşil olmaz; 5 harfli alerjen adlarında tek harf hatası tanınır | Sağlık bilgisi telefondan kopyalanmasın (KVKK); bozuk okumalar yanlışlıkla yeşil çıkabiliyordu |
+| 1.10 | 23.12.2026 | Adı olmayan taramada ürün adı sorulur; geçmişten silinen kayıt telefondaki "silinenler" tablosunda saklanır | Kullanıcı geçmişte ürünü adıyla tanımak ve silinen kayıtların veritabanında kalmasını istedi |

@@ -5,37 +5,83 @@ import 'package:flutter/material.dart';
 import '../app_strings.dart';
 import '../app_theme.dart';
 import '../models/analysis.dart';
+import '../services/auth_service.dart';
+import '../services/history_store.dart';
 import '../services/result_text.dart';
 import '../widgets/free_claims.dart';
+import '../widgets/product_name_dialog.dart';
 import '../widgets/result_card.dart';
 
-class ResultScreen extends StatelessWidget {
+class ResultScreen extends StatefulWidget {
   const ResultScreen({
     super.key,
     required this.result,
     required this.reasons,
     this.productName,
     this.footnotes = const [],
+    this.unnamedRecordId,
   });
 
   final AnalysisResult result;
   final List<String> reasons;
 
-  /// Barkodla bulunan ürünün adı; etiket taramasında yoktur.
+  /// Ürün adı; bilinmiyorsa null.
   final String? productName;
 
   /// Kaynak ve çeviri notları; her biri ayrı satır.
   final List<String> footnotes;
 
+  /// Yeni kaydedilen ve adı olmayan taramanın geçmiş numarası.
+  /// Doluysa sayfa açılınca ürün adı sorulur.
+  final int? unnamedRecordId;
+
+  @override
+  State<ResultScreen> createState() => _ResultScreenState();
+}
+
+class _ResultScreenState extends State<ResultScreen> {
+  late String? _productName = widget.productName;
+
+  @override
+  void initState() {
+    super.initState();
+    // Pencere ancak sayfa çizildikten sonra açılabilir.
+    if (widget.unnamedRecordId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _askName());
+    }
+  }
+
+  Future<void> _askName() async {
+    if (!mounted) return;
+    final userId = AuthService.instance.currentUser!.id;
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => const ProductNameDialog(),
+    );
+    if (name == null) return; // Atla: kayıt adsız kalır.
+    try {
+      await HistoryStore.instance.rename(userId, widget.unnamedRecordId!, name);
+      if (!mounted) return;
+      setState(() => _productName = name);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(AppStrings.unexpectedError)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final result = widget.result;
+    final reasons = widget.reasons;
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.resultTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (productName != null) ...[
-            Text(productName!, style: Theme.of(context).textTheme.titleLarge),
+          if (_productName != null) ...[
+            Text(_productName!, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
           ],
           ResultCard(
@@ -46,7 +92,7 @@ class ResultScreen extends StatelessWidget {
                 : reasons.join('\n'),
           ),
           FreeClaimsList(claims: result.freeClaims),
-          for (final note in footnotes)
+          for (final note in widget.footnotes)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(

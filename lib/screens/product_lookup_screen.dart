@@ -87,7 +87,7 @@ class _ProductLookupScreenState extends State<ProductLookupScreen> {
         if (evaluation.usedTranslation) AppStrings.translationNote,
       ];
       // Ekranda ne görünecekse geçmişe de o yazılır.
-      await addToHistory(
+      final recordId = await addToHistory(
         userId,
         ScanRecord(
           createdAt: DateTime.now(),
@@ -107,6 +107,8 @@ class _ProductLookupScreenState extends State<ProductLookupScreen> {
             reasons: reasons,
             productName: product.name,
             footnotes: footnotes,
+            // Open Food Facts'te adı yoksa kullanıcıya sorulur.
+            unnamedRecordId: product.name == null ? recordId : null,
           ),
         ),
       );

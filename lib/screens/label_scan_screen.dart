@@ -53,7 +53,7 @@ class _LabelScanScreenState extends State<LabelScanScreen> {
         return;
       }
       final reasons = reasonLines(result, dictionary);
-      await addToHistory(
+      final recordId = await addToHistory(
         userId,
         ScanRecord(
           createdAt: DateTime.now(),
@@ -66,7 +66,11 @@ class _LabelScanScreenState extends State<LabelScanScreen> {
       if (!mounted || !_isCurrent) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (_) => ResultScreen(result: result, reasons: reasons),
+          builder: (_) => ResultScreen(
+            result: result,
+            reasons: reasons,
+            unnamedRecordId: recordId,
+          ),
         ),
       );
     } catch (_) {

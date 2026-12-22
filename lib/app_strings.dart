@@ -128,6 +128,11 @@ class AppStrings {
   static const String delete = 'Sil';
   static const String cancel = 'Vazgeç';
 
+  // Sonuç sayfasında adsız taramanın ürün adı penceresi.
+  static const String productNameTitle = 'Ürünün adı ne?';
+  static const String productNameHint = 'Örn. Kakaolu bisküvi';
+  static const String skip = 'Atla';
+
   static const List<String> _months = [
     'Ocak',
     'Şubat',
