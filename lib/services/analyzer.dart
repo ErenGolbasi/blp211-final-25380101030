@@ -480,13 +480,18 @@ class Analyzer {
     return true;
   }
 
-  /// "glutensiz" gibi olumsuzluk eki var mı? ("içermez" analizi _readNegations'ta.)
+  /// İfadenin herhangi bir kelimesinde "glutensiz" gibi olumsuzluk eki var mı?
+  /// ("sütsüz ürün" de "süt ürün" sayılmasın. "içermez" analizi _readNegations'ta.)
   bool _hasNegationSuffix(_Phrase phrase, List<_Word> words, int start) {
     if (phrase.isCode) return false;
-    final last = start + phrase.words.length - 1;
-    final stem = phrase.words.last;
-    return _negationSuffixes
-        .any((suffix) => words[last].folded.startsWith('$stem$suffix'));
+    for (var j = 0; j < phrase.words.length; j++) {
+      final stem = phrase.words[j];
+      final word = words[start + j].folded;
+      if (_negationSuffixes.any((suffix) => word.startsWith('$stem$suffix'))) {
+        return true;
+      }
+    }
+    return false;
   }
 
   FindingKind _kindOf(_Match m, List<_Word> words, Map<int, _TraceStart> traceStart) {

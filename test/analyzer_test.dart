@@ -397,6 +397,17 @@ void main() {
       danger('İçindekiler: buğday, glutensiz yulaf', {'gluten'});
     });
 
+    test('ikili ifadenin ilk kelimesindeki ek de görülür', () {
+      for (final text in [
+        'Sütsüz ürün. Şeker, kakao, tuz.',
+        'Glutensiz ve sütsüz ürün, şeker, kakao.',
+        'Sütsüz ürünler serisi',
+        'Sütsüz protein bar',
+      ]) {
+        safe(text, {'gluten', 'lactose', 'vegan'});
+      }
+    });
+
     test('yalnız bağ kelimesinden oluşan parça öncekine eklenir', () {
       safe('Domuz ve türevleri içermez.', {'halal'}, ['domuz ve türevleri']);
       safe('Türevleri içermez, şeker ve tuz.', {'halal'}, []);
