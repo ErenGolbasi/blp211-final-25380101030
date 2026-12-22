@@ -9,7 +9,7 @@ import '../services/result_text.dart';
 import '../widgets/free_claims.dart';
 import '../widgets/result_card.dart';
 
-// Barkod ve Geçmiş için örnek sonuç (gerçek veri gelene kadar).
+// Geçmiş için örnek sonuç (gerçek veri gelene kadar).
 const AnalysisResult sampleResult = AnalysisResult(
   status: ResultStatus.danger,
   findings: [Finding('gluten', FindingKind.definite, 'buğday unu')],
@@ -24,11 +24,19 @@ class ResultScreen extends StatelessWidget {
     required this.result,
     required this.reasons,
     this.isSample = false,
+    this.productName,
+    this.footnotes = const [],
   });
 
   final AnalysisResult result;
   final List<String> reasons;
   final bool isSample;
+
+  /// Barkodla bulunan ürünün adı; etiket taramasında yoktur.
+  final String? productName;
+
+  /// Kaynak ve çeviri notları; her biri ayrı satır.
+  final List<String> footnotes;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +53,10 @@ class ResultScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
+          if (productName != null) ...[
+            Text(productName!, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+          ],
           ResultCard(
             status: result.status,
             title: statusTitle(result.status),
@@ -53,6 +65,14 @@ class ResultScreen extends StatelessWidget {
                 : reasons.join('\n'),
           ),
           FreeClaimsList(claims: result.freeClaims),
+          for (final note in footnotes)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                note,
+                style: const TextStyle(color: AppColors.textSoft),
+              ),
+            ),
           const Text(
             AppStrings.checkPackage,
             style: TextStyle(color: AppColors.textSoft),

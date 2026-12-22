@@ -83,7 +83,10 @@ class ProductEvaluator {
     if (english != null) {
       analyze(english);
       try {
-        final translated = await translator.toTurkish(english);
+        // Dil paketi indirme dahil en fazla 60 saniye; süre dolarsa hata olur.
+        final translated = await translator
+            .toTurkish(english)
+            .timeout(const Duration(seconds: 60));
         // Okunamayan (boş, "n/a") çeviri hiçbir şeyi kontrol etmez: hata sayılır.
         // Bulduğu bir madde varsa yine de sonuca eklenir.
         if (analyze(translated).unreadable) {
@@ -96,12 +99,25 @@ class ProductEvaluator {
       }
     }
 
+    // Aynı madde etikette kesin olarak geçiyorsa "iz" etiketi ayrıca yazılmaz.
+    final definiteTags = _tagFindings(
+      product.allergenTags,
+      FindingKind.definite,
+      selectedIds,
+    );
+    final definiteIds = {for (final f in definiteTags) f.sensitivityId};
+    final traceTags = _tagFindings(
+      product.traceTags,
+      FindingKind.trace,
+      selectedIds,
+    ).where((f) => !definiteIds.contains(f.sensitivityId));
+
     // Bulgular ve beyanlar birleştirilir; küme aynı olanı ikinci kez eklemez,
     // ekleme sırasını da korur.
     final findings = <Finding>{
       for (final a in analyses) ...a.findings,
-      ..._tagFindings(product.allergenTags, FindingKind.definite, selectedIds),
-      ..._tagFindings(product.traceTags, FindingKind.trace, selectedIds),
+      ...definiteTags,
+      ...traceTags,
     }.toList();
     final freeClaims = <String>{for (final a in analyses) ...a.freeClaims}
         .toList();

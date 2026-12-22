@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- İnternet: Open Food Facts sorgusu ve çeviri dil paketi. Ağ durumu:
+         ML Kit dil paketini indirirken bağlantıya bakar. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <!-- KVKK: kullanılmayan izin yok. Kamera eklentisinin getirdiği mikrofon ve
          depolama izinlerini kaldırıyoruz. CAMERA izni kamerayı ve otomatik
          odağı zorunlu özellik yapar; hepsini isteğe bağlı yapıyoruz. -->

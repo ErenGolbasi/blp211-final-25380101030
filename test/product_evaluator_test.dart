@@ -301,6 +301,20 @@ void main() {
     expect(e.result.noSensitivitiesSelected, isTrue);
   });
 
+  test('kesin etiket bulgusu varsa aynı maddenin iz etiketi düşer', () async {
+    final e = (await evaluate(
+      {
+        'allergens_tags': ['en:gluten'],
+        'traces_tags': ['en:gluten', 'en:nuts'],
+      },
+      {'gluten', 'tree_nuts'},
+    ))!;
+    expect(e.result.findings, [
+      const Finding('gluten', FindingKind.definite, tag),
+      const Finding('tree_nuts', FindingKind.trace, tag),
+    ]);
+  });
+
   test('etiket bulgusunun neden satırı', () async {
     final e = (await evaluate(
       {

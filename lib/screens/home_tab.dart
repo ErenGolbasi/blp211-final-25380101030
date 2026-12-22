@@ -7,10 +7,11 @@ import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
 import '../services/auth_service.dart';
-import 'barcode_screen.dart';
+import '../services/barcode_reader.dart';
 import 'dev_analyze_screen.dart';
 import '../services/label_reader.dart';
 import 'label_scan_screen.dart';
+import 'product_lookup_screen.dart';
 
 class HomeTab extends StatefulWidget {
   const HomeTab({super.key});
@@ -72,6 +73,50 @@ class _HomeTabState extends State<HomeTab> {
     }
   }
 
+  // Barkod oku, ürünü ara; hata olursa mesaj, ürün yoksa pencere göster.
+  Future<void> _scanBarcode() async {
+    setState(() => _busy = true);
+    LookupEnd? end;
+    try {
+      final barcode = await BarcodeReader.instance.scan(context);
+      if (!mounted) return;
+      if (barcode != null) {
+        end = await Navigator.of(context).push<LookupEnd>(
+          MaterialPageRoute(
+            builder: (_) => ProductLookupScreen(barcode: barcode),
+          ),
+        );
+      }
+    } catch (_) {
+      end = LookupEnd.error;
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (end == LookupEnd.error) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(AppStrings.unexpectedError)));
+    } else if (end == LookupEnd.notFound) {
+      final takeLabel = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text(AppStrings.productNotFound),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text(AppStrings.close),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text(AppStrings.scanTheLabel),
+            ),
+          ],
+        ),
+      );
+      if (takeLabel == true && mounted) _scanLabel();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final name = AuthService.instance.currentUser?.username ?? '';
@@ -97,8 +142,7 @@ class _HomeTabState extends State<HomeTab> {
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
             ),
-            onPressed: () => Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => const BarcodeScreen())),
+            onPressed: _busy ? null : _scanBarcode,
           ),
           // Yalnızca debug sürümünde görünür.
           if (kDebugMode) ...[

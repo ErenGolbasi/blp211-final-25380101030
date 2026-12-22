@@ -41,11 +41,32 @@ class AppStrings {
   static const String scanLabel = 'Etiket tara';
   static const String readingLabel = 'Etiket okunuyor…';
   static const String scanBarcode = 'Barkod okut';
-  static const String readSampleBarcode = 'Örnek barkodu oku';
 
-  // Barkod ve Sonuç sayfaları (örnek içerik).
-  static const String barcodeTitle = 'Barkod okut';
-  static const String barcodePlaceholder = 'Kamera görüntüsü burada olacak';
+  // Barkod okuma ve ürün arama.
+  static const String barcodeHint = 'Barkodu çerçeveye alın';
+  static const String searchingProduct = 'Ürün aranıyor…';
+  static const String downloadingTranslator =
+      'Çeviri dil paketi indiriliyor (yaklaşık 30 MB)…';
+  static const String productNotFound =
+      'Ürün bulunamadı, etiketi fotoğraflayın';
+  static const String scanTheLabel = 'Etiketi çek';
+
+  // Barkod sonucunun alt notları.
+  static const String offSource = 'Kaynak: Open Food Facts';
+  static const String offVolunteers = 'Bu bilgileri gönüllüler girer.';
+  static const String translationNote =
+      'İngilizce metin Google çevirisiyle de kontrol edildi '
+      '(powered by Google Translate).';
+
+  // Barkod sonucunda sarının sözlükten gelmeyen nedenleri.
+  static const String translationFailedLine =
+      'Çeviri yapılamadı; İngilizce metin tam doğrulanamadı.';
+  static const String otherLanguageLine =
+      'Türkçe ya da İngilizce içindekiler yok; etiketi fotoğraflayın.';
+  static const String noIngredientsTextLine =
+      'Bu ürünün içindekiler metni yok; etiketi fotoğraflayın.';
+
+  // Sonuç sayfası (örnek içerik Geçmiş'te kullanılır).
   static const String resultTitle = 'Sonuç';
   static const String sampleResultDetail = 'Buğday unu: gluten içerir.';
   static const String noRiskFound =

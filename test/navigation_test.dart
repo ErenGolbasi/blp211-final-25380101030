@@ -1,16 +1,29 @@
 // Ana kabuk, sekmeler, Barkod ve Sonuç sayfalarının gezinme testleri.
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 import 'package:okibi/app_strings.dart';
 import 'package:okibi/app_theme.dart';
-import 'package:okibi/screens/barcode_screen.dart';
 import 'package:okibi/screens/login_screen.dart';
 import 'package:okibi/screens/main_shell.dart';
+import 'package:okibi/screens/product_lookup_screen.dart';
 import 'package:okibi/services/auth_service.dart';
+import 'package:okibi/services/barcode_reader.dart';
+import 'package:okibi/services/dictionary_loader.dart';
 import 'package:okibi/services/label_reader.dart';
+import 'package:okibi/services/off_client.dart';
 import 'package:okibi/services/profile_store.dart';
 import 'package:okibi/services/user_store.dart';
+
+// Kamera yerine sabit barkod döndüren sahte okuyucu.
+class _FakeBarcodeReader implements BarcodeReader {
+  @override
+  Future<String?> scan(BuildContext context) async => '8690504158912';
+}
 
 // Kamera ve OCR yerine sabit metin döndüren sahte okuyucu.
 class _FakeReader implements LabelReader {
@@ -88,20 +101,33 @@ void main() {
     expect(find.text('Ambalajı kendiniz de kontrol edin'), findsOneWidget);
   });
 
-  testWidgets('Barkod → Örnek barkodu oku → Sonuç', (tester) async {
+  testWidgets('Barkod okut → Sonuç → geri → Ana sayfa', (tester) async {
+    BarcodeReader.instance = _FakeBarcodeReader();
+    OffClient.instance = OffClient(
+      client: MockClient(
+        (request) async => http.Response.bytes(
+          utf8.encode(
+            '{"status": 1, "product": '
+            '{"ingredients_text_tr": "buğday unu, şeker"}}',
+          ),
+          200,
+        ),
+      ),
+    );
+    await ProfileStore.instance.save(AuthService.instance.currentUser!.id, {
+      'gluten',
+    });
+    await tester.runAsync(DictionaryLoader.load);
     await openShell(tester);
     await tester.tap(find.text(AppStrings.scanBarcode));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(AppStrings.readSampleBarcode));
-    await tester.pumpAndSettle();
 
     expect(find.text('Buğday unu: gluten içerir.'), findsOneWidget);
-    expect(find.text(AppStrings.sample), findsOneWidget);
 
-    // Geri dönünce Barkod sayfası da kapanmış, Ana sayfa görünmeli.
+    // Geri dönünce Barkod sayfaları kapanmış, Ana sayfa görünmeli.
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.byType(BarcodeScreen), findsNothing);
+    expect(find.byType(ProductLookupScreen), findsNothing);
     expect(find.text(AppStrings.scanLabel), findsOneWidget);
   });
 
