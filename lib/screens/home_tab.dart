@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
 import '../services/auth_service.dart';
+import '../widgets/notice_dialog.dart';
 import '../services/barcode_reader.dart';
 import 'dev_analyze_screen.dart';
 import '../services/label_reader.dart';
@@ -54,17 +55,18 @@ class _HomeTabState extends State<HomeTab> {
     } else if (end == ScanEnd.noIngredients) {
       final retake = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: const Text(AppStrings.noIngredientsTitle),
-          content: const Text(AppStrings.noIngredientsBody),
+        builder: (context) => NoticeDialog(
+          icon: Icons.document_scanner_outlined,
+          title: AppStrings.noIngredientsTitle,
+          messages: const [AppStrings.noIngredientsBody],
           actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text(AppStrings.close),
-            ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
               child: const Text(AppStrings.retake),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text(AppStrings.close),
             ),
           ],
         ),
@@ -73,20 +75,15 @@ class _HomeTabState extends State<HomeTab> {
     }
   }
 
-  // Barkod oku, ürünü ara; hata olursa mesaj, ürün yoksa pencere göster.
+  // Barkod oku, ürünü ara; hata olursa mesaj, ürün ya da internet yoksa pencere göster.
   Future<void> _scanBarcode() async {
     setState(() => _busy = true);
+    String? barcode;
     LookupEnd? end;
     try {
-      final barcode = await BarcodeReader.instance.scan(context);
+      barcode = await BarcodeReader.instance.scan(context);
       if (!mounted) return;
-      if (barcode != null) {
-        end = await Navigator.of(context).push<LookupEnd>(
-          MaterialPageRoute(
-            builder: (_) => ProductLookupScreen(barcode: barcode),
-          ),
-        );
-      }
+      if (barcode != null) end = await _lookUp(barcode);
     } catch (_) {
       end = LookupEnd.error;
     }
@@ -96,25 +93,70 @@ class _HomeTabState extends State<HomeTab> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text(AppStrings.unexpectedError)));
-    } else if (end == LookupEnd.notFound) {
-      final takeLabel = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text(AppStrings.productNotFound),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text(AppStrings.close),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text(AppStrings.scanTheLabel),
+    } else if (end == LookupEnd.notFound || end == LookupEnd.offline) {
+      await _showLookupProblem(barcode!, offline: end == LookupEnd.offline);
+    }
+  }
+
+  Future<LookupEnd?> _lookUp(String barcode) {
+    return Navigator.of(context).push<LookupEnd>(
+      MaterialPageRoute(builder: (_) => ProductLookupScreen(barcode: barcode)),
+    );
+  }
+
+  // Aynı barkodu yeniden sorar (internet açıldıktan sonra).
+  Future<void> _retryLookUp(String barcode) async {
+    setState(() => _busy = true);
+    final end = await _lookUp(barcode);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (end == LookupEnd.error) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(AppStrings.unexpectedError)));
+    } else if (end != null) {
+      await _showLookupProblem(barcode, offline: end == LookupEnd.offline);
+    }
+  }
+
+  // "Ürün bulunamadı" ya da "İnternet yok" penceresi.
+  Future<void> _showLookupProblem(
+    String barcode, {
+    required bool offline,
+  }) async {
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (context) => NoticeDialog(
+        icon: offline ? Icons.wifi_off : Icons.search_off,
+        title: offline ? AppStrings.offlineTitle : AppStrings.productNotFound,
+        messages: offline
+            // K5: internet kapalıyken de "Ürün bulunamadı…" yazısı görünür.
+            ? const [AppStrings.productNotFound, AppStrings.offlineHint]
+            : const [AppStrings.notFoundHint],
+        actions: [
+          FilledButton.icon(
+            icon: const Icon(Icons.document_scanner_outlined),
+            label: const Text(AppStrings.scanTheLabel),
+            onPressed: () => Navigator.of(context).pop('label'),
+          ),
+          if (offline) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.refresh),
+              label: const Text(AppStrings.retry),
+              onPressed: () => Navigator.of(context).pop('retry'),
             ),
           ],
-        ),
-      );
-      if (takeLabel == true && mounted) _scanLabel();
-    }
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(AppStrings.close),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (choice == 'label') _scanLabel();
+    if (choice == 'retry') _retryLookUp(barcode);
   }
 
   @override

@@ -50,6 +50,12 @@ class AppStrings {
   static const String productNotFound =
       'Ürün bulunamadı, etiketi fotoğraflayın';
   static const String scanTheLabel = 'Etiketi çek';
+  static const String notFoundHint =
+      'Ambalajdaki "İçindekiler" bölümünü çekerek devam edebilirsiniz.';
+  static const String offlineTitle = 'İnternet erişimi yok';
+  static const String offlineHint =
+      'İnterneti açıp tekrar deneyin ya da etiketi tarayın.';
+  static const String retry = 'Tekrar dene';
 
   // Barkod sonucunun alt notları.
   static const String offSource = 'Kaynak: Open Food Facts';

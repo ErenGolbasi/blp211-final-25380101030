@@ -15,8 +15,8 @@ import '../services/result_text.dart';
 import '../services/translator.dart';
 import 'result_screen.dart';
 
-// Arama nasıl bitti: ürün bulunamadı ya da hata.
-enum LookupEnd { notFound, error }
+// Arama nasıl bitti: ürün bulunamadı, internet yok ya da hata.
+enum LookupEnd { notFound, offline, error }
 
 class ProductLookupScreen extends StatefulWidget {
   const ProductLookupScreen({super.key, required this.barcode});
@@ -92,6 +92,9 @@ class _ProductLookupScreenState extends State<ProductLookupScreen> {
           ),
         ),
       );
+    } on OffOfflineException {
+      if (!mounted || !_isCurrent) return;
+      Navigator.of(context).pop(LookupEnd.offline);
     } catch (e) {
       if (kDebugMode) debugPrint('Ürün arama hatası: ${e.runtimeType}');
       if (!mounted || !_isCurrent) return;

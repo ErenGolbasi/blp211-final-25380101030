@@ -108,11 +108,11 @@ void main() {
       expect(result, isNull);
     });
 
-    test('internet yok (istisna)', () async {
-      final result = await fetchWith(
-        (_) async => throw http.ClientException('bağlantı yok'),
+    test('internet yok: ayrı hata (bulunamadı ile karışmaz)', () async {
+      await expectLater(
+        fetchWith((_) async => throw http.ClientException('bağlantı yok')),
+        throwsA(isA<OffOfflineException>()),
       );
-      expect(result, isNull);
     });
 
     test('bozuk JSON', () async {
@@ -125,20 +125,23 @@ void main() {
     });
 
     // testWidgets sahte saat kullanır; 8 saniye gerçekten beklenmez.
-    testWidgets('8 saniyede yanıt gelmezse null', (tester) async {
+    testWidgets('8 saniyede yanıt gelmezse bağlantı hatası', (tester) async {
       final never = Completer<http.Response>();
       var finished = false;
       Object? result = 'henüz yok';
-      fetchWith((_) => never.future).then((value) {
-        finished = true;
-        result = value;
-      });
+      fetchWith((_) => never.future).then<void>(
+        (value) {},
+        onError: (Object error) {
+          finished = true;
+          result = error;
+        },
+      );
 
       await tester.pump(const Duration(seconds: 7));
       expect(finished, isFalse);
       await tester.pump(const Duration(seconds: 2));
       expect(finished, isTrue);
-      expect(result, isNull);
+      expect(result, isA<OffOfflineException>());
     });
   });
 
@@ -193,7 +196,10 @@ void main() {
     final client = OffClient(
       client: MockClient((request) async => throw http.ClientException('yok')),
     );
-    expect(await client.fetch(barcode), isNull);
+    await expectLater(
+      client.fetch(barcode),
+      throwsA(isA<OffOfflineException>()),
+    );
     debugPrint = original;
 
     expect(lines.single, contains('ClientException'));

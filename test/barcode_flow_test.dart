@@ -223,6 +223,40 @@ void main() {
     expectHomeReady(tester);
   });
 
+  testWidgets('internet yok: ne yapılacağı söylenir', (tester) async {
+    OffClient.instance = OffClient(
+      client: MockClient(
+        (request) async => throw http.ClientException('internet yok'),
+      ),
+    );
+    await scan(tester);
+
+    expect(find.text(AppStrings.offlineTitle), findsOneWidget);
+    expect(find.text(AppStrings.offlineHint), findsOneWidget);
+    expect(find.byIcon(Icons.wifi_off), findsOneWidget);
+    expect(find.text(AppStrings.retry), findsOneWidget);
+    expect(find.text(AppStrings.scanTheLabel), findsOneWidget);
+  });
+
+  testWidgets('Tekrar dene aynı barkodu yeniden sorar', (tester) async {
+    var calls = 0;
+    OffClient.instance = OffClient(
+      client: MockClient((request) async {
+        calls++;
+        if (calls == 1) throw http.ClientException('internet yok');
+        return jsonResponse({'status': 0});
+      }),
+    );
+    await scan(tester);
+
+    await tester.tap(find.text(AppStrings.retry));
+    await tester.pumpAndSettle();
+
+    expect(calls, 2);
+    expect(find.text(AppStrings.offlineTitle), findsNothing);
+    expect(find.text(AppStrings.productNotFound), findsOneWidget);
+  });
+
   testWidgets('pencerede Etiketi çek etiket akışını başlatır', (tester) async {
     final labelReader = FakeLabelReader();
     LabelReader.instance = labelReader;

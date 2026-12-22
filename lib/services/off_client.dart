@@ -1,12 +1,17 @@
 // Open Food Facts'ten barkodla ürün getirir.
 // Testlerde `OffClient.instance` sahte HTTP istemcili bir nesneyle değiştirilir.
 
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/off_product.dart';
+
+/// İnternet yok ya da sunucuya ulaşılamıyor ("ürün bulunamadı"dan farklı).
+class OffOfflineException implements Exception {}
 
 class OffClient {
   OffClient({http.Client? client}) : _client = client ?? http.Client();
@@ -23,7 +28,8 @@ class OffClient {
     return contact.isEmpty ? 'Okibi/1.0' : 'Okibi/1.0 ($contact)';
   }
 
-  /// Ürünü döndürür. Bulunamazsa ya da herhangi bir hata olursa null.
+  /// Ürünü döndürür. Bulunamazsa ya da yanıt bozuksa null.
+  /// Bağlantı kurulamazsa [OffOfflineException] fırlatır.
   Future<OffProduct?> fetch(String barcode) async {
     // Barkod 8-14 rakam değilse istek yapılmaz.
     if (!RegExp(r'^\d{8,14}$').hasMatch(barcode)) return null;
@@ -47,7 +53,13 @@ class OffClient {
       return OffProduct.fromJson(body['product']);
     } catch (e) {
       if (kDebugMode) debugPrint('Open Food Facts hatası: ${e.runtimeType}');
-      // İnternet yok, zaman aşımı, bozuk yanıt: uygulama kapanmaz.
+      // Bağlantı yok ya da zaman aşımı: ekran "internet yok" diyebilsin.
+      if (e is http.ClientException ||
+          e is SocketException ||
+          e is TimeoutException) {
+        throw OffOfflineException();
+      }
+      // Bozuk yanıt: uygulama kapanmaz, ürün bulunamadı sayılır.
       return null;
     }
   }
