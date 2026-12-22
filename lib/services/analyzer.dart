@@ -45,10 +45,17 @@ String? ingredientsSection(String text) {
 final RegExp _wordPattern = RegExp(r'[0-9a-zçğıöşü]+');
 final RegExp _letterPattern = RegExp(r'[a-zçğıöşü]');
 final RegExp _eCodeInText = RegExp(r'\be[\s\-]?(\d{3,4}[a-z]?)\b');
+// Noktası cümle bölmeyen kısaltmalar ("emülg. (soya lesitini)", "kıv. art.").
+const _abbreviations = [
+  'bitk', 'vb', 'vs', 'min', 'max', 'maks', 'emülg', 'emül', 'stab', //
+  'kıv', 'art', 'kor', 'ant', 'reg', 'düz', 'lez',
+];
 // Cümle sonu: . ; ! ? — ama iki şey bölmez: iki rakam arasındaki nokta (10.5) ve
-// kısaltma noktası (bitk. vb. vs. min. max.).
-final RegExp _sentenceBreak =
-    RegExp(r'(?<!\bbitk|\bvb|\bvs|\bmin|\bmax)(?:(?<!\d)\.|\.(?!\d))|[;!?]');
+// kısaltma noktası. Kısaltma tam kelime olmalı (önünde harf/rakam yok): "şart." böler.
+// (\b kullanılmadı: ş, ğ gibi Türkçe harfleri harf saymaz.)
+final RegExp _sentenceBreak = RegExp(
+    '(?<!(?<![0-9a-zçğıöşü])(?:${_abbreviations.join('|')}))'
+    r'(?:(?<!\d)\.|\.(?!\d))|[;!?]');
 // Bir satırı parçalarken: kelime, virgül (bölüm sonu), % ya da cümle sonu.
 final RegExp _token = RegExp('[0-9a-zçğıöşü]+|,|%|${_sentenceBreak.pattern}');
 // "gluten ve laktoz içermez", "ne domuz ne de alkol" gibi sayımlarda bağlaçlar.

@@ -449,6 +449,22 @@ void main() {
           ['koruyucu']);
     });
 
+    test('katkı kısaltmalarının noktası cümle bölmez', () {
+      for (final short in [
+        'emülg', 'emül', 'maks', 'stab', 'kıv', 'art', //
+        'kor', 'ant', 'reg', 'düz', 'lez',
+      ]) {
+        danger('İçindekiler: şeker, $short. süt, koruyucu içermez',
+            {'lactose'});
+      }
+    });
+
+    test('kısaltma tam kelime olmalı', () {
+      danger('İçindekiler: un, yoğurt. Gluten içermez', {'lactose'});
+      // "şart" içindeki "art" kısaltma değildir: cümle bölünür.
+      safe('Serin yerde saklanması şart. Domuz, alkol içermez.', {'halal'});
+    });
+
     test('özne sözcükleri ve önceki "içermez" cümle başı sayılır', () {
       safe('Ürünümüz domuz, alkol ve koruyucu içermez.', {'halal'},
           ['domuz', 'alkol', 'koruyucu']);
