@@ -33,4 +33,19 @@ void main() {
     expect(find.text(AppStrings.resultDanger), findsOneWidget);
     expect(find.textContaining('Buğday unu: gluten içerir.'), findsOneWidget);
   });
+
+  testWidgets('içermez beyanı kartın altında görünür', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(theme: AppTheme.light(), home: const DevAnalyzeScreen()),
+    );
+    await tester.enterText(
+        find.byType(TextField), 'İçindekiler: şeker, tuz. Alkol içermez.');
+    await tester.runAsync(() async {
+      await tester.tap(find.text(AppStrings.analyze));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.resultSafe), findsOneWidget);
+    expect(find.text('• Alkol içermez'), findsOneWidget);
+  });
 }

@@ -6,6 +6,7 @@ import '../app_strings.dart';
 import '../app_theme.dart';
 import '../models/analysis.dart';
 import '../services/result_text.dart';
+import '../widgets/free_claims.dart';
 import '../widgets/result_card.dart';
 
 // Barkod ve Geçmiş için örnek sonuç (gerçek veri gelene kadar).
@@ -51,6 +52,7 @@ class ResultScreen extends StatelessWidget {
                 ? AppStrings.noRiskFound
                 : reasons.join('\n'),
           ),
+          FreeClaimsList(claims: result.freeClaims),
           const Text(
             AppStrings.checkPackage,
             style: TextStyle(color: AppColors.textSoft),

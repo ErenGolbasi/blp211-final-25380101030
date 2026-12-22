@@ -73,6 +73,7 @@ class AppStrings {
   static const String resultSafe = 'Uygun görünüyor';
   static const String resultCaution = 'Dikkat';
   static const String resultDanger = 'Uygun değil';
+  static const String freeClaimsTitle = 'Etikete göre içermiyor';
 
   // Geçmiş sekmesindeki örnek satırlar: ürün adı ve tarih.
   static const String historyProduct1 = 'Çikolatalı bisküvi';
@@ -124,6 +125,9 @@ class AppStrings {
         : first.toUpperCase();
     return upper + text.substring(1);
   }
+
+  // Beyan satırı: freeClaim('domuz') → 'Domuz içermez'.
+  static String freeClaim(String words) => '${_capitalize(words)} içermez';
 
   // Bir bulguyu kullanıcıya gösterilecek tek cümleye çevirir.
   // description: sözlükteki kuralın açıklaması (ör. "gluten içerir").

@@ -8,6 +8,7 @@ import 'package:okibi/models/dictionary.dart';
 import 'package:okibi/models/result_status.dart';
 import 'package:okibi/screens/result_screen.dart';
 import 'package:okibi/services/result_text.dart';
+import 'package:okibi/widgets/result_card.dart' show ResultCard;
 
 void main() {
   final dict = Dictionary.parse(
@@ -19,11 +20,13 @@ void main() {
     List<Finding> findings = const [],
     bool unreadable = false,
     bool noSens = false,
+    List<String> freeClaims = const [],
   }) => AnalysisResult(
     status: status,
     findings: findings,
     unreadable: unreadable,
     noSensitivitiesSelected: noSens,
+    freeClaims: freeClaims,
   );
 
   const wheat = Finding('gluten', FindingKind.definite, 'buğday unu');
@@ -70,6 +73,10 @@ void main() {
     expect(statusTitle(ResultStatus.danger), AppStrings.resultDanger);
   });
 
+  test('freeClaim ilk harfi Türkçe kurala göre büyütür', () {
+    expect(AppStrings.freeClaim('irmik'), 'İrmik içermez');
+  });
+
   group('ResultScreen', () {
     testWidgets('gerçek sonuç', (tester) async {
       await tester.pumpWidget(
@@ -107,6 +114,40 @@ void main() {
         ),
       );
       expect(find.text(AppStrings.noRiskFound), findsOneWidget);
+    });
+    testWidgets('içermez beyanları listelenir', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ResultScreen(
+            result: make(ResultStatus.safe, freeClaims: ['domuz', 'alkol']),
+            reasons: const [],
+          ),
+        ),
+      );
+      expect(find.text('Etikete göre içermiyor'), findsOneWidget);
+      expect(find.text('• Domuz içermez'), findsOneWidget);
+      expect(find.text('• Alkol içermez'), findsOneWidget);
+      // Liste, sonuç kartı ile "kendiniz de kontrol edin" uyarısı arasında.
+      final claimsTop = tester.getTopLeft(find.text('• Domuz içermez')).dy;
+      expect(
+        claimsTop,
+        greaterThan(tester.getBottomLeft(find.byType(ResultCard)).dy),
+      );
+      expect(
+        claimsTop,
+        lessThan(tester.getTopLeft(find.text(AppStrings.checkPackage)).dy),
+      );
+    });
+    testWidgets('beyan yoksa başlık görünmez', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ResultScreen(
+            result: make(ResultStatus.safe),
+            reasons: const [],
+          ),
+        ),
+      );
+      expect(find.text('Etikete göre içermiyor'), findsNothing);
     });
   });
 }

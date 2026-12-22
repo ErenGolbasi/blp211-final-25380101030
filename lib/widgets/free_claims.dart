@@ -1,0 +1,40 @@
+// Etiketin "içermez" dediği maddelerin listesi (Sonuç ve deneme sayfası).
+
+import 'package:flutter/material.dart';
+
+import '../app_strings.dart';
+import '../app_theme.dart';
+
+/// Başlık ve her beyan için bir satır; beyan yoksa hiçbir şey göstermez.
+class FreeClaimsList extends StatelessWidget {
+  const FreeClaimsList({super.key, required this.claims});
+
+  final List<String> claims;
+
+  @override
+  Widget build(BuildContext context) {
+    if (claims.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            AppStrings.freeClaimsTitle,
+            style: TextStyle(
+              color: AppColors.text,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          for (final claim in claims)
+            Text(
+              '• ${AppStrings.freeClaim(claim)}',
+              style: const TextStyle(color: AppColors.text),
+            ),
+        ],
+      ),
+    );
+  }
+}

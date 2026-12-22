@@ -9,6 +9,7 @@ import '../services/auth_service.dart';
 import '../services/dictionary_loader.dart';
 import '../services/profile_store.dart';
 import '../services/result_text.dart';
+import '../widgets/free_claims.dart';
 import '../widgets/result_card.dart';
 
 class DevAnalyzeScreen extends StatefulWidget {
@@ -24,6 +25,7 @@ class _DevAnalyzeScreenState extends State<DevAnalyzeScreen> {
   String? _error;
   ResultStatus? _status;
   String _detail = '';
+  List<String> _claims = const [];
 
   @override
   void dispose() {
@@ -47,6 +49,7 @@ class _DevAnalyzeScreenState extends State<DevAnalyzeScreen> {
       setState(() {
         _status = result.status;
         _detail = detail;
+        _claims = result.freeClaims;
         _busy = false;
       });
     } catch (_) {
@@ -83,12 +86,14 @@ class _DevAnalyzeScreenState extends State<DevAnalyzeScreen> {
           ),
           const SizedBox(height: 16),
           if (_error != null) Text(_error!),
-          if (status != null)
+          if (status != null) ...[
             ResultCard(
               status: status,
               title: statusTitle(status),
               detail: _detail,
             ),
+            FreeClaimsList(claims: _claims),
+          ],
         ],
       ),
     );
