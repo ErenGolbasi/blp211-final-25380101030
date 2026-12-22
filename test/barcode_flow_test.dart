@@ -11,6 +11,8 @@ import 'package:http/testing.dart';
 
 import 'package:okibi/app_strings.dart';
 import 'package:okibi/app_theme.dart';
+import 'package:okibi/models/result_status.dart';
+import 'package:okibi/models/scan_record.dart';
 import 'package:okibi/screens/barcode_screen.dart';
 import 'package:okibi/screens/main_shell.dart';
 import 'package:okibi/screens/product_lookup_screen.dart';
@@ -18,6 +20,7 @@ import 'package:okibi/screens/result_screen.dart';
 import 'package:okibi/services/auth_service.dart';
 import 'package:okibi/services/barcode_reader.dart';
 import 'package:okibi/services/dictionary_loader.dart';
+import 'package:okibi/services/history_store.dart';
 import 'package:okibi/services/label_reader.dart';
 import 'package:okibi/services/off_client.dart';
 import 'package:okibi/services/profile_store.dart';
@@ -88,6 +91,16 @@ class BrokenProfileStore extends InMemoryProfileStore {
   Future<Set<String>> load(int userId) async => throw Exception('veritabanı');
 }
 
+class BrokenHistoryStore extends InMemoryHistoryStore {
+  @override
+  Future<void> add(int userId, ScanRecord record) async =>
+      throw Exception('veritabanı');
+}
+
+// Giriş yapan kullanıcının geçmişi.
+Future<List<ScanRecord>> history() =>
+    HistoryStore.instance.list(AuthService.instance.currentUser!.id);
+
 http.Response jsonResponse(Map<String, dynamic> body) =>
     http.Response.bytes(utf8.encode(jsonEncode(body)), 200);
 
@@ -112,6 +125,7 @@ void main() {
   setUp(() async {
     AuthService.instance = AuthService(InMemoryUserStore());
     ProfileStore.instance = InMemoryProfileStore();
+    HistoryStore.instance = InMemoryHistoryStore();
     await AuthService.instance.register('ayse', 'Test1234', 'Test1234');
     await AuthService.instance.login('ayse', 'Test1234');
     await ProfileStore.instance.save(AuthService.instance.currentUser!.id, {
@@ -183,6 +197,28 @@ void main() {
     expectHomeReady(tester);
   });
 
+  testWidgets('barkod sonucu geçmişe ürün adıyla kaydedilir', (tester) async {
+    await scan(tester);
+
+    final record = (await history()).single;
+    expect(record.source, ScanSource.barcode);
+    expect(record.productName, 'Deneme Bisküvi');
+    expect(record.status, ResultStatus.danger);
+    expect(record.reasons, ['Buğday unu: gluten içerir.']);
+    expect(record.footnotes, [
+      AppStrings.offSource,
+      AppStrings.offVolunteers,
+    ]);
+  });
+
+  testWidgets('kaydetme hata verse de Sonuç açılır', (tester) async {
+    HistoryStore.instance = BrokenHistoryStore();
+    await scan(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text(AppStrings.resultDanger), findsOneWidget);
+  });
+
   testWidgets('İngilizce ürün: çeviri atfı gösterilir', (tester) async {
     OffClient.instance = offWith(englishProduct);
     await scan(tester);
@@ -200,6 +236,7 @@ void main() {
     await scan(tester);
 
     expect(find.text(AppStrings.productNotFound), findsOneWidget);
+    expect(await history(), isEmpty);
     await tester.tap(find.text(AppStrings.close));
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.productNotFound), findsNothing);
@@ -218,6 +255,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text(AppStrings.productNotFound), findsOneWidget);
+    expect(await history(), isEmpty);
     await tester.tap(find.text(AppStrings.close));
     await tester.pumpAndSettle();
     expectHomeReady(tester);

@@ -6,11 +6,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:okibi/app_strings.dart';
 import 'package:okibi/app_theme.dart';
+import 'package:okibi/models/result_status.dart';
+import 'package:okibi/models/scan_record.dart';
 import 'package:okibi/screens/label_scan_screen.dart';
 import 'package:okibi/screens/main_shell.dart';
 import 'package:okibi/screens/result_screen.dart';
 import 'package:okibi/services/auth_service.dart';
 import 'package:okibi/services/dictionary_loader.dart';
+import 'package:okibi/services/history_store.dart';
 import 'package:okibi/services/label_reader.dart';
 import 'package:okibi/services/profile_store.dart';
 import 'package:okibi/services/user_store.dart';
@@ -58,10 +61,33 @@ class FakeLabelReader implements LabelReader {
   }
 }
 
+// Kaydetme hep hata verir.
+class BrokenHistoryStore extends InMemoryHistoryStore {
+  @override
+  Future<void> add(int userId, ScanRecord record) async =>
+      throw Exception('veritabanı');
+}
+
+// Kaydetme, gate tamamlanana kadar bekler.
+class SlowHistoryStore extends InMemoryHistoryStore {
+  final Completer<void> gate = Completer<void>();
+
+  @override
+  Future<void> add(int userId, ScanRecord record) async {
+    await gate.future;
+    await super.add(userId, record);
+  }
+}
+
+// Giriş yapan kullanıcının geçmişi.
+Future<List<ScanRecord>> history() =>
+    HistoryStore.instance.list(AuthService.instance.currentUser!.id);
+
 void main() {
   setUp(() async {
     AuthService.instance = AuthService(InMemoryUserStore());
     ProfileStore.instance = InMemoryProfileStore();
+    HistoryStore.instance = InMemoryHistoryStore();
     await AuthService.instance.register('ayse', 'Test1234', 'Test1234');
     await AuthService.instance.login('ayse', 'Test1234');
     await ProfileStore.instance.save(AuthService.instance.currentUser!.id, {
@@ -105,6 +131,51 @@ void main() {
     expect(find.text('Buğday unu: gluten içerir.'), findsOneWidget);
   });
 
+  testWidgets('sonuç geçmişe bir kez kaydedilir', (tester) async {
+    await scan(
+      tester,
+      FakeLabelReader(
+        text: 'İçindekiler: buğday unu, şeker, tuz. Koruyucu içermez.',
+      ),
+    );
+
+    final record = (await history()).single;
+    expect(record.source, ScanSource.label);
+    expect(record.status, ResultStatus.danger);
+    expect(record.reasons, ['Buğday unu: gluten içerir.']);
+    expect(record.claims, ['koruyucu']);
+    expect(record.productName, isNull);
+    expect(record.footnotes, isEmpty);
+  });
+
+  testWidgets('kaydetme hata verse de Sonuç açılır', (tester) async {
+    HistoryStore.instance = BrokenHistoryStore();
+    await scan(tester, FakeLabelReader(text: 'İçindekiler: buğday unu, şeker'));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text(AppStrings.resultDanger), findsOneWidget);
+  });
+
+  testWidgets('kayıt sürerken geri dönülürse Sonuç açılmaz', (tester) async {
+    final store = SlowHistoryStore();
+    HistoryStore.instance = store;
+    await tester.runAsync(DictionaryLoader.load);
+    await scan(
+      tester,
+      FakeLabelReader(text: 'İçindekiler: buğday unu, şeker'),
+      settle: false,
+    );
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    store.gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(ResultScreen), findsNothing);
+    expect(find.byType(MainShell), findsOneWidget);
+  });
+
   testWidgets('vazgeçilirse hiçbir şey açılmaz', (tester) async {
     await scan(tester, FakeLabelReader(path: null));
     expect(find.byType(LabelScanScreen), findsNothing);
@@ -120,6 +191,7 @@ void main() {
     expect(find.text(AppStrings.noIngredientsTitle), findsOneWidget);
     expect(find.text(AppStrings.noIngredientsBody), findsOneWidget);
     expect(find.byType(ResultScreen), findsNothing);
+    expect(await history(), isEmpty);
     await tester.tap(find.text(AppStrings.close));
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.noIngredientsTitle), findsNothing);

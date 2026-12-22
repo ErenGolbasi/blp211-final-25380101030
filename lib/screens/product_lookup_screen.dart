@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
 import '../models/off_product.dart';
+import '../models/scan_record.dart';
 import '../services/analyzer.dart';
 import '../services/auth_service.dart';
 import '../services/dictionary_loader.dart';
+import '../services/history_store.dart';
 import '../services/off_client.dart';
 import '../services/product_evaluator.dart';
 import '../services/profile_store.dart';
@@ -75,20 +77,36 @@ class _ProductLookupScreenState extends State<ProductLookupScreen> {
       }
 
       final result = evaluation.result;
+      final reasons = [
+        ..._notes(product, evaluation),
+        ...reasonLines(result, dictionary),
+      ];
+      final footnotes = [
+        AppStrings.offSource,
+        AppStrings.offVolunteers,
+        if (evaluation.usedTranslation) AppStrings.translationNote,
+      ];
+      // Ekranda ne görünecekse geçmişe de o yazılır.
+      await addToHistory(
+        userId,
+        ScanRecord(
+          createdAt: DateTime.now(),
+          source: ScanSource.barcode,
+          productName: product.name,
+          status: result.status,
+          reasons: reasons,
+          claims: result.freeClaims,
+          footnotes: footnotes,
+        ),
+      );
+      if (!mounted || !_isCurrent) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => ResultScreen(
             result: result,
-            reasons: [
-              ..._notes(product, evaluation),
-              ...reasonLines(result, dictionary),
-            ],
+            reasons: reasons,
             productName: product.name,
-            footnotes: [
-              AppStrings.offSource,
-              AppStrings.offVolunteers,
-              if (evaluation.usedTranslation) AppStrings.translationNote,
-            ],
+            footnotes: footnotes,
           ),
         ),
       );

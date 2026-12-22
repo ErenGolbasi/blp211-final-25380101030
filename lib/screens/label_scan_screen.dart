@@ -3,9 +3,11 @@
 import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
+import '../models/scan_record.dart';
 import '../services/analyzer.dart';
 import '../services/auth_service.dart';
 import '../services/dictionary_loader.dart';
+import '../services/history_store.dart';
 import '../services/label_reader.dart';
 import '../services/profile_store.dart';
 import '../services/reading_merger.dart';
@@ -51,6 +53,17 @@ class _LabelScanScreenState extends State<LabelScanScreen> {
         return;
       }
       final reasons = reasonLines(result, dictionary);
+      await addToHistory(
+        userId,
+        ScanRecord(
+          createdAt: DateTime.now(),
+          source: ScanSource.label,
+          status: result.status,
+          reasons: reasons,
+          claims: result.freeClaims,
+        ),
+      );
+      if (!mounted || !_isCurrent) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => ResultScreen(result: result, reasons: reasons),

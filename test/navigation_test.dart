@@ -13,6 +13,7 @@ import 'package:okibi/screens/main_shell.dart';
 import 'package:okibi/screens/product_lookup_screen.dart';
 import 'package:okibi/services/auth_service.dart';
 import 'package:okibi/services/barcode_reader.dart';
+import 'package:okibi/services/history_store.dart';
 import 'package:okibi/services/dictionary_loader.dart';
 import 'package:okibi/services/label_reader.dart';
 import 'package:okibi/services/off_client.dart';
@@ -42,6 +43,7 @@ void main() {
     // Bellekte çalışan servis; test1 kaydolur ve giriş yapar.
     AuthService.instance = AuthService(InMemoryUserStore());
     ProfileStore.instance = InMemoryProfileStore();
+    HistoryStore.instance = InMemoryHistoryStore();
     await AuthService.instance.register('test1', 'Test1234', 'Test1234');
     await AuthService.instance.login('test1', 'Test1234');
   });

@@ -6,6 +6,7 @@ import 'package:okibi/main.dart';
 import 'package:okibi/models/user.dart';
 import 'package:okibi/screens/main_shell.dart';
 import 'package:okibi/services/auth_service.dart';
+import 'package:okibi/services/history_store.dart';
 import 'package:okibi/services/profile_store.dart';
 import 'package:okibi/services/user_store.dart';
 
@@ -41,6 +42,7 @@ void main() {
   setUp(() {
     AuthService.instance = AuthService(InMemoryUserStore());
     ProfileStore.instance = InMemoryProfileStore();
+    HistoryStore.instance = InMemoryHistoryStore();
   });
 
   // Etiketi verilen yazı kutusunu bulur.
