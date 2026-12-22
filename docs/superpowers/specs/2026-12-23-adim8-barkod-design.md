@@ -1,6 +1,6 @@
 # Adım 8 — Barkod + Open Food Facts + İngilizce için çeviri (tasarım)
 
-Durum: taslak, kullanıcı onayı bekliyor (23.12.2026).
+Durum: onaylandı (23.12.2026).
 
 ## Amaç
 "Barkod okut" → kamera barkodu okur → Open Food Facts'ten ürün gelir → aynı kural motoru →
