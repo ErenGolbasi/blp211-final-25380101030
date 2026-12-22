@@ -23,6 +23,16 @@ String foldTurkish(String s) {
   return buffer.toString();
 }
 
+/// Metinde listedeki kelimelerden biri TAM olarak geçiyor mu?
+/// Metnin gerçek bir içindekiler listesi olduğunu doğrulamak için kullanılır.
+bool hasAnyWord(String text, List<String> wordList) {
+  String fold(String s) => foldTurkish(turkishLower(s));
+  final wanted = wordList.map(fold).toSet();
+  // Bütün dillerin harfleri kelimeye dahildir ("süß" içinden "su" çıkmaz).
+  final separator = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+  return fold(text).split(separator).any(wanted.contains);
+}
+
 // Harf/rakam dizileri (başlık ararken; OCR ilk harfi | ya da ! okuyabilir).
 final RegExp _headingWord = RegExp(r'[a-z0-9|!]+');
 
@@ -757,10 +767,13 @@ class Analyzer {
       final lineEnd = i + 1 == words.length || words[i + 1].line != words[i].line;
       for (final keyword in rule.keywords) {
         final k = foldTurkish(turkishLower(keyword));
-        if (k.length < 6 || k.contains(' ')) continue;
-        final truncated =
-            lineEnd && k.startsWith(word) && k.length - word.length <= 2;
-        if (truncated || _oneLetterOff(word, k)) {
+        if (k.length < 5 || k.contains(' ')) continue;
+        // 5 harfliler kısa olduğu için daha sıkı: aynı uzunluk, tek harf yanlış.
+        final similar = k.length == 5
+            ? word.length == 5 && editDistance(word, k) == 1
+            : (lineEnd && k.startsWith(word) && k.length - word.length <= 2) ||
+                _oneLetterOff(word, k);
+        if (similar) {
           final finding = Finding(
             rule.id,
             FindingKind.unclear,

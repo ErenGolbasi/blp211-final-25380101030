@@ -31,6 +31,7 @@ abstract class LabelReader {
   Future<LabelPhoto?> takePhoto(BuildContext context);
 
   // Her karedeki yazıyı ayrı ayrı döndürür ve fotoğraf dosyalarını siler.
+  // Bir kare okunamazsa diğerleri yine döner.
   Future<List<String>> readTexts(LabelPhoto photo);
 }
 
@@ -49,18 +50,28 @@ class MlKitLabelReader implements LabelReader {
     final flatPath = '${photo.paths.first}.flat.png';
     try {
       final texts = <String>[];
+      Object? failure; // son hata; yalnız hiç yazı okunamazsa yukarı gider
       for (final path in photo.paths) {
-        texts.add(await _read(recognizer, path));
+        try {
+          texts.add(await _read(recognizer, path));
+        } catch (e) {
+          failure = e;
+        }
       }
       // Yuvarlak pakette ilk kare bir de düzleştirilip okunur.
       if (photo.isRound) {
-        final flat = await unwrapCylinder(
-          await File(photo.paths.first).readAsBytes(),
-          radiusFraction: 0.4,
-        );
-        await File(flatPath).writeAsBytes(flat);
-        texts.add(await _read(recognizer, flatPath));
+        try {
+          final flat = await unwrapCylinder(
+            await File(photo.paths.first).readAsBytes(),
+            radiusFraction: 0.4,
+          );
+          await File(flatPath).writeAsBytes(flat);
+          texts.add(await _read(recognizer, flatPath));
+        } catch (e) {
+          failure = e;
+        }
       }
+      if (failure != null && texts.every((text) => text.isEmpty)) throw failure;
       return texts;
     } finally {
       // Hata olsa da kaynağı kapat, fotoğrafları cihazda bırakma.

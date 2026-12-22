@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.8 |
+| Sürüm | 1.9 |
 | Tarih | 23.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -92,6 +92,9 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 - "… içermez" beyanları kırmızı yapmaz; emin olunamazsa beyan sayılmaz. Beyan yalnızca uygulamanın tanıdığı kelimeler için algılanır. Aynı madde listede ayrıca gerçek içerik olarak geçiyorsa yine kırmızı olur. Listelenen beyan üreticinindir, uygulama doğrulamaz; listenin gösterilmesi rengi değiştirmez.
 - Etiket fotoğrafında "İçindekiler" başlığı (OCR hatalarına toleranslı) bulunamazsa analiz yapılmaz ve renk gösterilmez; kullanıcıya yalnızca o bölümü çekmesi söylenir. Bulunursa yalnızca başlıktan sonraki metin değerlendirilir. Barkod (Open Food Facts) metni bu kurala tabi değildir.
 - Başlık ve alerjen kelimeleri OCR hatalarına toleranslı aranır: bozuk okunan (bir harfi yanlış ya da satır sonunda yarım) alerjen kırmızı değil sarı "yazı net okunamadı" uyarısı verir. Karelerden birinde görülen alerjen sonuca girer.
+- "İçindekiler" başlığı en az bir karede okunduysa, başlığı okunamayan karelerde görülen alerjen de atılmaz: sarı "yazı net okunamadı" olur. O karelerden "içermez" beyanı alınmaz.
+- Etiket taramasında okunan bölümde sık içindekiler kelimelerinden (şeker, tuz, su, unu, yağ, süt gibi) hiçbiri tam olarak geçmiyorsa sonuç yeşil olmaz ve "İçindekiler metni doğrulanamadı; etiketi yeniden çekin." yazılır.
+- Bozuk okuma toleransı 5 harfli kelimelerde yalnız tek harf yanlışsa çalışır (susan → susam); 3-4 harfli kelimeler (süt, soya, arpa gibi) bozuk okunursa tanınmaz.
 - İnternet yalnızca barkod sorgusu ve çeviri dil paketinin bir kez indirilmesi (yaklaşık 30 MB, mobil veride de; ekranda yazar) için kullanılır; diğer her şey çevrimdışı çalışır. Çevrilen metin telefondan dışarı gönderilmez.
 - Open Food Facts sorgusunda uygulamayı tanıtan bir User-Agent (`Okibi/1.0`) gönderilecek; iletişim adresi koda yazılmaz, istenirse derlerken verilir. Sorgu en fazla 8 saniye bekler.
 - Barkod değerlendirmesi: Türkçe metin ve İngilizce metin sözlükle analiz edilir; İngilizce metin ayrıca Türkçeye çevrilip yeniden analiz edilir (çeviri yalnız bulgu ekler, silmez). Open Food Facts alerjen etiketleri kesin bulgu, "içerebilir" etiketleri eser bulgusu sayılır.
@@ -135,3 +138,4 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 | 1.6 | 23.12.2026 | Barkodda internet yokken ayrı uyarı penceresi (internet açın / etiketi tarayın, "Tekrar dene"); uyarı pencerelerinin görünümü yenilendi | Kullanıcı internetin olmadığını açıkça görmek istedi |
 | 1.7 | 23.12.2026 | Etiket kamerası 3 kare çeker ve birleştirir; yuvarlak paket kipi, fener, odak, yakınlaştırma; bozuk okunan başlık ve alerjen kelimeleri tanınır | Kavisli içecek şişelerinde harfler karışıyor, "İçindekiler" bulunamıyordu |
 | 1.8 | 23.12.2026 | Geçmişte kayıt silinebilir (yana kaydırma, onaylı "Tümünü sil"); gösterilen sonuç olduğu gibi saklanır, fotoğraf ve okunan metin saklanmaz | Kullanıcı kendi geçmişini silebilmek istedi; gereksiz veri tutulmaz (KVKK) |
+| 1.9 | 23.12.2026 | Telefon yedeklemesi kapatıldı; başlığı okunamayan karedeki alerjen sarı olur; doğrulanamayan etiket metni yeşil olmaz; 5 harfli alerjen adlarında tek harf hatası tanınır | Sağlık bilgisi telefondan kopyalanmasın (KVKK); bozuk okumalar yanlışlıkla yeşil çıkabiliyordu |

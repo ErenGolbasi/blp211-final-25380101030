@@ -5,7 +5,7 @@ import '../models/analysis.dart';
 import '../models/dictionary.dart';
 import '../models/result_status.dart';
 
-/// Sonucun "neden" satırları: önce okunamadı uyarısı, sonra her bulgu.
+/// Sonucun "neden" satırları: önce okuma uyarıları, sonra her bulgu.
 List<String> reasonLines(AnalysisResult result, Dictionary dictionary) {
   // Kuralın açıklaması kimlikle bulunur.
   final descriptions = {
@@ -13,6 +13,7 @@ List<String> reasonLines(AnalysisResult result, Dictionary dictionary) {
   };
   final lines = <String>[];
   if (result.unreadable) lines.add(AppStrings.unreadableText);
+  if (result.unverified) lines.add(AppStrings.unverifiedLabelLine);
   for (final f in result.findings) {
     lines.add(
       AppStrings.describeFinding(f, descriptions[f.sensitivityId] ?? ''),

@@ -19,16 +19,18 @@ class LabelCameraScreen extends StatefulWidget {
 }
 
 // Yaşam döngüsü sırası:
-// 1) Uygulama arka plana gidince (inactive) kamera bırakılır.
-// 2) Gerçekten arka plana gidildiyse (paused) not alınır; dönünce (resumed) kamera yeniden açılır.
+// 1) Uygulama öne çıkmaktan düşünce (inactive) kamera bırakılır ve not alınır.
+// 2) Dönünce (resumed) kamerayı bıraktıysak ya da arka plana gidildiyse (paused)
+//    yeniden açılır. Bildirim perdesi paused yapmaz, yalnız inactive yapar.
 // 3) Fotoğraf çekilirken kamera bırakılmaz.
-// 4) İzin penceresi yalnızca inactive/resumed yapar, paused yapmaz; bu yüzden arka plan sayılmaz.
+// 4) İzin penceresi açıkken henüz kamera yoktur; bu yüzden döngüye girmez.
 class _LabelCameraScreenState extends State<LabelCameraScreen>
     with WidgetsBindingObserver {
   CameraController? _controller;
   String? _error; // ekranda gösterilecek hata metni
   bool _taking = false;
   bool _wasPaused = false; // gerçekten arka plana gidildi mi
+  bool _released = false; // inactive olunca açık kamerayı biz mi kapattık
   bool _starting = false; // başlatma sürerken ikinci kez başlatma
   bool _torch = false; // fener açık mı
   bool _round = false; // yuvarlak paket kipi
@@ -104,6 +106,7 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
       // Fotoğraf çekilirken kamerayı kapatma.
       if (_taking) return;
       final old = _controller;
+      if (old != null) _released = true;
       _controller = null;
       old?.dispose();
       if (mounted) setState(() {});
@@ -111,9 +114,12 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
         state == AppLifecycleState.hidden) {
       _wasPaused = true;
     } else if (state == AppLifecycleState.resumed) {
-      // Yalnızca gerçekten arka plandan dönüldüyse yeniden başlat.
-      if (_wasPaused && _controller == null && !_starting) _startCamera();
+      // Yalnızca kamera bizce bırakıldıysa ya da arka plandan dönüldüyse başlat.
+      if ((_wasPaused || _released) && _controller == null && !_starting) {
+        _startCamera();
+      }
       _wasPaused = false;
+      _released = false;
     }
   }
 

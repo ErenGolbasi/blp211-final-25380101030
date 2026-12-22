@@ -41,6 +41,7 @@ class AnalysisResult {
     required this.unreadable,
     required this.noSensitivitiesSelected,
     this.freeClaims = const [],
+    this.unverified = false,
   });
 
   final ResultStatus status;
@@ -56,12 +57,17 @@ class AnalysisResult {
   /// Üreticinin beyanıdır; rengi etkilemez.
   final List<String> freeClaims;
 
+  /// Etiketten okunan metnin gerçek bir içindekiler listesi olduğu
+  /// doğrulanamadı mı? (Öyleyse sonuç yeşil olmaz.)
+  final bool unverified;
+
   @override
   bool operator ==(Object other) {
     if (other is! AnalysisResult) return false;
     if (other.status != status ||
         other.unreadable != unreadable ||
         other.noSensitivitiesSelected != noSensitivitiesSelected ||
+        other.unverified != unverified ||
         other.findings.length != findings.length ||
         other.freeClaims.length != freeClaims.length) {
       return false;
@@ -82,10 +88,11 @@ class AnalysisResult {
         noSensitivitiesSelected,
         Object.hashAll(findings),
         Object.hashAll(freeClaims),
+        unverified,
       );
 
   @override
   String toString() =>
       'AnalysisResult($status, $findings, unreadable: $unreadable, '
-      'freeClaims: $freeClaims)';
+      'freeClaims: $freeClaims, unverified: $unverified)';
 }

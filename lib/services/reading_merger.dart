@@ -11,24 +11,39 @@ AnalysisResult? analyzeReadings(
   List<String> texts,
   Set<String> selectedIds,
 ) {
-  final results = [
-    for (final text in texts)
-      if (ingredientsSection(text) case final section?)
-        analyzer.analyze(section, selectedIds, fuzzy: true),
-  ];
-  if (results.isEmpty) return null;
-
-  // Aynı hassasiyet ve türden tek satır yeter.
-  final findings = <Finding>[];
-  for (final result in results) {
-    for (final finding in result.findings) {
-      final seen = findings.any(
-        (f) =>
-            f.sensitivityId == finding.sensitivityId && f.kind == finding.kind,
-      );
-      if (!seen) findings.add(finding);
+  // Başlığı okunan karelerin bölümleri ve başlığı okunamayan kareler.
+  final sections = <String>[];
+  final headless = <String>[];
+  for (final text in texts) {
+    final section = ingredientsSection(text);
+    if (section == null) {
+      headless.add(text);
+    } else {
+      sections.add(section);
     }
   }
+  if (sections.isEmpty) return null;
+
+  final results = [
+    for (final section in sections)
+      analyzer.analyze(section, selectedIds, fuzzy: true),
+  ];
+  // Başlıksız karede görülen madde kaybolmaz; listede olduğu kesin olmadığı
+  // için "net okunamadı" (sarı) sayılır. Bu karelerden beyan alınmaz.
+  final headlessFindings = [
+    for (final text in headless)
+      [
+        for (final f
+            in analyzer.analyze(text, selectedIds, fuzzy: true).findings)
+          if (f.kind == FindingKind.definite || f.kind == FindingKind.trace)
+            Finding(f.sensitivityId, FindingKind.unclear, f.matchedText),
+      ],
+  ];
+
+  final findings = _mergeFindings([
+    for (final result in results) result.findings,
+    ...headlessFindings,
+  ]);
   // Bir okumada net görülen madde için "net okunamadı" satırı gereksizdir.
   final definiteIds = {
     for (final f in findings)
@@ -40,19 +55,28 @@ AnalysisResult? analyzeReadings(
   );
 
   // Bulunan bir maddeyle çelişen "içermez" beyanı listelenmez.
+  final foundIds = {
+    ...definiteIds,
+    for (final list in headlessFindings)
+      for (final f in list) f.sensitivityId,
+  };
   final allIds = {for (final r in analyzer.dictionary.sensitivities) r.id};
   final claims = <String>[];
   for (final claim in results.expand((r) => r.freeClaims)) {
     final about = analyzer.analyze('İçindekiler: $claim', allIds).findings;
-    if (about.any((f) => definiteIds.contains(f.sensitivityId))) continue;
+    if (about.any((f) => foundIds.contains(f.sensitivityId))) continue;
     if (!claims.contains(claim)) claims.add(claim);
   }
 
   final unreadable = results.every((r) => r.unreadable);
+  // Yeşil için olumlu kanıt: bölümlerden birinde sık bir içindekiler kelimesi.
+  final unverified = !sections.any(
+    (s) => hasAnyWord(s, analyzer.dictionary.commonIngredients),
+  );
   final ResultStatus status;
   if (definiteIds.isNotEmpty) {
     status = ResultStatus.danger;
-  } else if (findings.isNotEmpty || unreadable) {
+  } else if (findings.isNotEmpty || unreadable || unverified) {
     status = ResultStatus.caution;
   } else {
     status = ResultStatus.safe;
@@ -63,5 +87,26 @@ AnalysisResult? analyzeReadings(
     unreadable: unreadable,
     noSensitivitiesSelected: selectedIds.isEmpty && !unreadable,
     freeClaims: claims,
+    unverified: unverified,
   );
+}
+
+/// Bütün okumaların farklı bulguları. Biri diğerinin içinde geçiyorsa (aynı
+/// hassasiyet ve tür: "buğday", "buğday unu") yalnız uzun olan kalır.
+List<Finding> _mergeFindings(List<List<Finding>> readings) {
+  // Küme aynı bulguyu ikinci kez eklemez, ekleme sırasını da korur.
+  final all = <Finding>{for (final reading in readings) ...reading};
+
+  bool isPartOf(Finding short, Finding long) =>
+      short != long &&
+      short.sensitivityId == long.sensitivityId &&
+      short.kind == long.kind &&
+      long.matchedText.contains(short.matchedText) &&
+      // İkisini yan yana gören okuma varsa ayrı maddelerdir ("bal", "balık").
+      !readings.any((r) => r.contains(short) && r.contains(long));
+
+  return [
+    for (final finding in all)
+      if (!all.any((other) => isPartOf(finding, other))) finding,
+  ];
 }

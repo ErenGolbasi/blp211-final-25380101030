@@ -140,8 +140,8 @@ class ProductEvaluator {
     final dictionary = analyzer.dictionary;
     final unverifiedText =
         hasText &&
-        !_hasAnyWord(turkish, dictionary.commonIngredients) &&
-        !_hasAnyWord(english, dictionary.englishCommonIngredients);
+        !hasAnyWord(turkish ?? '', dictionary.commonIngredients) &&
+        !hasAnyWord(english ?? '', dictionary.englishCommonIngredients);
     final unknownAllergen = [...product.allergenTags, ...product.traceTags].any(
       (tag) =>
           !_tagSensitivities.containsKey(tag) && !_ignoredTags.contains(tag),
@@ -176,16 +176,6 @@ class ProductEvaluator {
       unverifiedText: unverifiedText,
       unknownAllergen: unknownAllergen,
     );
-  }
-
-  // Metinde listedeki kelimelerden biri TAM olarak geçiyor mu?
-  bool _hasAnyWord(String? text, List<String> wordList) {
-    if (text == null) return false;
-    String fold(String s) => foldTurkish(turkishLower(s));
-    final wanted = wordList.map(fold).toSet();
-    // Bütün dillerin harfleri kelimeye dahildir ("süß" içinden "su" çıkmaz).
-    final separator = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
-    return fold(text).split(separator).any(wanted.contains);
   }
 
   // Etiketin "içermez" beyanları. Sonuçtaki kesin ya da iz bulgusuyla aynı

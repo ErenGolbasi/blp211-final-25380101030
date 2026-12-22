@@ -13,7 +13,7 @@
   "englishFillers": {"any": "", "the": "", "of": "", "kind": "", "other": "", "all": "", "added": "ilave", "artificial": "yapay", "animal": "hayvansal"},
   "commonIngredients": ["şeker", "tuz", "su", "suyu", "unu", "yağ", "yağı", "süt", "sütü", "nişasta", "nişastası", "asit", "bitkisel"],
   "englishCommonIngredients": ["sugar", "salt", "water", "oil", "flour", "milk", "starch", "vegetable", "emulsifier", "acid"],
-  "ocrLookalikes": ["kafein", "kaynak", "sülfat", "bulgu", "gönder"],
+  "ocrLookalikes": ["kafein", "kaynak", "sülfat", "bulgu", "gönder", "tahıl", "malik", "küçük"],
   "sensitivities": [
     {
       "id": "gluten",

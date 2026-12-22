@@ -97,6 +97,8 @@ class AppStrings {
   // Analiz sonucu ve geliştirme deneme sayfası.
   static const String unreadableText =
       'Metin okunamadı ya da çok kısa, etiketi yeniden çekin.';
+  static const String unverifiedLabelLine =
+      'İçindekiler metni doğrulanamadı; etiketi yeniden çekin.';
   static const String noSensitivitiesSelected = 'Profilde hassasiyet seçilmedi';
   static const String devTryText = 'Metni dene (geliştirme)';
 

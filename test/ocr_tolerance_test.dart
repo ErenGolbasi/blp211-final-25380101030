@@ -62,6 +62,36 @@ void main() {
     }
   });
 
+  test('5 harfli alerjende tek yanlış harf: sarı "net okunamadı"', () {
+    for (final (word, keyword, id) in [
+      ('susan', 'susam', 'sesame'),
+      ('bodem', 'badem', 'tree_nuts'),
+      ('cevlz', 'ceviz', 'tree_nuts'),
+      ('yulat', 'yulaf', 'gluten'),
+      ('tahln', 'tahin', 'sesame'),
+    ]) {
+      final res = scan('İçindekiler: şeker, $word, tuz', id);
+      expect(res.status, ResultStatus.caution, reason: word);
+      expect(res.findings.single.kind, FindingKind.unclear, reason: word);
+      expect(res.findings.single.matchedText, '$word ($keyword?)');
+    }
+  });
+
+  test('sık geçen kelimeler 5 harflik benzerlikle işaretlenmez', () {
+    final all = {for (final s in a.dictionary.sensitivities) s.id};
+    for (final word in [
+      'tuz', 'su', 'şeker', 'salata', 'deniz', 'hamur', 'bazen', //
+      'tahıl', 'tam tahıllı', 'malik asit', 'küçük',
+    ]) {
+      final res = a.analyze(
+        'İçindekiler: su, $word, kakao',
+        all,
+        fuzzy: true,
+      );
+      expect(res.findings, isEmpty, reason: word);
+    }
+  });
+
   test('net okunan alerjen yine kırmızı; bozuk okuma kapalıyken eklenmez', () {
     expect(
       scan('İçindekiler: buğday unu, tuz, su', 'gluten').status,
