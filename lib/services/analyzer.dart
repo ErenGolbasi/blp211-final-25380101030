@@ -26,7 +26,9 @@ String foldTurkish(String s) {
 // "İçindekiler" başlığı (harfsiz, küçük harfli metinde). İlk harf yerine l, 1, | ve !
 // da kabul edilir: OCR büyük "İ" harfini sık sık bunlardan biri okur.
 // Başında harf/rakam olmamalı; böylece "Dışındakiler" gibi kelimelerin içi eşleşmez.
-final RegExp _headingPattern = RegExp(r'(?<![a-z0-9])[il1|!]cindekil');
+// Kök "cindekil": OCR sonunu yarım ya da yanlış okusa da ("İçindekilcr") başlık sayılır.
+const _headingStem = 'cindekil';
+final RegExp _headingPattern = RegExp('(?<![a-z0-9])[il1|!]$_headingStem');
 
 /// Metinde "İçindekiler" başlığını arar; bulursa başlıktan sona kadar olan
 /// ORİJİNAL metni döndürür, bulamazsa null. Başlık öncesi (marka, barkod) analiz edilmez.
@@ -104,10 +106,12 @@ class Analyzer {
         _linkWords =
             dictionary.linkWords.map((w) => foldTurkish(turkishLower(w))).toSet(),
         _claimNouns = dictionary.claimNouns.map(_splitFolded).toList(),
+        _fillerWords = dictionary.fillerWords
+            .map((w) => foldTurkish(turkishLower(w)))
+            .toSet(),
         _negationSuffixes = dictionary.negationSuffixes
             .map((w) => foldTurkish(turkishLower(w)))
-            .toList(),
-        _marker = foldTurkish(turkishLower(dictionary.ingredientsMarker)) {
+            .toList() {
     // Olumsuzluk sayımında başka hassasiyetlerin ifadeleri de tanınsın diye hepsi toplanır.
     _allPhrases = [for (final rule in dictionary.sensitivities) ..._phrasesOf(rule)];
   }
@@ -117,9 +121,9 @@ class Analyzer {
   final List<List<String>> _negations;
   final Set<String> _noClaimNegations;
   final Set<String> _linkWords;
+  final Set<String> _fillerWords;
   final List<List<String>> _claimNouns;
   final List<String> _negationSuffixes;
-  final String _marker;
   late final List<_Phrase> _allPhrases;
 
   AnalysisResult analyze(String text, Set<String> selectedIds) {
@@ -195,7 +199,7 @@ class Analyzer {
   }
 
   /// "İçindekiler" başlığı mı? OCR ilk harfi yanlış okuyabildiği için ilk harfe bakmaz.
-  bool _isHeading(_Word w) => w.folded.contains(_marker.substring(1));
+  bool _isHeading(_Word w) => w.folded.contains(_headingStem);
 
   /// 3'ten az kelime ya da 10'dan az harf varsa okunamaz.
   bool _isUnreadable(List<_Word> words) {
@@ -215,7 +219,7 @@ class Analyzer {
     final hasMarker = <int>{};
     for (var i = 0; i < words.length; i++) {
       final w = words[i];
-      if (w.folded.startsWith(_marker)) hasMarker.add(w.sentence);
+      if (_isHeading(w)) hasMarker.add(w.sentence);
       if (firstTrace.containsKey(w.sentence)) continue;
       if (_traceWords.any((tw) => _phraseMatchesAt(tw, words, i))) {
         firstTrace[w.sentence] = w;
@@ -233,16 +237,47 @@ class Analyzer {
   /// listesinde işaretler, beyan edilen maddeleri [claims] listesine yazar.
   void _readNegations(List<_Word> words, Set<int> listSentences,
       List<bool> negated, List<String> claims) {
+    var previousEnd = 0; // bir önceki "içermez"den sonraki ilk kelime
     for (var i = 0; i < words.length; i++) {
-      if (!_negations.any((n) => _isExactlyAt(n, words, i))) continue;
+      final length = _negationLengthAt(words, i);
+      if (length == 0) continue;
       final isList = listSentences.contains(words[i].sentence);
-      final start = _claimStart(words, i, isList);
+      var start = _claimStart(words, i, isList);
+      // Yürüyüş yarıda kaldıysa virgülün ötesine güvenilmez:
+      // yalnız "içermez"in kendi virgül bölümü kalır.
+      if (!_reachedStart(words, start, i, previousEnd)) {
+        while (words[start].segment != words[i].segment) {
+          start++;
+        }
+      }
+      previousEnd = i + length;
       _mark(negated, start, i - start);
       // "içermeyen" olumsuzlar ama beyan sayılmaz ("gluten içermeyen tesiste").
       if (_noClaimNegations.contains(words[i].folded)) continue;
       _addClaims(words.sublist(start, i), claims);
     }
   }
+
+  /// i. kelimede başlayan olumsuzluk ifadesinin kelime sayısı; yoksa 0.
+  int _negationLengthAt(List<_Word> words, int i) {
+    for (final negation in _negations) {
+      if (_isExactlyAt(negation, words, i)) return negation.length;
+    }
+    return 0;
+  }
+
+  /// [start]'tan önce cümlede (ve önceki "içermez"den sonra) yalnız özne
+  /// sözcükleri mi kaldı? Öyleyse yürüyüş başa ulaşmış sayılır.
+  bool _reachedStart(List<_Word> words, int start, int negation, int previousEnd) {
+    for (var i = start - 1; i >= previousEnd; i--) {
+      if (words[i].sentence != words[negation].sentence) break;
+      if (!_isSubjectWord(words[i])) return false;
+    }
+    return true;
+  }
+
+  /// Uyarı cümlesinin öznesi: "bu", "ürün", "ürünümüzde"...
+  bool _isSubjectWord(_Word w) => w.folded == 'bu' || w.folded.startsWith('urun');
 
   /// [negation] sırasındaki olumsuzluğun kapsadığı ilk kelimenin sırası.
   /// Yalnızca tanıdığı kelimelerden geçer; tanımadığında durur (temkinli taraf).
@@ -257,6 +292,12 @@ class Analyzer {
         // Arada virgül var: içindekiler listesinde geçilmez, ayrı uyarıda geçilir.
         if (isList) break;
         last = _Step.link;
+      }
+      // "hiçbir şekilde" kendinden sonrakini niteler: geçilir ama bağ sayılmaz
+      // ("süt Hiçbir katkı maddesi içermez" sütü kapsamaz).
+      if (_fillerWords.contains(word.folded)) {
+        start = j;
+        continue;
       }
       if (_connectors.contains(word.folded) || _linkWords.contains(word.folded)) {
         last = _Step.link;
@@ -311,23 +352,25 @@ class Analyzer {
 
   /// Kapsanan kelimeleri virgül ve bağlaçlardan parçalayıp beyan listesine ekler.
   void _addClaims(List<_Word> covered, List<String> claims) {
-    final pieces = <List<String>>[[]];
+    final pieces = <List<_Word>>[[]];
     for (var i = 0; i < covered.length; i++) {
       final word = covered[i];
       if (i > 0 && word.segment != covered[i - 1].segment) pieces.add([]);
       if (_connectors.contains(word.folded)) {
         pieces.add([]);
       } else {
-        pieces.last.add(word.original);
+        pieces.last.add(word);
       }
     }
     // Yalnız bağ kelimesinden oluşan parça ("türevleri") tek başına beyan olmaz:
     // öncekine "ve" ile eklenir, öncesi yoksa atılır.
     final found = <String>[];
     for (final piece in pieces) {
-      if (piece.isEmpty) continue;
-      final text = piece.join(' ');
-      if (!piece.every((w) => _linkWords.contains(foldTurkish(w)))) {
+      // Beyan "bu ürün" gibi özne sözcükleriyle başlamaz.
+      final claimWords = piece.skipWhile(_isSubjectWord).toList();
+      if (claimWords.isEmpty) continue;
+      final text = claimWords.map((w) => w.original).join(' ');
+      if (!claimWords.every(_isLinkOrFiller)) {
         found.add(text);
       } else if (found.isNotEmpty) {
         found.last = '${found.last} ve $text';
@@ -337,6 +380,9 @@ class Analyzer {
       if (!claims.contains(claim)) claims.add(claim);
     }
   }
+
+  bool _isLinkOrFiller(_Word w) =>
+      _linkWords.contains(w.folded) || _fillerWords.contains(w.folded);
 
   // ---- 3-7. Eşleştir, ele, tür ver ----
 

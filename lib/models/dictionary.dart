@@ -53,6 +53,7 @@ class Dictionary {
     required this.noClaimNegations,
     required this.negationSuffixes,
     required this.linkWords,
+    required this.fillerWords,
     required this.claimNouns,
     required this.sensitivities,
   });
@@ -74,8 +75,11 @@ class Dictionary {
   /// Olumsuzluk ekleri ("siz", "sız", "suz", "süz").
   final List<String> negationSuffixes;
 
-  /// "içermez"e bağlayan tam kelimeler ("kaynaklı", "türevi", "hiçbir").
+  /// "içermez"e bağlayan tam kelimeler ("kaynaklı", "türevi").
   final List<String> linkWords;
+
+  /// Üzerinden geçilen ama bağ kurmayan tam kelimeler ("hiçbir", "şekilde").
+  final List<String> fillerWords;
 
   /// Beyanlarda geçen genel adlar ("koruyucu", "katkı", "bileşen"); kelime başı eşleşir.
   final List<String> claimNouns;
@@ -94,6 +98,7 @@ class Dictionary {
       noClaimNegations: _stringList(json['noClaimNegations']),
       negationSuffixes: _stringList(json['negationSuffixes']),
       linkWords: _stringList(json['linkWords']),
+      fillerWords: _stringList(json['fillerWords']),
       claimNouns: _stringList(json['claimNouns']),
       sensitivities: rules,
     );

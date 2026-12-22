@@ -5,7 +5,8 @@
   "negationWords": ["içermez", "içermemektedir", "içermeyen", "yoktur", "bulunmaz", "bulunmamaktadır", "kullanılmamıştır", "kullanılmaz", "kullanılmamaktadır", "ihtiva etmez", "ihtiva etmemektedir"],
   "noClaimNegations": ["içermeyen"],
   "negationSuffixes": ["siz", "sız", "suz", "süz"],
-  "linkWords": ["kaynaklı", "kökenli", "türevi", "türevleri", "türevli", "hiçbir", "hiç", "şekilde"],
+  "linkWords": ["kaynaklı", "kökenli", "türevi", "türevleri", "türevli"],
+  "fillerWords": ["hiçbir", "hiç", "şekilde"],
   "claimNouns": ["koruyucu", "katkı", "madde", "bileşen", "ürün", "gıda", "renklendirici", "boya", "aroma", "tatlandırıcı", "yapay", "ilave", "hayvansal", "trans yağ", "palm yağ", "glikoz şurub"],
   "sensitivities": [
     {
@@ -19,7 +20,7 @@
     {
       "id": "lactose",
       "description": "süt/laktoz kaynağıdır",
-      "keywords": ["süt", "laktoz", "peynir altı suyu", "peynir", "yoğurt", "yoğurd", "krema", "tereyağ", "kaymak", "kaymağ", "kazein", "whey", "kefir", "ayran", "laktalbümin", "laktoglobülin", "süt protein", "süt yağ"],
+      "keywords": ["süt", "laktoz", "peynir altı suyu", "peynir", "yoğurt", "yoğurd", "krema", "tereyağ", "kaymak", "kaymağ", "kazein", "whey", "kefir", "ayran", "laktalbümin", "laktoglobülin", "süt protein", "süt yağ", "süt ürün"],
       "eCodes": [],
       "suspicious": [],
       "exceptions": ["sütun", "hindistan cevizi süt", "kakao tereyağ"]
@@ -91,7 +92,7 @@
     {
       "id": "vegan",
       "description": "hayvansal kaynaklıdır",
-      "keywords": ["süt", "yumurta", "bal", "peynir", "yoğurt", "yoğurd", "tereyağ", "krema", "kaymak", "kaymağ", "kazein", "whey", "laktoz", "jelatin", "kolajen", "karmin", "şellak", "şellağ", "lanolin", "balmumu", "arı sütü", "dana", "tavuk", "tavuğ", "sığır", "kuzu", "hindi", "domuz", "jambon", "sucuk", "sucuğ", "sosis", "salam", "pastırma", "balık", "balığ", "karides", "midye", "kalamar", "ahtapot", "ahtapod", "ançüez", "hamsi", "somon", "et suyu", "et özü", "et tozu", "domuz yağ", "domuz et", "domuz ürün", "süt protein", "süt yağ"],
+      "keywords": ["süt", "yumurta", "bal", "peynir", "yoğurt", "yoğurd", "tereyağ", "krema", "kaymak", "kaymağ", "kazein", "whey", "laktoz", "jelatin", "kolajen", "karmin", "şellak", "şellağ", "lanolin", "balmumu", "arı sütü", "dana", "tavuk", "tavuğ", "sığır", "kuzu", "hindi", "domuz", "jambon", "sucuk", "sucuğ", "sosis", "salam", "pastırma", "balık", "balığ", "karides", "midye", "kalamar", "ahtapot", "ahtapod", "ançüez", "hamsi", "somon", "et suyu", "et özü", "et tozu", "domuz yağ", "domuz et", "domuz ürün", "süt protein", "süt yağ", "süt ürün"],
       "eCodes": ["e120", "e441", "e542", "e901", "e904", "e913", "e966"],
       "suspicious": ["e471", "e472", "e422", "mono ve digliserit", "mono ve digliserid", "digliserit", "digliserid", "gliserin", "e570", "e631", "e627", "e635"],
       "exceptions": ["sütun", "balsamik", "balon", "balkabağı", "hindistan", "salamura", "baldo", "balzamik", "hindiba", "hindistan cevizi süt", "kakao tereyağ"]

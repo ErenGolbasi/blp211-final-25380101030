@@ -407,6 +407,65 @@ void main() {
           []);
     });
 
+    test('yarım okunan başlık da başlıktır', () {
+      for (final text in [
+        'İçindekile: şeker, süt, koruyucu içermez',
+        'İçindekilcr: şeker, süt, koruyucu içermez',
+        'İçindekilen şeker, süt, koruyucu içermez',
+        'İçindekil er: şeker, süt, koruyucu içermez',
+        'İçindekile; süt, koruyucu içermez',
+      ]) {
+        danger(text, {'lactose'});
+      }
+    });
+
+    test('yarım başlıkta iz bölgesi virgülden başlar', () {
+      danger('İçindekile: buğday unu, şeker, eser miktarda süt içerebilir',
+          {'gluten'});
+    });
+
+    test('"hiçbir şekilde" önceki maddeye bağ kurmaz', () {
+      danger('İçindekiler: şeker, süt\nHiçbir katkı maddesi içermez.',
+          {'lactose'});
+      danger('İçindekiler: domuz jelatini\nHiçbir yapay renklendirici içermez',
+          {'halal'});
+      danger('İçindekiler: yumurta Hiçbir şekilde koruyucu içermez', {'egg'});
+      danger('İçindekiler: süt, soya\nHiç koruyucu içermez', {'lactose'});
+      safe('Gluten hiçbir şekilde içermez.', {'gluten'});
+      safe('Hiçbir şekilde domuz kullanılmamıştır.', {'halal'});
+    });
+
+    test('cümle başına ulaşılamazsa virgülün ötesi olumsuzlanmaz', () {
+      danger(
+          'İçindekiler: Hamur: un, su. Dolgu: şeker, süt, koruyucu içermez',
+          {'lactose'});
+      danger(
+          'İçindekiler: buğday unu, emülg. (soya lesitini), şeker, süt, koruyucu içermez',
+          {'lactose'});
+      danger('İçindekiler: un, tuz maks. 1,5, yumurta, koruyucu içermez',
+          {'egg'});
+      // Yalnız "içermez"in kendi bölümündekiler beyan sayılır.
+      expect(r('Dolgu: şeker, süt, koruyucu içermez', {}).freeClaims,
+          ['koruyucu']);
+    });
+
+    test('özne sözcükleri ve önceki "içermez" cümle başı sayılır', () {
+      safe('Ürünümüz domuz, alkol ve koruyucu içermez.', {'halal'},
+          ['domuz', 'alkol', 'koruyucu']);
+      safe('Bu üründe hiçbir şekilde domuz, alkol yoktur.', {'halal'});
+      safe('Gluten içermez, domuz, alkol ihtiva etmez, süt içermez.',
+          {'gluten', 'halal', 'lactose'});
+    });
+
+    test('süt ürünleri tek maddedir', () {
+      safe('Süt ve süt ürünleri içermez.', {'lactose', 'vegan'},
+          ['süt', 'süt ürünleri']);
+    });
+
+    test('beyan "bu ürün" ile başlamaz', () {
+      safe('Bu ürün koruyucu içermez.', {}, ['koruyucu']);
+    });
+
     test('beyan rengi etkilemez, seçimden bağımsızdır', () {
       safe('Gluten içermez. Şeker, kakao.', {}, ['gluten']);
     });
