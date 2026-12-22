@@ -48,7 +48,7 @@ final RegExp _eCodeInText = RegExp(r'\be[\s\-]?(\d{3,4}[a-z]?)\b');
 // Noktası cümle bölmeyen kısaltmalar ("emülg. (soya lesitini)", "kıv. art.").
 const _abbreviations = [
   'bitk', 'vb', 'vs', 'min', 'max', 'maks', 'emülg', 'emül', 'stab', //
-  'kıv', 'art', 'kor', 'ant', 'reg', 'düz', 'lez',
+  'kıv', 'art', 'kor', 'ant', 'reg', 'düz', 'lez', 'vit',
 ];
 // Cümle sonu: . ; ! ? — ama iki şey bölmez: iki rakam arasındaki nokta (10.5) ve
 // kısaltma noktası. Kısaltma tam kelime olmalı (önünde harf/rakam yok): "şart." böler.
@@ -56,20 +56,30 @@ const _abbreviations = [
 final RegExp _sentenceBreak = RegExp(
     '(?<!(?<![0-9a-zçğıöşü])(?:${_abbreviations.join('|')}))'
     r'(?:(?<!\d)\.|\.(?!\d))|[;!?]');
-// Bir satırı parçalarken: kelime, virgül (bölüm sonu), % ya da cümle sonu.
-final RegExp _token = RegExp('[0-9a-zçğıöşü]+|,|%|${_sentenceBreak.pattern}');
+// Kapanan parantezler.
+const _closingBrackets = {')', ']', '}'};
+// Bir satırı parçalarken: kelime, virgül (bölüm sonu), %, kapanan parantez ya da cümle sonu.
+final RegExp _token = RegExp(
+    '[0-9a-zçğıöşü]+|,|%|'
+    r'[)\]}]|'
+    '${_sentenceBreak.pattern}');
 // "gluten ve laktoz içermez", "ne domuz ne de alkol" gibi sayımlarda bağlaçlar.
 const _connectors = {'ve', 'veya', 'ile', 'ya', 'da', 'de', 'ne'};
+// "Süt içerir ama gluten içermez": bu kelimeden sonraki beyan yarım değildir.
+const _contrastWords = {'ama', 'ancak', 'fakat'};
+// "ürünüdür", "maddesidir" gibi yüklemler (harfsiz kelimede).
+final RegExp _predicateEnding = RegExp(r'(dir|tir|dur|tur)$');
 final RegExp _eCodeShape = RegExp(r'^e\d{3,4}[a-z]?$');
 
 /// Metindeki tek bir kelime ve konumu.
 class _Word {
-  const _Word(this.original, this.folded, this.sentence, this.segment, this.line);
+  _Word(this.original, this.folded, this.sentence, this.segment, this.line);
   final String original; // küçük harfli, Türkçe harfli
   final String folded; // harfsiz kopya (eşleştirme bunun üzerinde)
   final int sentence; // kaçıncı cümle
   final int segment; // cümle içinde kaçıncı virgül bölümü
   final int line; // metinde kaçıncı satır
+  bool closesBracket = false; // kelimeden sonra ")" geliyor
 }
 
 /// Bir cümlede "içerebilir" bölgesinin başlangıcı (satır + virgül bölümü).
@@ -82,7 +92,7 @@ class _TraceStart {
 /// "içermez"den geriye yürürken en son geçilen şeyin türü.
 enum _Step {
   negation, // "içermez" ifadesi
-  link, // bağlaç, virgül ya da "kaynaklı / türevi / hiçbir"
+  link, // bağlaç, virgül ya da "kaynaklı / türevi"
   noun, // genel ad: "koruyucu", "bileşen"
   item, // sözlük maddesi: "süt", "domuz"
 }
@@ -191,12 +201,18 @@ class Analyzer {
           segment++;
         } else if (token == '%') {
           listSentences.add(sentence); // yüzde oranı ancak içerik listesinde olur
+        } else if (_closingBrackets.contains(token)) {
+          if (words.isNotEmpty) words.last.closesBracket = true;
         } else if (_wordPattern.hasMatch(token)) {
           final word = _Word(token, foldTurkish(token), sentence, segment, line);
           if (_isHeading(word)) listSentences.add(sentence);
           words.add(word);
         } else if (words.isEmpty || !_isHeading(words.last)) {
           // . ; ! ? — başlıktan hemen sonraysa bölmez (OCR ":" yerine ";" okuyabilir).
+          // ";" listeyi bitirmez: liste cümlesinden sonraki de listedir.
+          if (token == ';' && listSentences.contains(sentence)) {
+            listSentences.add(sentence + 1);
+          }
           sentence++;
           segment = 0;
         }
@@ -257,11 +273,12 @@ class Analyzer {
           start++;
         }
       }
+      final cutOff = _isCutOff(words, start, previousEnd);
       previousEnd = i + length;
       _mark(negated, start, i - start);
       // "içermeyen" olumsuzlar ama beyan sayılmaz ("gluten içermeyen tesiste").
       if (_noClaimNegations.contains(words[i].folded)) continue;
-      _addClaims(words.sublist(start, i), claims);
+      _addClaims(words.sublist(start, i), claims, cutOff: cutOff);
     }
   }
 
@@ -283,6 +300,19 @@ class Analyzer {
     return true;
   }
 
+  /// Yürüyüş cümlenin ortasında, tanımadığı bir kelimede mi kaldı? ("Sentetik boya")
+  /// Öyleyse en soldaki beyan parçası yarımdır.
+  bool _isCutOff(List<_Word> words, int start, int previousEnd) {
+    if (start <= previousEnd) return false; // metnin başı ya da önceki "içermez"
+    final before = words[start - 1];
+    final first = words[start];
+    if (before.sentence != first.sentence) return false;
+    if (before.segment != first.segment) return false; // arada virgül var
+    if (before.line != first.line) return false; // üst satır
+    if (_isSubjectWord(before) || _isHeading(before)) return false;
+    return !_contrastWords.contains(before.folded);
+  }
+
   /// Uyarı cümlesinin öznesi: "bu", "ürün", "ürünümüzde"...
   bool _isSubjectWord(_Word w) => w.folded == 'bu' || w.folded.startsWith('urun');
 
@@ -295,6 +325,10 @@ class Analyzer {
       final j = start - 1;
       final word = words[j];
       if (word.sentence != words[negation].sentence) break;
+      // ")" : parantezin içi önceki maddeye aittir, uyarıya değil.
+      if (word.closesBracket) break;
+      // "Süt ürünüdür": yüklem, önceki söz orada bitmiş.
+      if (_predicateEnding.hasMatch(word.folded)) break;
       if (word.segment != words[start].segment) {
         // Arada virgül var: içindekiler listesinde geçilmez, ayrı uyarıda geçilir.
         if (isList) break;
@@ -312,7 +346,10 @@ class Analyzer {
         continue;
       }
       final noun = _nounLengthEndingAt(words, j);
-      final item = _itemLengthEndingAt(words, j);
+      final item = _itemLengthEndingAt(words, j, isList);
+      // Sözlükte de olan ad ("aroma"), arkasındaki genel ada bağsız katılmaz:
+      // "..., aroma\nKoruyucu içermez" satırındaki aroma gerçek içeriktir.
+      if (last == _Step.noun && item > 0) break;
       // Eşit uzunlukta genel ad sayılır; daha uzunsa sözlük maddesi ("boyar madde").
       if (noun > 0 && noun >= item && last != _Step.item) {
         last = _Step.noun;
@@ -343,22 +380,23 @@ class Analyzer {
   }
 
   /// j. kelimede BİTEN en uzun sözlük ifadesinin (tüm hassasiyetler) kelime sayısı; yoksa 0.
-  int _itemLengthEndingAt(List<_Word> words, int j) {
+  int _itemLengthEndingAt(List<_Word> words, int j, bool isList) {
     var longest = 0;
     for (final phrase in _allPhrases) {
       final length = phrase.words.length;
       final i = j - length + 1;
-      if (length > longest &&
-          _inSameSegment(words, i, j) &&
-          _phraseFits(phrase, words, i)) {
-        longest = length;
-      }
+      if (length <= longest || !_inSameSegment(words, i, j)) continue;
+      // Listede ikili ad tek satırdadır: "süt\nYağ içermez" süt yağı değildir.
+      if (isList && words[i].line != words[j].line) continue;
+      if (_phraseFits(phrase, words, i)) longest = length;
     }
     return longest;
   }
 
   /// Kapsanan kelimeleri virgül ve bağlaçlardan parçalayıp beyan listesine ekler.
-  void _addClaims(List<_Word> covered, List<String> claims) {
+  /// cutOff: en soldaki parça yarımdır, yanlış alıntı olmasın diye yazılmaz.
+  void _addClaims(List<_Word> covered, List<String> claims,
+      {required bool cutOff}) {
     final pieces = <List<_Word>>[[]];
     for (var i = 0; i < covered.length; i++) {
       final word = covered[i];
@@ -369,6 +407,7 @@ class Analyzer {
         pieces.last.add(word);
       }
     }
+    if (cutOff) pieces.removeAt(0);
     // Yalnız bağ kelimesinden oluşan parça ("türevleri") tek başına beyan olmaz:
     // öncekine "ve" ile eklenir, öncesi yoksa atılır.
     final found = <String>[];
@@ -528,9 +567,11 @@ class Analyzer {
     return true;
   }
 
-  /// i..j arası metnin içinde ve aynı virgül bölümünde mi?
+  /// i..j arası metnin içinde, aynı virgül bölümünde ve arada ")" yok mu?
   bool _inSameSegment(List<_Word> words, int i, int j) =>
-      i >= 0 && words[i].segment == words[j].segment;
+      i >= 0 &&
+      words[i].segment == words[j].segment &&
+      !words.sublist(i, j).any((w) => w.closesBracket);
 
   bool _allOf(List<bool> flags, int start, int length) {
     for (var i = start; i < start + length; i++) {

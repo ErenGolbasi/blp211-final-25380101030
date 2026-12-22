@@ -518,6 +518,100 @@ void main() {
     });
   });
 
+  group('içermez: son inceleme (6c)', () {
+    void expectStatus(String text, String id, ResultStatus status) =>
+        expect(r(text, {id}).status, status, reason: text);
+
+    test('C1: yürüyüş kapanan parantezde durur', () {
+      expectStatus(
+          'İçindekiler: şeker, bitkisel yağ, emülgatör (soya kaynaklı)\nKoruyucu içermez.',
+          'soy',
+          ResultStatus.danger);
+      expectStatus(
+          'İçindekiler: şeker, kakao, aroma (süt kaynaklı)\nKatkı maddesi içermez',
+          'lactose',
+          ResultStatus.danger);
+      expectStatus(
+          'İçindekiler: un, kıvam arttırıcı (buğday kaynaklı)\nHiçbir koruyucu içermez',
+          'gluten',
+          ResultStatus.danger);
+      expectStatus(
+          'İçindekiler: şeker, jelatin (domuz kaynaklı)\nKoruyucu içermez',
+          'halal',
+          ResultStatus.danger);
+    });
+
+    test('C1: köşeli parantez ve parantezi aşan ikili ad', () {
+      expectStatus(
+          'İçindekiler: şeker, emülgatör [soya kaynaklı]\nKoruyucu içermez',
+          'soy',
+          ResultStatus.danger);
+      expectStatus('İçindekiler: şeker, aroma (süt) yağ içermez', 'lactose',
+          ResultStatus.danger);
+    });
+
+    test('C2: sözlükte de olan genel ad arkadaki ada katılmaz', () {
+      expectStatus('İçindekiler: su, şeker, sitrik asit, aroma\nKoruyucu içermez',
+          'halal', ResultStatus.caution);
+      expectStatus('İçindekiler: su, şeker, renklendirici\nKoruyucu içermez',
+          'azo_dyes', ResultStatus.caution);
+      expectStatus('Koruyucu ve renklendirici içermez.', 'azo_dyes',
+          ResultStatus.safe);
+      expectStatus(
+          'Yapay renklendirici içermez.', 'azo_dyes', ResultStatus.safe);
+    });
+
+    test('I1: ";" içindekiler listesini bitirmez', () {
+      expectStatus(
+          'İçindekiler: çikolata (şeker, kakao); süt, yumurta, koruyucu içermez',
+          'lactose',
+          ResultStatus.danger);
+      expectStatus('İçindekiler: un; şeker; süt, koruyucu içermez', 'lactose',
+          ResultStatus.danger);
+    });
+
+    test('I2: listede ikili ad iki satıra yayılmaz', () {
+      expectStatus('İçindekiler: şeker, kakao, süt\nYağ içermez', 'lactose',
+          ResultStatus.danger);
+      expectStatus('İçindekiler: şeker, süt\nÜrünümüzde bulunmaz', 'lactose',
+          ResultStatus.danger);
+    });
+
+    test('I3: yüklem ("ürünüdür") yürüyüşü durdurur', () {
+      const text = 'İçindekiler: şeker, kakao. Süt ürünüdür, gluten içermez.';
+      expectStatus(text, 'lactose', ResultStatus.danger);
+      expect(r(text, {}).freeClaims, ['gluten']);
+    });
+
+    test('I4: yarım kalan beyan yazılmaz', () {
+      for (final text in [
+        'Belirtilenler dışında katkı maddesi içermez.',
+        'Nitrit içeren katkı maddesi içermez.',
+        'Sentetik boya içermez.',
+        'Kanserojen madde içermez.',
+        'Şeker ilavesi yoktur.',
+        'Bitkisel kaynaklı aroma içermez.',
+        'Sentetik boya ve türevleri içermez.',
+      ]) {
+        expect(r(text, {}).freeClaims, isEmpty, reason: text);
+      }
+    });
+
+    test('I4: tam olan beyan yazılır', () {
+      expect(r('Süt içerir ama gluten içermez.', {}).freeClaims, ['gluten']);
+      expect(r('Bu ürün koruyucu içermez.', {}).freeClaims, ['koruyucu']);
+      expect(r('İçindekiler: şeker, kakao\nKoruyucu içermez', {}).freeClaims,
+          ['koruyucu']);
+      // Yalnız en soldaki parça yarımdır.
+      expect(r('Sentetik boya ve gluten içermez.', {}).freeClaims, ['gluten']);
+    });
+
+    test('"vit." kısaltması cümle bölmez', () {
+      expectStatus('İçindekiler: şeker, vit. süt, koruyucu içermez', 'lactose',
+          ResultStatus.danger);
+    });
+  });
+
   group('ingredientsSection', () {
     test('başlıktan öncesini atar', () {
       expect(ingredientsSection('Marka X\nİçindekiler: buğday unu, şeker'),

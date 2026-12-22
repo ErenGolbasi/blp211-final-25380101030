@@ -24,8 +24,8 @@ Durum: onaylandı (22.12.2026).
      virgül ve "ve/veya" ile ayrılan her madde "içermez" sayılır.
    - **İçindekiler listesiyle birleşmiş cümle:** yalnızca olumsuzluğa doğrudan bağlı kelimeler
      sayılır ("domuz kaynaklı hiçbir bileşen", "gluten ve laktoz"); virgülün ötesine geçilmez.
-     Genel kelimeler (katkı, madde, bileşen) ancak "kaynaklı / türevi / hiçbir" ile birlikte
-     bağ sayılır: "tereyağı katkı maddesi içermez" kırmızı kalır.
+     Genel kelimeler (katkı, madde, bileşen) ancak "kaynaklı / türevi" ile birlikte
+     bağ sayılır ("hiçbir" bağ kurmaz): "tereyağı katkı maddesi içermez" kırmızı kalır.
 3. Aynı madde listede ayrıca gerçek içerik olarak geçiyorsa o eşleşme kalır (kırmızı).
 4. Kısaltma noktaları ("bitk.", "vb.", "vs.", "min.", "max.") cümle bölmez; yoksa listenin
    devamı ayrı uyarı cümlesi sanılır.
@@ -36,10 +36,10 @@ Durum: onaylandı (22.12.2026).
 
 ## Plan yazarken netleşen (Claude'un kararı)
 Geriye yürüyüş yalnızca **tanıdığı** kelimelerden geçer: sözlük maddeleri, beyan adları (koruyucu,
-katkı, madde, trans yağ…), bağlaçlar ve "kaynaklı / türevi / hiçbir". Tanımadığı kelimede durur,
-yani o maddeler olumsuz sayılmaz (temkinli taraf). Bir sözlük maddesinden hemen sonra bağlaç,
-virgül ya da bağ kelimesi gelmeden başka bir ad geliyorsa ("tereyağı koruyucu içermez") madde
-olumsuz sayılmaz.
+katkı, madde, trans yağ…), bağlaçlar ve "kaynaklı / türevi"; "hiçbir / hiç / şekilde" atlanır ama
+bağ sayılmaz. Tanımadığı kelimede durur, yani o maddeler olumsuz sayılmaz (temkinli taraf).
+Bir sözlük maddesinden hemen sonra bağlaç, virgül ya da bağ kelimesi gelmeden başka bir ad
+geliyorsa ("tereyağı koruyucu içermez") madde olumsuz sayılmaz.
 
 ## Beklenen sonuçlar (testler)
 | Metin | Sonuç |
