@@ -52,8 +52,14 @@ class FakeTranslator implements Translator {
   /// Verilirse çeviri bu tamamlanana kadar bekler.
   final Completer<String>? gate;
 
+  /// Dil paketi kaç kez soruldu?
+  int isReadyCalls = 0;
+
   @override
-  Future<bool> isReady() async => ready;
+  Future<bool> isReady() async {
+    isReadyCalls++;
+    return ready;
+  }
 
   @override
   Future<String> toTurkish(String english) async {
@@ -309,14 +315,11 @@ void main() {
   });
 
   testWidgets('Türkçe üründe dil paketi mesajı çıkmaz', (tester) async {
-    final gate = Completer<Set<String>>();
-    ProfileStore.instance = _SlowProfileStore(gate);
-    Translator.instance = FakeTranslator(ready: false);
-    await startScan(tester);
-    expect(find.text(AppStrings.searchingProduct), findsOneWidget);
-    expect(find.text(AppStrings.downloadingTranslator), findsNothing);
-    gate.complete({'gluten'});
-    await tester.pumpAndSettle();
+    final translator = FakeTranslator(ready: false);
+    Translator.instance = translator;
+    await scan(tester);
+    // İngilizce metin yoksa dil paketi hiç sorulmaz, mesaj da yazılmaz.
+    expect(translator.isReadyCalls, 0);
     expect(find.text(AppStrings.resultDanger), findsOneWidget);
   });
 
@@ -393,14 +396,4 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
   });
-}
-
-// Profil yüklemesi bekletilir; bekleme ekranı böylece görülebilir.
-class _SlowProfileStore extends InMemoryProfileStore {
-  _SlowProfileStore(this.gate);
-
-  final Completer<Set<String>> gate;
-
-  @override
-  Future<Set<String>> load(int userId) => gate.future;
 }
