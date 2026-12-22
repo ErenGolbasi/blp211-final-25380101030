@@ -1,16 +1,20 @@
 {
   "language": "tr",
   "ingredientsMarker": "içindekiler",
-  "traceWords": ["içerebil", "eser miktar", "bulunabil", "iz miktar", "tesis", "aynı hat", "üretim hatt"],
+  "traceWords": ["içerebil", "eser miktar", "bulunabil", "iz miktar", "may contain", "traces of", "tesis", "aynı hat", "üretim hatt"],
   "negationWords": ["içermez", "içermemektedir", "içermeyen", "yoktur", "bulunmaz", "bulunmamaktadır", "kullanılmamıştır", "kullanılmaz", "kullanılmamaktadır", "ihtiva etmez", "ihtiva etmemektedir"],
   "noClaimNegations": ["içermeyen"],
   "negationSuffixes": ["siz", "sız", "suz", "süz"],
   "linkWords": ["kaynaklı", "kökenli", "türevi", "türevleri", "türevli"],
   "fillerWords": ["hiçbir", "hiç", "şekilde"],
   "claimNouns": ["koruyucu", "katkı", "madde", "bileşen", "ürün", "gıda", "renklendirici", "boya", "aroma", "tatlandırıcı", "yapay", "ilave", "hayvansal", "trans yağ", "palm yağ", "glikoz şurub"],
+  "englishNegations": ["does not contain", "do not contain", "doesnt contain", "dont contain", "contains no", "containing no", "free from", "free of", "without", "no"],
+  "englishNouns": {"derivative": "türevi", "ingredient": "", "product": "", "preservative": "koruyucu", "colour": "renklendirici", "color": "renklendirici", "colouring": "renklendirici", "coloring": "renklendirici", "additive": "katkı maddesi", "sugar": "şeker", "flavour": "aroma", "flavor": "aroma", "flavouring": "aroma", "flavoring": "aroma"},
+  "englishFillers": {"any": "", "the": "", "of": "", "kind": "", "other": "", "all": "", "added": "ilave", "artificial": "yapay", "animal": "hayvansal"},
   "sensitivities": [
     {
       "id": "gluten",
+      "english": {"wheat": "buğday", "barley": "arpa", "rye": "çavdar", "oat": "yulaf", "gluten": "gluten"},
       "description": "gluten içerir",
       "keywords": ["buğday un", "buğday", "arpa", "çavdar", "yulaf", "gluten", "irmik", "irmiğ", "bulgur", "malt", "kavılca", "seitan", "kuskus", "şehriye", "tritikale", "kamut", "spelt", "siyez", "buğday gluten"],
       "eCodes": [],
@@ -19,6 +23,8 @@
     },
     {
       "id": "lactose",
+      "english": {"milk": "süt", "lactose": "laktoz", "butter": "tereyağı", "cheese": "peynir", "cream": "krema", "whey": "peynir altı suyu", "casein": "kazein", "yogurt": "yoğurt", "yoghurt": "yoğurt"},
+      "englishExceptions": ["coconut milk", "almond milk", "soy milk", "soya milk", "oat milk", "rice milk", "cocoa butter", "peanut butter", "shea butter", "cream of tartar"],
       "description": "süt/laktoz kaynağıdır",
       "keywords": ["süt", "laktoz", "peynir altı suyu", "peynir", "yoğurt", "yoğurd", "krema", "tereyağ", "kaymak", "kaymağ", "kazein", "whey", "kefir", "ayran", "laktalbümin", "laktoglobülin", "süt protein", "süt yağ", "süt ürün"],
       "eCodes": [],
@@ -27,6 +33,7 @@
     },
     {
       "id": "egg",
+      "english": {"egg": "yumurta"},
       "description": "yumurta içerir",
       "keywords": ["yumurta", "albümin", "ovalbümin", "ovomukoid", "lizozim", "mayonez"],
       "eCodes": ["e1105"],
@@ -35,22 +42,25 @@
     },
     {
       "id": "peanut",
+      "english": {"peanut": "yer fıstığı", "groundnut": "yer fıstığı"},
       "description": "yer fıstığı içerir",
-      "keywords": ["yer fıstık", "yer fıstığ", "yerfıstık", "yerfıstığ", "araşid", "arachis", "peanut"],
+      "keywords": ["yer fıstık", "yer fıstığ", "yerfıstık", "yerfıstığ", "araşid", "arachis"],
       "eCodes": [],
       "suspicious": ["fıstık", "fıstığ"],
       "exceptions": []
     },
     {
       "id": "tree_nuts",
+      "english": {"nut": "sert kabuklu yemiş", "hazelnut": "fındık", "almond": "badem", "walnut": "ceviz", "cashew": "kaju", "pistachio": "antep fıstığı", "pecan": "pikan"},
       "description": "ağaç kuruyemişi içerir",
-      "keywords": ["fındık", "fındığ", "ceviz", "badem", "antep fıstık", "antep fıstığ", "kaju", "pekan", "pikan", "makadamya", "macadamia", "sert kabuklu", "pistachio"],
+      "keywords": ["fındık", "fındığ", "ceviz", "badem", "antep fıstık", "antep fıstığ", "kaju", "pekan", "pikan", "makadamya", "macadamia", "sert kabuklu"],
       "eCodes": [],
       "suspicious": ["fıstık", "fıstığ", "kestane", "pralin", "nugat", "nugad", "gianduja"],
       "exceptions": ["hindistan cevizi", "su kestane", "deniz kestane"]
     },
     {
       "id": "soy",
+      "english": {"soy": "soya", "soya": "soya", "soybean": "soya"},
       "description": "soya içerir",
       "keywords": ["soya", "soja", "edamame", "tofu", "tempeh", "miso", "soya lesitin"],
       "eCodes": [],
@@ -59,6 +69,7 @@
     },
     {
       "id": "sesame",
+      "english": {"sesame": "susam"},
       "description": "susam içerir",
       "keywords": ["susam", "tahin"],
       "eCodes": [],
@@ -67,6 +78,7 @@
     },
     {
       "id": "fish_shellfish",
+      "english": {"fish": "balık", "shellfish": "kabuklu deniz ürünü", "crustacean": "kabuklu", "mollusc": "yumuşakça", "mollusk": "yumuşakça", "shrimp": "karides", "crab": "yengeç", "lobster": "ıstakoz", "mussel": "midye", "oyster": "istiridye", "squid": "kalamar", "anchovy": "hamsi", "tuna": "ton balığı", "salmon": "somon"},
       "description": "balık, kabuklu veya yumuşakça içerir",
       "keywords": ["balık", "balığ", "ançüez", "hamsi", "somon", "sardalya", "uskumru", "morina", "levrek", "levreğ", "çipura", "karides", "yengeç", "yengec", "midye", "istiridye", "kalamar", "ahtapot", "ahtapod", "ıstakoz", "kerevit", "kerevid", "surimi", "kabuklu deniz", "kabuklular", "deniz ürün", "yumuşakça", "salyangoz", "deniz tarağ", "lobster"],
       "eCodes": [],
@@ -75,14 +87,16 @@
     },
     {
       "id": "mustard_celery",
+      "english": {"mustard": "hardal", "celery": "kereviz"},
       "description": "hardal veya kereviz içerir",
-      "keywords": ["hardal", "kereviz", "mustard", "celery"],
+      "keywords": ["hardal", "kereviz"],
       "eCodes": [],
       "suspicious": ["köri", "worcester"],
       "exceptions": []
     },
     {
       "id": "sulfite",
+      "english": {"sulphite": "sülfit", "sulfite": "sülfit", "sulphur dioxide": "kükürt dioksit", "sulfur dioxide": "kükürt dioksit"},
       "description": "sülfit içerir",
       "keywords": ["sülfit", "sulfit", "metabisülfit", "bisülfit", "disülfit", "kükürt dioksit", "sülfür dioksit"],
       "eCodes": ["e220", "e221", "e222", "e223", "e224", "e225", "e226", "e227", "e228"],
@@ -91,6 +105,8 @@
     },
     {
       "id": "vegan",
+      "english": {"milk": "süt", "lactose": "laktoz", "butter": "tereyağı", "cheese": "peynir", "cream": "krema", "whey": "peynir altı suyu", "casein": "kazein", "yogurt": "yoğurt", "yoghurt": "yoğurt", "gelatin": "jelatin", "gelatine": "jelatin", "meat": "et", "pork": "domuz", "beef": "sığır eti", "chicken": "tavuk", "fish": "balık", "lard": "domuz yağı", "carmine": "karmin", "egg": "yumurta", "honey": "bal", "shellac": "şellak"},
+      "englishExceptions": ["coconut milk", "almond milk", "soy milk", "soya milk", "oat milk", "rice milk", "cocoa butter", "peanut butter", "shea butter", "cream of tartar"],
       "description": "hayvansal kaynaklıdır",
       "keywords": ["süt", "yumurta", "bal", "peynir", "yoğurt", "yoğurd", "tereyağ", "krema", "kaymak", "kaymağ", "kazein", "whey", "laktoz", "jelatin", "kolajen", "karmin", "şellak", "şellağ", "lanolin", "balmumu", "arı sütü", "dana", "tavuk", "tavuğ", "sığır", "kuzu", "hindi", "domuz", "jambon", "sucuk", "sucuğ", "sosis", "salam", "pastırma", "balık", "balığ", "karides", "midye", "kalamar", "ahtapot", "ahtapod", "ançüez", "hamsi", "somon", "et suyu", "et özü", "et tozu", "domuz yağ", "domuz et", "domuz ürün", "süt protein", "süt yağ", "süt ürün"],
       "eCodes": ["e120", "e441", "e542", "e901", "e904", "e913", "e966"],
@@ -99,6 +115,7 @@
     },
     {
       "id": "vegetarian",
+      "english": {"gelatin": "jelatin", "gelatine": "jelatin", "meat": "et", "pork": "domuz", "beef": "sığır eti", "chicken": "tavuk", "fish": "balık", "lard": "domuz yağı", "carmine": "karmin"},
       "description": "et veya balık kaynaklıdır",
       "keywords": ["dana", "tavuk", "tavuğ", "sığır", "kuzu", "hindi", "domuz yağ", "domuz", "jambon", "sucuk", "sucuğ", "sosis", "salam", "pastırma", "balık", "balığ", "karides", "midye", "kalamar", "ahtapot", "ahtapod", "ançüez", "hamsi", "somon", "jelatin", "kolajen", "et suyu", "et özü", "et tozu", "domuz et", "domuz ürün"],
       "eCodes": ["e120", "e441", "e542"],
@@ -107,8 +124,10 @@
     },
     {
       "id": "halal",
+      "english": {"pork": "domuz", "bacon": "domuz pastırması", "lard": "domuz yağı", "alcohol": "alkol", "wine": "şarap", "beer": "bira", "liquor": "likör"},
+      "englishSuspicious": {"gelatin": "jelatin", "gelatine": "jelatin"},
       "description": "helal değildir",
-      "keywords": ["domuz jelatin", "domuz yağ", "domuz", "jambon", "bacon", "pork", "alkol", "şarap", "şarab", "bira", "viski", "votka", "likör", "konyak", "konyağ", "brendi", "rakı", "domuz et", "domuz ürün"],
+      "keywords": ["domuz jelatin", "domuz yağ", "domuz", "jambon", "alkol", "şarap", "şarab", "bira", "viski", "votka", "likör", "konyak", "konyağ", "brendi", "rakı", "domuz et", "domuz ürün"],
       "eCodes": [],
       "suspicious": ["jelatin", "e441", "e471", "e472", "e120", "aroma", "peynir mayası", "pepsin"],
       "exceptions": []

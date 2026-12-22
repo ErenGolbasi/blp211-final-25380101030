@@ -11,11 +11,29 @@ abstract class UserStore {
     required String passwordHash,
     required String salt,
   });
+
+  /// Açık oturumu kaydeder; null verilirse oturum silinir. Şifre saklanmaz.
+  Future<void> saveSession(int? userId);
+
+  /// Açık oturumun kullanıcısı; oturum yoksa null.
+  Future<StoredUser?> findSessionUser();
 }
 
 /// Testlerde kullanılan, veritabanı gerektirmeyen depo.
 class InMemoryUserStore implements UserStore {
   final List<StoredUser> _users = [];
+  int? _sessionUserId;
+
+  @override
+  Future<void> saveSession(int? userId) async => _sessionUserId = userId;
+
+  @override
+  Future<StoredUser?> findSessionUser() async {
+    for (final user in _users) {
+      if (user.id == _sessionUserId) return user;
+    }
+    return null;
+  }
 
   @override
   Future<StoredUser?> findByUsername(String normalizedUsername) async {

@@ -17,9 +17,13 @@ class DatabaseService {
     final path = p.join(await getDatabasesPath(), 'okibi.db');
     return openDatabase(
       path,
-      version: 1,
+      version: 2, // 2: session tablosu (oturumu hatırlama)
       // Yabancı anahtar (ON DELETE CASCADE) için gerekli.
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
+      // Eski sürümden güncelleyen telefonda yalnızca yeni tablo eklenir; hesaplar kalır.
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) await _createSessionTable(db);
+      },
       onCreate: (db, version) async {
         await db.execute('''
 CREATE TABLE users(
@@ -46,7 +50,17 @@ CREATE TABLE scans(
   findings TEXT NOT NULL,
   analyzed_text TEXT
 )''');
+        await _createSessionTable(db);
       },
     );
+  }
+
+  // Açık oturum: en fazla bir satır, yalnızca kullanıcının numarası (şifre yok).
+  Future<void> _createSessionTable(Database db) {
+    return db.execute('''
+CREATE TABLE session(
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE
+)''');
   }
 }

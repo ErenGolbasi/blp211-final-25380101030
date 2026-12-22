@@ -645,4 +645,85 @@ void main() {
       expect(r(section!, {'lactose'}).status, ResultStatus.safe);
     });
   });
+
+  group('İngilizce beyanlar ve alerjen adları', () {
+    void expectStatus(String text, Set<String> ids, ResultStatus status) =>
+        expect(r(text, ids).status, status, reason: text);
+
+    test('"içermez" beyanları kırmızı yapmaz', () {
+      for (final text in [
+        "Doesn't contain any pork derivatives.",
+        "DOESN'T CONTAIN ANY PORK DERIVATIVES.",
+        'doesnt contain any pork derivatives',
+        'Does not contain pork or alcohol.',
+        'Contains no pork, alcohol, gelatin.',
+        'This product is pork free and alcohol-free.',
+        'İçindekiler: şeker, kakao, domuz kaynaklı bileşen içermez\n'
+            "Doesn't contain any pork derivatives",
+      ]) {
+        expectStatus(text, {'halal'}, ResultStatus.safe);
+      }
+      expectStatus(
+          'This product is gluten free.', {'gluten'}, ResultStatus.safe);
+      expectStatus('Free from milk and egg.', {'lactose', 'egg'},
+          ResultStatus.safe);
+    });
+
+    test('beyanlar Türkçeye çevrilerek listelenir', () {
+      expect(r('Does not contain pork, alcohol or gelatin.', {}).freeClaims,
+          ['domuz', 'alkol', 'jelatin']);
+      expect(r("Doesn't contain any pork derivatives.", {}).freeClaims,
+          ['domuz türevi']);
+      expect(
+          r('Contains no artificial colours or preservatives.', {}).freeClaims,
+          ['yapay renklendirici', 'koruyucu']);
+      expect(r('Recipe with no added sugar.', {}).freeClaims, ['ilave şeker']);
+    });
+
+    test('İngilizce alerjen adları bulunur ve çevirisiyle yazılır', () {
+      final res = r('Contains: milk, sugar, salt.', {'lactose'});
+      expect(res.status, ResultStatus.danger);
+      expect(res.findings, [
+        const Finding('lactose', FindingKind.definite, 'milk (süt)'),
+      ]);
+      expectStatus('MILK POWDER, SUGAR, SALT', {'lactose'}, ResultStatus.danger);
+      expectStatus('Roasted peanuts, salt.', {'peanut'}, ResultStatus.danger);
+      expectStatus('Wheat flour, salt, water.', {'gluten'}, ResultStatus.danger);
+      expectStatus('Contains gelatin and sugar.', {'halal'},
+          ResultStatus.caution);
+    });
+
+    test('emin olunamayan yerde beyan sayılmaz', () {
+      expectStatus('Contains no preservatives, milk, sugar, wheat flour.',
+          {'lactose'}, ResultStatus.danger);
+      expectStatus('Contains no preservatives milk powder.', {'lactose'},
+          ResultStatus.danger);
+      expectStatus('Contains no alcohol\nmilk chocolate', {'lactose'},
+          ResultStatus.danger);
+      expectStatus('Does not contain pork. Contains milk.', {'lactose'},
+          ResultStatus.danger);
+      // İngilizce beyan Türkçe maddeyi silmez.
+      expectStatus('İçindekiler: contains no alcohol süt, şeker', {'lactose'},
+          ResultStatus.danger);
+      expectStatus('Chocolate milk free range eggs', {'lactose'},
+          ResultStatus.danger);
+    });
+
+    test('benzer görünen adlar alerjen sayılmaz', () {
+      expectStatus('Coconut milk, sugar, salt.', {'lactose'}, ResultStatus.safe);
+      expectStatus('Peanut butter, sugar, salt.', {'lactose'},
+          ResultStatus.safe);
+      expectStatus('Nutmeg, salt, pepper.', {'tree_nuts'}, ResultStatus.safe);
+      expectStatus(
+          'Sugar, cream of tartar, salt.', {'lactose'}, ResultStatus.safe);
+      expectStatus('Soyulmuş domates, tuz, su.', {'soy'}, ResultStatus.safe);
+    });
+
+    test('"may contain" sarı', () {
+      final res = r('Sugar, salt. May contain milk.', {'lactose'});
+      expect(res.status, ResultStatus.caution);
+      expect(res.findings.single.kind, FindingKind.trace);
+    });
+  });
 }
+

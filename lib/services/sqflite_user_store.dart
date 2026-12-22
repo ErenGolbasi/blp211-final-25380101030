@@ -15,14 +15,40 @@ class SqfliteUserStore implements UserStore {
       whereArgs: [normalizedUsername],
       limit: 1,
     );
-    if (rows.isEmpty) return null;
-    final row = rows.first;
+    return rows.isEmpty ? null : _fromRow(rows.first);
+  }
+
+  // Tablo satırını nesneye çevirir.
+  StoredUser _fromRow(Map<String, Object?> row) {
     return StoredUser(
       id: row['id'] as int,
       username: row['username'] as String,
       passwordHash: row['password_hash'] as String,
       salt: row['salt'] as String,
     );
+  }
+
+  @override
+  Future<void> saveSession(int? userId) async {
+    final db = await DatabaseService.instance.database;
+    if (userId == null) {
+      await db.delete('session');
+      return;
+    }
+    // Tabloda tek satır vardır (id = 1); yeni giriş eskisinin yerine yazılır.
+    await db.insert('session', {
+      'id': 1,
+      'user_id': userId,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  @override
+  Future<StoredUser?> findSessionUser() async {
+    final db = await DatabaseService.instance.database;
+    final rows = await db.rawQuery(
+      'SELECT users.* FROM session JOIN users ON users.id = session.user_id',
+    );
+    return rows.isEmpty ? null : _fromRow(rows.first);
   }
 
   @override

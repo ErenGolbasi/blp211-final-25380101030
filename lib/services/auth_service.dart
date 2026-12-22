@@ -57,10 +57,21 @@ class AuthService {
       return null;
     }
     _currentUser = User(id: stored.id, username: stored.username);
+    // Uygulama yeniden açılınca şifre sorulmasın diye oturum kaydedilir.
+    await _store.saveSession(stored.id);
     return _currentUser;
   }
 
-  void logout() {
+  /// Açılışta çağrılır: önceki oturum açık kaldıysa kullanıcıyı geri getirir.
+  Future<User?> restoreSession() async {
+    final stored = await _store.findSessionUser();
+    if (stored == null) return null;
+    _currentUser = User(id: stored.id, username: stored.username);
+    return _currentUser;
+  }
+
+  Future<void> logout() async {
     _currentUser = null;
+    await _store.saveSession(null);
   }
 }

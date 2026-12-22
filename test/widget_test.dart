@@ -12,6 +12,16 @@ import 'package:okibi/services/user_store.dart';
 // Her işlemde hata fırlatan sahte depo (veritabanı bozulmasını taklit eder).
 class ThrowingUserStore implements UserStore {
   @override
+  Future<void> saveSession(int? userId) async {
+    throw Exception('veritabanı hatası');
+  }
+
+  @override
+  Future<StoredUser?> findSessionUser() async {
+    throw Exception('veritabanı hatası');
+  }
+
+  @override
   Future<StoredUser?> findByUsername(String normalizedUsername) async {
     throw Exception('veritabanı hatası');
   }
@@ -41,6 +51,16 @@ void main() {
 
     expect(find.text(AppStrings.login), findsOneWidget);
     expect(find.text('Okibi · Tema demosu'), findsNothing);
+  });
+
+  testWidgets('oturum açıksa Giriş ekranı atlanır', (tester) async {
+    await AuthService.instance.register('test1', 'Test1234', 'Test1234');
+    await AuthService.instance.login('test1', 'Test1234');
+
+    await tester.pumpWidget(const MyApp(startLoggedIn: true));
+
+    expect(find.byType(MainShell), findsOneWidget);
+    expect(find.text(AppStrings.login), findsNothing);
   });
 
   testWidgets('boş giriş hata gösterir', (tester) async {

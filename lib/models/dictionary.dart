@@ -11,6 +11,9 @@ class SensitivityRule {
     required this.eCodes,
     required this.suspicious,
     required this.exceptions,
+    this.english = const {},
+    this.englishSuspicious = const {},
+    this.englishExceptions = const [],
   });
 
   /// Kararlı kimlik (AppStrings.sensitivities ile aynı), ör. "gluten".
@@ -31,6 +34,15 @@ class SensitivityRule {
   /// Bu kelimelerle başlayan metin kelimeleri eşleşme sayılmaz.
   final List<String> exceptions;
 
+  /// İngilizce adlar → Türkçe karşılığı. Tam kelime eşleşir (kelime başı değil).
+  final Map<String, String> english;
+
+  /// Kaynağı belirsiz İngilizce adlar → Türkçe karşılığı (sarı uyarı).
+  final Map<String, String> englishSuspicious;
+
+  /// Alerjen sayılmayan İngilizce ifadeler, ör. "coconut milk".
+  final List<String> englishExceptions;
+
   factory SensitivityRule.fromJson(Map<String, dynamic> json) {
     return SensitivityRule(
       id: json['id'] as String,
@@ -39,6 +51,9 @@ class SensitivityRule {
       eCodes: _stringList(json['eCodes']),
       suspicious: _stringList(json['suspicious']),
       exceptions: _stringList(json['exceptions']),
+      english: _stringMap(json['english']),
+      englishSuspicious: _stringMap(json['englishSuspicious']),
+      englishExceptions: _stringList(json['englishExceptions']),
     );
   }
 }
@@ -56,6 +71,9 @@ class Dictionary {
     required this.fillerWords,
     required this.claimNouns,
     required this.sensitivities,
+    this.englishNegations = const [],
+    this.englishNouns = const {},
+    this.englishFillers = const {},
   });
 
   final String language;
@@ -86,6 +104,15 @@ class Dictionary {
 
   final List<SensitivityRule> sensitivities;
 
+  /// "does not contain" gibi İngilizce olumsuzluk ifadeleri.
+  final List<String> englishNegations;
+
+  /// Beyanda geçen İngilizce genel adlar → Türkçesi ("preservative": "koruyucu").
+  final Map<String, String> englishNouns;
+
+  /// Beyanda araya giren İngilizce sözcükler → Türkçesi (çoğu boş).
+  final Map<String, String> englishFillers;
+
   factory Dictionary.fromJson(Map<String, dynamic> json) {
     final rules = (json['sensitivities'] as List)
         .map((e) => SensitivityRule.fromJson(e as Map<String, dynamic>))
@@ -94,6 +121,9 @@ class Dictionary {
       language: json['language'] as String,
       ingredientsMarker: json['ingredientsMarker'] as String,
       traceWords: _stringList(json['traceWords']),
+      englishNegations: _stringList(json['englishNegations']),
+      englishNouns: _stringMap(json['englishNouns']),
+      englishFillers: _stringMap(json['englishFillers']),
       negationWords: _stringList(json['negationWords']),
       noClaimNegations: _stringList(json['noClaimNegations']),
       negationSuffixes: _stringList(json['negationSuffixes']),
@@ -115,3 +145,6 @@ List<String> _stringList(Object? value) {
   if (value == null) return const [];
   return (value as List).map((e) => e as String).toList();
 }
+
+Map<String, String> _stringMap(Object? value) =>
+    (value as Map<String, dynamic>?)?.cast<String, String>() ?? const {};

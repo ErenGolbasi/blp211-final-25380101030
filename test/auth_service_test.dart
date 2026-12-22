@@ -64,4 +64,37 @@ void main() {
     auth.logout();
     expect(auth.currentUser, isNull);
   });
+
+  group('oturum hatırlama', () {
+    late InMemoryUserStore store;
+
+    setUp(() async {
+      store = InMemoryUserStore();
+      auth = AuthService(store);
+      await auth.register('test1', 'Test1234', 'Test1234');
+    });
+
+    test('giriş yapılan oturum yeniden açılışta geri gelir', () async {
+      await auth.login('test1', 'Test1234');
+
+      final reopened = AuthService(store); // uygulama kapanıp açıldı
+      final user = await reopened.restoreSession();
+
+      expect(user?.username, 'test1');
+      expect(reopened.currentUser?.id, user?.id);
+    });
+
+    test('çıkış yapılınca oturum geri gelmez', () async {
+      await auth.login('test1', 'Test1234');
+      await auth.logout();
+
+      expect(await AuthService(store).restoreSession(), isNull);
+    });
+
+    test('yanlış şifre oturum açmaz', () async {
+      await auth.login('test1', 'yanlis123');
+
+      expect(await AuthService(store).restoreSession(), isNull);
+    });
+  });
 }

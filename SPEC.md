@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.3 |
+| Sürüm | 1.4 |
 | Tarih | 22.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -32,7 +32,7 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 ### 2.3 Kapsam dışı
 
 - Bu sürümde yapay zeka ve tahmin yok; sonuç yalnızca sözlük ve kural eşleştirmesiyle bulunur.
-- Yabancı dil ve yurt dışı ürünleri yok; yalnızca Türkiye'de satılan ürünler ve Türkçe etiketler desteklenir.
+- Yurt dışı ürünleri yok; yalnızca Türkiye'de satılan ürünler ve Türkçe etiketler desteklenir. Bu etiketlerdeki İngilizce "içermez" beyanları ve yaygın alerjen adları sözlükle tanınıp Türkçe karşılığıyla gösterilir; tam metin çevirisi yapılmaz.
 - Tıbbi tavsiye ve teşhis yok; uygulama sadece bilgilendirir.
 - Bildirim ve hatırlatma yok.
 - Okunan etiket metni elle düzeltilmez.
@@ -52,6 +52,8 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 | Barkod okuma | Sekmelerin üstünde tam ekran açılır; kamera görüntüsü ve barkod çerçevesi | Sonuç; ürün bulunamazsa Ana kabuk |
 | Sonuç | Sekmelerin üstünde tam ekran açılır; renkli durum, riskli maddeler ve nedenleri, etiketin "içermez" dediği maddeler ("Etikete göre içermiyor" başlığı altında), "Ambalajı kendiniz de kontrol edin" uyarısı | Geri ile önceki ekran (Ana sayfa veya Geçmiş) |
 | Geçmiş (sekme) | Tarama satırları (tarih, ürün, renk) | Sonuç |
+
+Açılışta önceki oturum açık kaldıysa Giriş atlanır ve Ana kabuk açılır; "Çıkış" oturumu kapatır. Telefonda yalnızca hesabın numarası saklanır, şifre saklanmaz.
 
 Akış: Giriş ↔ Hesap oluştur; Giriş → Ana kabuk; Ana kabuk içinde Ana sayfa | Geçmiş | Profil sekmeleri arasında alt çubukla geçilir; Ana sayfa → (Etiket tara | Barkod okuma) → Sonuç → geri → Ana sayfa; Geçmiş → Sonuç → geri → Geçmiş; Çıkış (üst şeritte solda) → Giriş
 
@@ -86,6 +88,7 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 - Bu belgede yazmayan özellik eklenmeyecek.
 - Değişken ve sınıf adlarının dili: İngilizce.
 - Renk kuralı: kırmızı = hassasiyetle kesin eşleşme; sarı = "içerebilir" ifadesi, şüpheli madde ya da okunamayan metin; yeşil = eşleşme yok. Aynı metin her zaman aynı sonucu verir.
+- İngilizce beyanlar ("does not contain", "contains no", "free from", "… free") kırmızı yapmaz, "may contain" sarıdır. Yalnızca bilinen İngilizce kelimeler değerlendirilir.
 - "… içermez" beyanları kırmızı yapmaz; emin olunamazsa beyan sayılmaz. Beyan yalnızca uygulamanın tanıdığı kelimeler için algılanır. Aynı madde listede ayrıca gerçek içerik olarak geçiyorsa yine kırmızı olur. Listelenen beyan üreticinindir, uygulama doğrulamaz; listenin gösterilmesi rengi değiştirmez.
 - Etiket fotoğrafında "İçindekiler" başlığı (OCR hatalarına toleranslı) bulunamazsa analiz yapılmaz ve renk gösterilmez; kullanıcıya yalnızca o bölümü çekmesi söylenir. Bulunursa yalnızca başlıktan sonraki metin değerlendirilir. Barkod (Open Food Facts) metni bu kurala tabi değildir.
 - İnternet yalnızca barkod sorgusu için kullanılır; diğer her şey çevrimdışı çalışır.
@@ -96,7 +99,7 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 | No | Özellik | Adım | Beklenen sonuç |
 
 | K1 | Hesap | "Hesap oluştur"da kullanıcı adı "test1", şifre "Test1234" ile kaydet; önce yanlış şifreyle, sonra doğru şifreyle giriş yap | Yanlış şifrede hata uyarısı çıkar; doğrusunda Ana sayfa açılır |
-| K2 | Profil | Profil'de "Gluten" ve "Vegan"ı işaretle, "Kaydet"e dokun; uygulamayı tamamen kapat, aç, giriş yap, Profil'e gir | İki seçenek de işaretli durur |
+| K2 | Profil | Profil'de "Gluten" ve "Vegan"ı işaretle, "Kaydet"e dokun; uygulamayı tamamen kapat, aç (oturum hatırlanır, şifre sorulmaz), Profil'e gir | İki seçenek de işaretli durur |
 | K3 | Etiket tarama | "Etiket tara"ya dokun; içindekilerinde "buğday unu" yazan bir ürünün etiketini çek | Sonuç kırmızı olur; "buğday unu" ve gluten nedeni görünür |
 | K4 | Barkod | "Barkod okut"a dokun; Open Food Facts'te kayıtlı bir ürünün barkodunu (örn. 8690504158912) okut | Ürünün içindekileri değerlendirilir ve sonuç rengi görünür |
 | K5 | Barkod bulunamadı | İnterneti kapat, "Barkod okut"a dokun, herhangi bir barkod okut | "Ürün bulunamadı, etiketi fotoğraflayın" yazar, uygulama kapanmaz |
@@ -120,3 +123,4 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 | 1.1 | 16.12.2026 | Ana ekran alt sekme çubuklu yapıya geçti; Profil ve Geçmiş sekme oldu; Çıkış üst şeridin solunda; Profil'de Kaydet bildirim gösterir; hesap kuralları netleşti | Kullanıcı tercihi, daha modern gezinme |
 | 1.2 | 21.12.2026 | Etiket tarama uygulama içi kamerayla yapılır (camera paketi eklendi; image_picker yalnızca galeri için); "İçindekiler" başlığı yoksa analiz yapılmaz, varsa yalnızca o bölüm değerlendirilir | Telefonda alakasız yazılar yanlışlıkla yeşil çıkıyordu; kullanıcı arayüze uygun kamera istedi |
 | 1.3 | 22.12.2026 | "… içermez" beyanları cümle olarak analiz edilir ve kırmızı yapmaz; Sonuç ekranında "Etikete göre içermiyor" listesi eklendi | "Domuz kaynaklı bileşen içermez" yazan paket yanlışlıkla kırmızıydı |
+| 1.4 | 22.12.2026 | Oturum hatırlanır (Çıkış'a kadar şifre sorulmaz); etiketteki İngilizce "içermez" beyanları ve yaygın alerjen adları tanınır | "Doesn't contain any pork derivatives" yazan paket yanlışlıkla uygun değil çıkıyordu; kullanıcı her açılışta şifre girmek istemedi |

@@ -65,6 +65,8 @@ final RegExp _token = RegExp(
     '${_sentenceBreak.pattern}');
 // "gluten ve laktoz içermez", "ne domuz ne de alkol" gibi sayımlarda bağlaçlar.
 const _connectors = {'ve', 'veya', 'ile', 'ya', 'da', 'de', 'ne'};
+// İngilizce sayımlarda bağlaçlar.
+const _englishConnectors = {'and', 'or', 'nor'};
 // "Süt içerir ama gluten içermez": bu kelimeden sonraki beyan yarım değildir.
 const _contrastWords = {'ama', 'ancak', 'fakat'};
 // "ürünüdür", "maddesidir" gibi yüklemler (harfsiz kelimede).
@@ -99,10 +101,18 @@ enum _Step {
 
 /// Sözlükten gelen aranacak bir ifade.
 class _Phrase {
-  const _Phrase(this.words, this.kind, this.isCode);
+  const _Phrase(this.words, this.kind, this.isCode, [this.translation]);
   final List<String> words; // harfsiz kelimeler
   final FindingKind kind; // definite veya suspicious
   final bool isCode; // E kodu mu (tam kod eşleşmesi)
+  final String? translation; // yalnız İngilizce adlarda: Türkçe karşılığı
+  bool get isEnglish => translation != null;
+
+  /// Bulguda görünen İngilizce ad: "milk (süt)".
+  String get englishLabel {
+    final name = words.join(' ');
+    return name == translation ? name : '$name ($translation)';
+  }
 }
 
 /// Bir ifadenin metindeki eşleşmesi.
@@ -128,9 +138,15 @@ class Analyzer {
             .toSet(),
         _negationSuffixes = dictionary.negationSuffixes
             .map((w) => foldTurkish(turkishLower(w)))
-            .toList() {
+            .toList(),
+        _englishNegations =
+            dictionary.englishNegations.map(_splitFolded).toList() {
     // Olumsuzluk sayımında başka hassasiyetlerin ifadeleri de tanınsın diye hepsi toplanır.
-    _allPhrases = [for (final rule in dictionary.sensitivities) ..._phrasesOf(rule)];
+    final all = [
+      for (final rule in dictionary.sensitivities) ..._phrasesOf(rule),
+    ];
+    _allPhrases = all.where((p) => !p.isEnglish).toList();
+    _englishItems = all.where((p) => p.isEnglish).toList();
   }
 
   final Dictionary dictionary;
@@ -141,7 +157,9 @@ class Analyzer {
   final Set<String> _fillerWords;
   final List<List<String>> _claimNouns;
   final List<String> _negationSuffixes;
+  final List<List<String>> _englishNegations;
   late final List<_Phrase> _allPhrases;
+  late final List<_Phrase> _englishItems;
 
   AnalysisResult analyze(String text, Set<String> selectedIds) {
     final listSentences = <int>{}; // içindekiler listesi olan cümleler
@@ -151,6 +169,7 @@ class Analyzer {
     final negated = List<bool>.filled(words.length, false);
     final freeClaims = <String>[];
     _readNegations(words, listSentences, negated, freeClaims);
+    _readEnglishNegations(words, negated, freeClaims);
 
     final findings = <Finding>[];
     for (final rule in dictionary.sensitivities) {
@@ -181,6 +200,8 @@ class Analyzer {
   /// Küçük harf, "E 471"/"E-471" → "e471". Satır sonları kalır (satır numarası için).
   String _prepare(String text) {
     var t = turkishLower(text).replaceAll(RegExp(r'[\r\t]'), ' ');
+    // "doesn't" → "does not": kesme işareti kelimeyi ikiye bölmesin.
+    t = t.replaceAll(RegExp(r"n['’‘`´]t\b"), ' not');
     t = t.replaceAllMapped(_eCodeInText, (m) => 'e${m[1]}');
     return t.replaceAll(RegExp(r' +'), ' ').trim();
   }
@@ -430,6 +451,196 @@ class Analyzer {
   bool _isLinkOrFiller(_Word w) =>
       _linkWords.contains(w.folded) || _fillerWords.contains(w.folded);
 
+  // ---- İngilizce beyanlar ----
+  // Türkçenin tersine maddeler olumsuzluktan SONRA gelir ("does not contain pork")
+  // ya da "free"den hemen önce ("pork free"). Yalnızca bilinen İngilizce kelimelerden
+  // geçilir; böylece bir İngilizce cümle Türkçe içindekileri asla silmez.
+
+  void _readEnglishNegations(
+      List<_Word> words, List<bool> negated, List<String> claims) {
+    for (var i = 0; i < words.length; i++) {
+      final int from;
+      final int to;
+      final length = _englishNegationLengthAt(words, i);
+      if (length > 0) {
+        from = i + length;
+        to = _englishClaimEnd(words, from);
+      } else if (_isFreeSuffix(words, i)) {
+        from = _englishClaimStart(words, i);
+        to = i;
+      } else {
+        continue;
+      }
+      if (to <= from) continue;
+      _mark(negated, from, to - from);
+      _addEnglishClaims(words.sublist(from, to), claims);
+    }
+  }
+
+  int _englishNegationLengthAt(List<_Word> words, int i) {
+    var longest = 0;
+    for (final negation in _englishNegations) {
+      if (negation.length > longest && _isExactlyAt(negation, words, i)) {
+        longest = negation.length;
+      }
+    }
+    return longest;
+  }
+
+  /// "pork free": "free from / of" ileri bakar, "free range" beyan değildir.
+  bool _isFreeSuffix(List<_Word> words, int i) {
+    if (words[i].folded != 'free') return false;
+    if (i + 1 >= words.length) return true;
+    return !const {'from', 'of', 'range'}.contains(words[i + 1].folded);
+  }
+
+  /// [from]'dan ileri yürür; beyanın bittiği sırayı döndürür (o kelime dahil değil).
+  int _englishClaimEnd(List<_Word> words, int from) {
+    var j = from;
+    var end = from; // son geçilen madde ya da adın hemen sonrası
+    var afterName = false; // az önce bir madde/ad geçildi, arada bağlaç yok
+    while (j < words.length) {
+      final word = words[j];
+      if (word.sentence != words[from - 1].sentence) break;
+      if (j > from) {
+        if (words[j - 1].closesBracket) break;
+        if (word.segment != words[j - 1].segment) afterName = false;
+      }
+      if (_englishConnectors.contains(word.folded) ||
+          dictionary.englishFillers.containsKey(word.folded)) {
+        afterName = false;
+        j++;
+        continue;
+      }
+      final noun = _englishNoun(word) != null;
+      final item = _englishItemAt(words, j);
+      if (noun) {
+        j++; // "pork derivatives": genel ad maddenin hemen ardından gelebilir
+      } else if (item != null && !afterName) {
+        j += item.words.length;
+      } else {
+        break;
+      }
+      end = j;
+      afterName = true;
+    }
+    final reachedEnd = j >= words.length ||
+        words[j].sentence != words[from - 1].sentence ||
+        _englishNegationLengthAt(words, j) > 0;
+    if (reachedEnd) return end;
+    // Tanınmayan bir kelimede kaldıysa virgülün ötesine güvenilmez.
+    for (var k = from; k < end; k++) {
+      if (words[k].segment != words[from].segment) return k;
+    }
+    return end;
+  }
+
+  /// "free"den geriye yürür: "gluten and lactose free".
+  int _englishClaimStart(List<_Word> words, int free) {
+    var start = free;
+    var needConnector = false;
+    while (start > 0) {
+      final word = words[start - 1];
+      if (word.sentence != words[free].sentence ||
+          word.segment != words[free].segment ||
+          word.closesBracket) {
+        break;
+      }
+      if (_englishConnectors.contains(word.folded)) {
+        needConnector = false;
+        start--;
+        continue;
+      }
+      if (needConnector) break; // "milk gluten free": süt beyana girmez
+      var length = _englishNoun(word) != null ? 1 : 0;
+      for (final item in _englishItems) {
+        final n = item.words.length;
+        if (n > length && _englishAt(item.words, words, start - n)) length = n;
+      }
+      if (length == 0) break;
+      start -= length;
+      needConnector = true;
+    }
+    return start;
+  }
+
+  /// Sözlükteki İngilizce genel adın Türkçesi; değilse null.
+  String? _englishNoun(_Word w) {
+    for (final noun in dictionary.englishNouns.entries) {
+      if (_sameEnglishWord(w.folded, noun.key)) return noun.value;
+    }
+    return null;
+  }
+
+  /// i. kelimede başlayan en uzun İngilizce madde; yoksa null.
+  _Phrase? _englishItemAt(List<_Word> words, int i) {
+    _Phrase? longest;
+    for (final item in _englishItems) {
+      if (item.words.length > (longest?.words.length ?? 0) &&
+          _englishAt(item.words, words, i)) {
+        longest = item;
+      }
+    }
+    return longest;
+  }
+
+  /// İngilizce beyanı Türkçeye çevirip listeye ekler ("pork derivatives" → "domuz türevi").
+  void _addEnglishClaims(List<_Word> covered, List<String> claims) {
+    final piece = <String>[];
+    var hasName = false;
+    void finishPiece() {
+      final claim = piece.join(' ');
+      if (hasName && !claims.contains(claim)) claims.add(claim);
+      piece.clear();
+      hasName = false;
+    }
+
+    var i = 0;
+    while (i < covered.length) {
+      final word = covered[i];
+      if (i > 0 && word.segment != covered[i - 1].segment) finishPiece();
+      if (_englishConnectors.contains(word.folded)) {
+        finishPiece();
+        i++;
+        continue;
+      }
+      final item = _englishItemAt(covered, i);
+      if (item != null) {
+        piece.add(item.translation!);
+        hasName = true;
+        i += item.words.length;
+        continue;
+      }
+      final noun = _englishNoun(word);
+      final translation = noun ?? dictionary.englishFillers[word.folded] ?? '';
+      if (translation.isNotEmpty) {
+        piece.add(translation);
+        if (noun != null) hasName = true;
+      }
+      i++;
+    }
+    finishPiece();
+  }
+
+  /// İngilizce ad: kelimeler TAM eşleşir (çoğul -s, -es, -ies dahil). Kelime başı
+  /// kullanılsaydı "soy", Türkçe "soyulmuş"u da yakalardı.
+  bool _englishAt(List<String> phrase, List<_Word> words, int i) {
+    if (i < 0 || i + phrase.length > words.length) return false;
+    for (var j = 0; j < phrase.length; j++) {
+      final w = words[i + j];
+      if (w.sentence != words[i].sentence) return false;
+      if (!_sameEnglishWord(w.folded, phrase[j])) return false;
+    }
+    return true;
+  }
+
+  static bool _sameEnglishWord(String word, String term) =>
+      word == term ||
+      word == '${term}s' ||
+      word == '${term}es' ||
+      (term.endsWith('y') &&
+          word == '${term.substring(0, term.length - 1)}ies');
+
   // ---- 3-7. Eşleştir, ele, tür ver ----
 
   List<Finding> _findForRule(SensitivityRule rule, List<_Word> words,
@@ -437,6 +648,11 @@ class Analyzer {
     final used = List<bool>.filled(words.length, false);
     final exceptions = rule.exceptions.map(_splitLower).toList();
     final blocked = _blockedWords(words, exceptions);
+    for (final exception in rule.englishExceptions.map(_splitFolded)) {
+      for (var i = 0; i + exception.length <= words.length; i++) {
+        if (_englishAt(exception, words, i)) _mark(blocked, i, exception.length);
+      }
+    }
     final matches = <_Match>[];
 
     final ownPhrases = _phrasesOf(rule);
@@ -459,8 +675,13 @@ class Analyzer {
     matches.sort((x, y) => x.start.compareTo(y.start));
     final findings = <Finding>[];
     for (final m in matches) {
-      final finding = Finding(rule.id, _kindOf(m, words, traceStart),
-          words.sublist(m.start, m.start + m.length).map((w) => w.original).join(' '));
+      final written =
+          words.sublist(m.start, m.start + m.length).map((w) => w.original);
+      final finding = Finding(
+        rule.id,
+        _kindOf(m, words, traceStart),
+        m.phrase.isEnglish ? m.phrase.englishLabel : written.join(' '),
+      );
       if (!findings.contains(finding)) findings.add(finding);
     }
     return findings;
@@ -475,6 +696,10 @@ class Analyzer {
         _Phrase(_splitFolded(c), FindingKind.definite, true),
       for (final s in rule.suspicious)
         _Phrase(_splitFolded(s), FindingKind.suspicious, _eCodeShape.hasMatch(s)),
+      for (final e in rule.english.entries)
+        _Phrase(_splitFolded(e.key), FindingKind.definite, false, e.value),
+      for (final e in rule.englishSuspicious.entries)
+        _Phrase(_splitFolded(e.key), FindingKind.suspicious, false, e.value),
     ].where((p) => p.words.isNotEmpty).toList();
     // List.sort kararlı olmayabilir; sırayı açıkça belirtiyoruz.
     final indexed = phrases.asMap().entries.toList()
@@ -503,6 +728,7 @@ class Analyzer {
   /// İfade, i. kelimeden başlayarak aynı cümlede art arda uyuyor mu?
   bool _phraseFits(_Phrase phrase, List<_Word> words, int i) {
     if (phrase.isCode) return RegExp('^${phrase.words.first}[a-z]*\$').hasMatch(words[i].folded);
+    if (phrase.isEnglish) return _englishAt(phrase.words, words, i);
     return _phraseMatchesAt(phrase.words, words, i);
   }
 
@@ -522,7 +748,7 @@ class Analyzer {
   /// İfadenin herhangi bir kelimesinde "glutensiz" gibi olumsuzluk eki var mı?
   /// ("sütsüz ürün" de "süt ürün" sayılmasın. "içermez" analizi _readNegations'ta.)
   bool _hasNegationSuffix(_Phrase phrase, List<_Word> words, int start) {
-    if (phrase.isCode) return false;
+    if (phrase.isCode || phrase.isEnglish) return false;
     for (var j = 0; j < phrase.words.length; j++) {
       final stem = phrase.words[j];
       final word = words[start + j].folded;
