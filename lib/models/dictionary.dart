@@ -50,6 +50,7 @@ class Dictionary {
     required this.ingredientsMarker,
     required this.traceWords,
     required this.negationWords,
+    required this.noClaimNegations,
     required this.negationSuffixes,
     required this.linkWords,
     required this.claimNouns,
@@ -66,6 +67,9 @@ class Dictionary {
 
   /// Olumsuzluk bildiren tam kelime ya da ifadeler ("içermez", "ihtiva etmez").
   final List<String> negationWords;
+
+  /// Olumsuzlayan ama beyan sayılmayan kelimeler ("içermeyen tesis").
+  final List<String> noClaimNegations;
 
   /// Olumsuzluk ekleri ("siz", "sız", "suz", "süz").
   final List<String> negationSuffixes;
@@ -87,6 +91,7 @@ class Dictionary {
       ingredientsMarker: json['ingredientsMarker'] as String,
       traceWords: _stringList(json['traceWords']),
       negationWords: _stringList(json['negationWords']),
+      noClaimNegations: _stringList(json['noClaimNegations']),
       negationSuffixes: _stringList(json['negationSuffixes']),
       linkWords: _stringList(json['linkWords']),
       claimNouns: _stringList(json['claimNouns']),

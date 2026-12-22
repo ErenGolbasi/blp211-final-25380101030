@@ -98,6 +98,9 @@ class Analyzer {
   Analyzer(this.dictionary)
       : _traceWords = dictionary.traceWords.map(_splitFolded).toList(),
         _negations = dictionary.negationWords.map(_splitFolded).toList(),
+        _noClaimNegations = dictionary.noClaimNegations
+            .map((w) => foldTurkish(turkishLower(w)))
+            .toSet(),
         _linkWords =
             dictionary.linkWords.map((w) => foldTurkish(turkishLower(w))).toSet(),
         _claimNouns = dictionary.claimNouns.map(_splitFolded).toList(),
@@ -112,6 +115,7 @@ class Analyzer {
   final Dictionary dictionary;
   final List<List<String>> _traceWords;
   final List<List<String>> _negations;
+  final Set<String> _noClaimNegations;
   final Set<String> _linkWords;
   final List<List<String>> _claimNouns;
   final List<String> _negationSuffixes;
@@ -234,6 +238,8 @@ class Analyzer {
       final isList = listSentences.contains(words[i].sentence);
       final start = _claimStart(words, i, isList);
       _mark(negated, start, i - start);
+      // "içermeyen" olumsuzlar ama beyan sayılmaz ("gluten içermeyen tesiste").
+      if (_noClaimNegations.contains(words[i].folded)) continue;
       _addClaims(words.sublist(start, i), claims);
     }
   }
@@ -315,9 +321,20 @@ class Analyzer {
         pieces.last.add(word.original);
       }
     }
+    // Yalnız bağ kelimesinden oluşan parça ("türevleri") tek başına beyan olmaz:
+    // öncekine "ve" ile eklenir, öncesi yoksa atılır.
+    final found = <String>[];
     for (final piece in pieces) {
-      final claim = piece.join(' ');
-      if (claim.isNotEmpty && !claims.contains(claim)) claims.add(claim);
+      if (piece.isEmpty) continue;
+      final text = piece.join(' ');
+      if (!piece.every((w) => _linkWords.contains(foldTurkish(w)))) {
+        found.add(text);
+      } else if (found.isNotEmpty) {
+        found.last = '${found.last} ve $text';
+      }
+    }
+    for (final claim in found) {
+      if (!claims.contains(claim)) claims.add(claim);
     }
   }
 
@@ -336,9 +353,13 @@ class Analyzer {
       for (var i = 0; i + k <= words.length; i++) {
         if (!_phraseFits(phrase, words, i)) continue;
         if (_anyOf(used, i, k) || _anyOf(blocked, i, k)) continue;
+        final suffixed = _hasNegationSuffix(phrase, words, i);
+        // Ek yalnız takıldığı kelimeyi olumsuzlar ("süt, yağsız" hâlâ süttür):
+        // ikili ifade sayılmaz, kelimeler kısa ifadelere bırakılır.
+        if (suffixed && k > 1) continue;
         _mark(used, i, k);
         // Olumsuzsa bulgu yok ama kelimeler harcandı.
-        if (_hasNegationSuffix(phrase, words, i) || _allOf(negated, i, k)) continue;
+        if (suffixed || _allOf(negated, i, k)) continue;
         matches.add(_Match(i, k, phrase));
       }
     }

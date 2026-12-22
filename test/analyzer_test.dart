@@ -380,6 +380,33 @@ void main() {
       safe('Ne domuz ne de alkol içermez.', {'halal'}, ['domuz', 'alkol']);
     });
 
+    test('"domuz eti", "buğday gluteni" gibi ikili adlar tek maddedir', () {
+      safe('Domuz eti içermez.', {'halal', 'vegan', 'vegetarian'});
+      safe('Domuz ve domuz ürünleri içermez.',
+          {'halal', 'vegan', 'vegetarian'});
+      safe('Buğday gluteni içermez.', {'gluten'});
+      safe('Soya lesitini içermez.', {'soy'});
+      safe('Süt proteini içermez.', {'lactose', 'vegan'});
+      safe('Süt yağı içermez.', {'lactose', 'vegan'});
+      danger('İçindekiler: domuz eti, tuz', {'halal'});
+    });
+
+    test('ek yalnızca takıldığı kelimeyi olumsuzlar', () {
+      danger('İçindekiler: şeker, süt, yağsız kakao', {'lactose'});
+      danger('İçindekiler: süt (yağsız), şeker', {'lactose', 'vegan'});
+      danger('İçindekiler: buğday, glutensiz yulaf', {'gluten'});
+    });
+
+    test('yalnız bağ kelimesinden oluşan parça öncekine eklenir', () {
+      safe('Domuz ve türevleri içermez.', {'halal'}, ['domuz ve türevleri']);
+      safe('Türevleri içermez, şeker ve tuz.', {'halal'}, []);
+    });
+
+    test('"içermeyen" beyan üretmez', () {
+      safe('Şeker, kakao. Gluten içermeyen tesiste üretilmiştir.', {'gluten'},
+          []);
+    });
+
     test('beyan rengi etkilemez, seçimden bağımsızdır', () {
       safe('Gluten içermez. Şeker, kakao.', {}, ['gluten']);
     });
