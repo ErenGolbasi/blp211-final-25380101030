@@ -311,6 +311,100 @@ void main() {
     });
   });
 
+  group('içermez: cümle analizi', () {
+    void safe(String text, Set<String> ids, [List<String>? claims]) {
+      final res = r(text, ids);
+      expect(res.status, ResultStatus.safe, reason: text);
+      expect(res.findings, isEmpty, reason: text);
+      if (claims != null) expect(res.freeClaims, claims, reason: text);
+    }
+
+    void danger(String text, Set<String> ids) =>
+        expect(r(text, ids).status, ResultStatus.danger, reason: text);
+
+    test('domuz kaynaklı hiçbir bileşen içermez', () {
+      safe('Domuz kaynaklı hiçbir bileşen içermez.', {'halal'},
+          ['domuz kaynaklı hiçbir bileşen']);
+      safe('Domuz kaynaklı\nhiçbir bileşen içermez.', {'halal'});
+    });
+
+    test('virgül ve bağlaçla sayılan her madde', () {
+      safe('Domuz, alkol ve koruyucu içermez.', {'halal'},
+          ['domuz', 'alkol', 'koruyucu']);
+      safe('Domuz ve domuz türevi katkı maddesi içermez.', {'halal'});
+      safe('Ürünümüzde alkol ve domuz kaynaklı madde bulunmamaktadır.',
+          {'halal'});
+      safe('Gluten, laktoz ve yumurta içermez.', {'gluten', 'lactose', 'egg'},
+          ['gluten', 'laktoz', 'yumurta']);
+      final res = r('DOMUZ, ALKOL VE JELATİN İÇERMEZ.', {'halal'});
+      expect(res.status, ResultStatus.safe);
+      expect(res.freeClaims.length, 3);
+    });
+
+    test('başka olumsuzluk ifadeleri', () {
+      safe('Alkol ihtiva etmez.', {'halal'});
+      safe('Domuz yağı kullanılmamıştır.', {'halal', 'vegan'});
+    });
+
+    test('listeyle birleşmiş cümlede virgülün ötesine geçilmez', () {
+      danger('İçindekiler: süt tozu, şeker, koruyucu içermez', {'lactose'});
+      danger('İçindekiler: şeker, süt tozu. Koruyucu içermez.', {'lactose'});
+      danger('İçindekiler: tereyağı katkı maddesi içermez', {'lactose'});
+      danger('İçindekiler: un (bitk. yağ), süt tozu, koruyucu içermez',
+          {'lactose'});
+      danger('İçindekiler: şeker, süt, gluten içermez', {'lactose'});
+      danger('İçindekiler: domuz jelatini. Domuz yağı içermez.', {'halal'});
+    });
+
+    test('tanımadığı kelimede ve ayraçsız maddede durur', () {
+      danger('Şeker, süt\nGluten içermez', {'lactose'});
+      danger('Süt tozu, gluten içermez', {'lactose'});
+    });
+
+    test('% geçen cümle liste sayılır', () {
+      danger('Şeker %40, süt, gluten içermez', {'lactose'});
+    });
+
+    test('OCR başlığı yanlış okusa da cümle liste sayılır', () {
+      danger('lçindekiler: şeker, süt, koruyucu içermez', {'lactose'});
+      danger('1çindekiler: şeker, süt, koruyucu içermez', {'lactose'});
+      danger('|çindekiler: şeker, süt, koruyucu içermez', {'lactose'});
+      // ":" yerine ";" ya da "." okunursa başlık listeden kopmaz.
+      danger('İçindekiler; şeker, süt, koruyucu içermez', {'lactose'});
+      danger('İçindekiler. Süt, koruyucu içermez', {'lactose'});
+    });
+
+    test('"ya da", "ne de" beyana karışmaz', () {
+      safe('Gluten ya da laktoz içermez.', {'gluten', 'lactose'},
+          ['gluten', 'laktoz']);
+      safe('Ne domuz ne de alkol içermez.', {'halal'}, ['domuz', 'alkol']);
+    });
+
+    test('beyan rengi etkilemez, seçimden bağımsızdır', () {
+      safe('Gluten içermez. Şeker, kakao.', {}, ['gluten']);
+    });
+
+    test('beyanlar tekrarsız ve metin sırasıyla', () {
+      expect(
+          r('Alkol içermez. Domuz ve alkol içermez.', {}).freeClaims,
+          ['alkol', 'domuz']);
+    });
+
+    test('freeClaims eşitliğe dahil', () {
+      AnalysisResult res(List<String> claims) => AnalysisResult(
+            status: ResultStatus.safe,
+            findings: const [],
+            unreadable: false,
+            noSensitivitiesSelected: false,
+            freeClaims: claims,
+          );
+      expect(res(['domuz']), res(['domuz']));
+      expect(res(['domuz']).hashCode, res(['domuz']).hashCode);
+      expect(res(['domuz']), isNot(res(['alkol'])));
+      expect(res(['domuz']), isNot(res([])));
+    });
+  });
+
   group('ingredientsSection', () {
     test('başlıktan öncesini atar', () {
       expect(ingredientsSection('Marka X\nİçindekiler: buğday unu, şeker'),

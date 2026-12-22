@@ -39,6 +39,7 @@ class AnalysisResult {
     required this.findings,
     required this.unreadable,
     required this.noSensitivitiesSelected,
+    this.freeClaims = const [],
   });
 
   final ResultStatus status;
@@ -50,17 +51,25 @@ class AnalysisResult {
   /// Profilde hiç hassasiyet seçilmemiş mi?
   final bool noSensitivitiesSelected;
 
+  /// Etiketin "içermez" dediği maddeler, ör. "domuz", "koruyucu" (küçük harfli).
+  /// Üreticinin beyanıdır; rengi etkilemez.
+  final List<String> freeClaims;
+
   @override
   bool operator ==(Object other) {
     if (other is! AnalysisResult) return false;
     if (other.status != status ||
         other.unreadable != unreadable ||
         other.noSensitivitiesSelected != noSensitivitiesSelected ||
-        other.findings.length != findings.length) {
+        other.findings.length != findings.length ||
+        other.freeClaims.length != freeClaims.length) {
       return false;
     }
     for (var i = 0; i < findings.length; i++) {
       if (other.findings[i] != findings[i]) return false;
+    }
+    for (var i = 0; i < freeClaims.length; i++) {
+      if (other.freeClaims[i] != freeClaims[i]) return false;
     }
     return true;
   }
@@ -71,9 +80,11 @@ class AnalysisResult {
         unreadable,
         noSensitivitiesSelected,
         Object.hashAll(findings),
+        Object.hashAll(freeClaims),
       );
 
   @override
   String toString() =>
-      'AnalysisResult($status, $findings, unreadable: $unreadable)';
+      'AnalysisResult($status, $findings, unreadable: $unreadable, '
+      'freeClaims: $freeClaims)';
 }

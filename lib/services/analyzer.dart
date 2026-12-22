@@ -43,12 +43,14 @@ String? ingredientsSection(String text) {
 final RegExp _wordPattern = RegExp(r'[0-9a-zçğıöşü]+');
 final RegExp _letterPattern = RegExp(r'[a-zçğıöşü]');
 final RegExp _eCodeInText = RegExp(r'\be[\s\-]?(\d{3,4}[a-z]?)\b');
-// Cümle sonu: . ; ! ? — ama iki rakam arasındaki nokta (10.5) ondalıktır, bölmez.
-final RegExp _sentenceBreak = RegExp(r'(?<!\d)\.|\.(?!\d)|[;!?]');
-// Bir satırı parçalarken: kelime, virgül (bölüm sonu) ya da cümle sonu.
-final RegExp _token = RegExp('[0-9a-zçğıöşü]+|,|${_sentenceBreak.pattern}');
-// "gluten ve laktoz içermez" gibi sayımlarda bağlaçlar.
-const _connectors = {'ve', 'veya', 'ile'};
+// Cümle sonu: . ; ! ? — ama iki şey bölmez: iki rakam arasındaki nokta (10.5) ve
+// kısaltma noktası (bitk. vb. vs. min. max.).
+final RegExp _sentenceBreak =
+    RegExp(r'(?<!\bbitk|\bvb|\bvs|\bmin|\bmax)(?:(?<!\d)\.|\.(?!\d))|[;!?]');
+// Bir satırı parçalarken: kelime, virgül (bölüm sonu), % ya da cümle sonu.
+final RegExp _token = RegExp('[0-9a-zçğıöşü]+|,|%|${_sentenceBreak.pattern}');
+// "gluten ve laktoz içermez", "ne domuz ne de alkol" gibi sayımlarda bağlaçlar.
+const _connectors = {'ve', 'veya', 'ile', 'ya', 'da', 'de', 'ne'};
 final RegExp _eCodeShape = RegExp(r'^e\d{3,4}[a-z]?$');
 
 /// Metindeki tek bir kelime ve konumu.
@@ -66,6 +68,14 @@ class _TraceStart {
   const _TraceStart(this.line, this.segment);
   final int line;
   final int segment;
+}
+
+/// "içermez"den geriye yürürken en son geçilen şeyin türü.
+enum _Step {
+  negation, // "içermez" ifadesi
+  link, // bağlaç, virgül ya da "kaynaklı / türevi / hiçbir"
+  noun, // genel ad: "koruyucu", "bileşen"
+  item, // sözlük maddesi: "süt", "domuz"
 }
 
 /// Sözlükten gelen aranacak bir ifade.
@@ -87,8 +97,10 @@ class _Match {
 class Analyzer {
   Analyzer(this.dictionary)
       : _traceWords = dictionary.traceWords.map(_splitFolded).toList(),
-        _negationWords =
-            dictionary.negationWords.map((w) => foldTurkish(turkishLower(w))).toSet(),
+        _negations = dictionary.negationWords.map(_splitFolded).toList(),
+        _linkWords =
+            dictionary.linkWords.map((w) => foldTurkish(turkishLower(w))).toSet(),
+        _claimNouns = dictionary.claimNouns.map(_splitFolded).toList(),
         _negationSuffixes = dictionary.negationSuffixes
             .map((w) => foldTurkish(turkishLower(w)))
             .toList(),
@@ -99,20 +111,26 @@ class Analyzer {
 
   final Dictionary dictionary;
   final List<List<String>> _traceWords;
-  final Set<String> _negationWords;
+  final List<List<String>> _negations;
+  final Set<String> _linkWords;
+  final List<List<String>> _claimNouns;
   final List<String> _negationSuffixes;
   final String _marker;
   late final List<_Phrase> _allPhrases;
 
   AnalysisResult analyze(String text, Set<String> selectedIds) {
-    final words = _splitIntoWords(_prepare(text));
+    final listSentences = <int>{}; // içindekiler listesi olan cümleler
+    final words = _splitIntoWords(_prepare(text), listSentences);
     final unreadable = _isUnreadable(words);
     final traceStart = _traceRegionStarts(words);
+    final negated = List<bool>.filled(words.length, false);
+    final freeClaims = <String>[];
+    _readNegations(words, listSentences, negated, freeClaims);
 
     final findings = <Finding>[];
     for (final rule in dictionary.sensitivities) {
       if (!selectedIds.contains(rule.id)) continue;
-      findings.addAll(_findForRule(rule, words, traceStart));
+      findings.addAll(_findForRule(rule, words, traceStart, negated));
     }
 
     final hasDefinite = findings.any((f) => f.kind == FindingKind.definite);
@@ -129,6 +147,7 @@ class Analyzer {
       findings: findings,
       unreadable: unreadable,
       noSensitivitiesSelected: selectedIds.isEmpty && !unreadable,
+      freeClaims: freeClaims,
     );
   }
 
@@ -144,7 +163,8 @@ class Analyzer {
   // ---- 2. Böl ----
 
   /// Satır satır gezer; kelimeleri, virgülü (yeni bölüm) ve cümle sonunu (yeni cümle) ayırır.
-  List<_Word> _splitIntoWords(String text) {
+  /// "İçindekiler" ya da % geçen cümlelerin numarasını [listSentences]'a yazar.
+  List<_Word> _splitIntoWords(String text, Set<int> listSentences) {
     final words = <_Word>[];
     var sentence = 0;
     var segment = 0;
@@ -154,16 +174,24 @@ class Analyzer {
         final token = m[0]!;
         if (token == ',') {
           segment++;
+        } else if (token == '%') {
+          listSentences.add(sentence); // yüzde oranı ancak içerik listesinde olur
         } else if (_wordPattern.hasMatch(token)) {
-          words.add(_Word(token, foldTurkish(token), sentence, segment, line));
-        } else {
-          sentence++; // . ; ! ?
+          final word = _Word(token, foldTurkish(token), sentence, segment, line);
+          if (_isHeading(word)) listSentences.add(sentence);
+          words.add(word);
+        } else if (words.isEmpty || !_isHeading(words.last)) {
+          // . ; ! ? — başlıktan hemen sonraysa bölmez (OCR ":" yerine ";" okuyabilir).
+          sentence++;
           segment = 0;
         }
       }
     }
     return words;
   }
+
+  /// "İçindekiler" başlığı mı? OCR ilk harfi yanlış okuyabildiği için ilk harfe bakmaz.
+  bool _isHeading(_Word w) => w.folded.contains(_marker.substring(1));
 
   /// 3'ten az kelime ya da 10'dan az harf varsa okunamaz.
   bool _isUnreadable(List<_Word> words) {
@@ -195,10 +223,108 @@ class Analyzer {
     };
   }
 
+  // ---- "içermez" cümle analizi ----
+
+  /// Her olumsuzluk ifadesinden geriye yürür: kapsadığı kelimeleri [negated]
+  /// listesinde işaretler, beyan edilen maddeleri [claims] listesine yazar.
+  void _readNegations(List<_Word> words, Set<int> listSentences,
+      List<bool> negated, List<String> claims) {
+    for (var i = 0; i < words.length; i++) {
+      if (!_negations.any((n) => _isExactlyAt(n, words, i))) continue;
+      final isList = listSentences.contains(words[i].sentence);
+      final start = _claimStart(words, i, isList);
+      _mark(negated, start, i - start);
+      _addClaims(words.sublist(start, i), claims);
+    }
+  }
+
+  /// [negation] sırasındaki olumsuzluğun kapsadığı ilk kelimenin sırası.
+  /// Yalnızca tanıdığı kelimelerden geçer; tanımadığında durur (temkinli taraf).
+  int _claimStart(List<_Word> words, int negation, bool isList) {
+    var start = negation; // şimdiye kadar geçilen en soldaki kelime
+    var last = _Step.negation;
+    while (start > 0) {
+      final j = start - 1;
+      final word = words[j];
+      if (word.sentence != words[negation].sentence) break;
+      if (word.segment != words[start].segment) {
+        // Arada virgül var: içindekiler listesinde geçilmez, ayrı uyarıda geçilir.
+        if (isList) break;
+        last = _Step.link;
+      }
+      if (_connectors.contains(word.folded) || _linkWords.contains(word.folded)) {
+        last = _Step.link;
+        start = j;
+        continue;
+      }
+      final noun = _nounLengthEndingAt(words, j);
+      final item = _itemLengthEndingAt(words, j);
+      // Eşit uzunlukta genel ad sayılır; daha uzunsa sözlük maddesi ("boyar madde").
+      if (noun > 0 && noun >= item && last != _Step.item) {
+        last = _Step.noun;
+        start -= noun;
+      } else if (item > 0 && (last == _Step.negation || last == _Step.link)) {
+        // Maddeden sonra bağsız bir ad geldiyse ("tereyağı koruyucu") buraya girmez.
+        last = _Step.item;
+        start -= item;
+      } else {
+        break;
+      }
+    }
+    return start;
+  }
+
+  /// j. kelimede BİTEN en uzun genel adın kelime sayısı; yoksa 0.
+  int _nounLengthEndingAt(List<_Word> words, int j) {
+    var longest = 0;
+    for (final noun in _claimNouns) {
+      final i = j - noun.length + 1;
+      if (noun.length > longest &&
+          _inSameSegment(words, i, j) &&
+          _phraseMatchesAt(noun, words, i)) {
+        longest = noun.length;
+      }
+    }
+    return longest;
+  }
+
+  /// j. kelimede BİTEN en uzun sözlük ifadesinin (tüm hassasiyetler) kelime sayısı; yoksa 0.
+  int _itemLengthEndingAt(List<_Word> words, int j) {
+    var longest = 0;
+    for (final phrase in _allPhrases) {
+      final length = phrase.words.length;
+      final i = j - length + 1;
+      if (length > longest &&
+          _inSameSegment(words, i, j) &&
+          _phraseFits(phrase, words, i)) {
+        longest = length;
+      }
+    }
+    return longest;
+  }
+
+  /// Kapsanan kelimeleri virgül ve bağlaçlardan parçalayıp beyan listesine ekler.
+  void _addClaims(List<_Word> covered, List<String> claims) {
+    final pieces = <List<String>>[[]];
+    for (var i = 0; i < covered.length; i++) {
+      final word = covered[i];
+      if (i > 0 && word.segment != covered[i - 1].segment) pieces.add([]);
+      if (_connectors.contains(word.folded)) {
+        pieces.add([]);
+      } else {
+        pieces.last.add(word.original);
+      }
+    }
+    for (final piece in pieces) {
+      final claim = piece.join(' ');
+      if (claim.isNotEmpty && !claims.contains(claim)) claims.add(claim);
+    }
+  }
+
   // ---- 3-7. Eşleştir, ele, tür ver ----
 
-  List<Finding> _findForRule(
-      SensitivityRule rule, List<_Word> words, Map<int, _TraceStart> traceStart) {
+  List<Finding> _findForRule(SensitivityRule rule, List<_Word> words,
+      Map<int, _TraceStart> traceStart, List<bool> negated) {
     final used = List<bool>.filled(words.length, false);
     final exceptions = rule.exceptions.map(_splitLower).toList();
     final blocked = _blockedWords(words, exceptions);
@@ -211,7 +337,8 @@ class Analyzer {
         if (!_phraseFits(phrase, words, i)) continue;
         if (_anyOf(used, i, k) || _anyOf(blocked, i, k)) continue;
         _mark(used, i, k);
-        if (_isNegated(phrase, words, i, ownPhrases)) continue; // olumsuz: bulgu yok ama kelimeler harcandı
+        // Olumsuzsa bulgu yok ama kelimeler harcandı.
+        if (_hasNegationSuffix(phrase, words, i) || _allOf(negated, i, k)) continue;
         matches.add(_Match(i, k, phrase));
       }
     }
@@ -279,46 +406,13 @@ class Analyzer {
     return true;
   }
 
-  /// "glutensiz" gibi ek ya da "içermez" gibi sonraki kelime olumsuzluk mu?
-  bool _isNegated(_Phrase phrase, List<_Word> words, int start, List<_Phrase> own) {
+  /// "glutensiz" gibi olumsuzluk eki var mı? ("içermez" analizi _readNegations'ta.)
+  bool _hasNegationSuffix(_Phrase phrase, List<_Word> words, int start) {
+    if (phrase.isCode) return false;
     final last = start + phrase.words.length - 1;
-    if (!phrase.isCode) {
-      final stem = phrase.words.last;
-      for (final suffix in _negationSuffixes) {
-        if (words[last].folded.startsWith('$stem$suffix')) return true;
-      }
-    }
-    // Eşleşmeden sonra en çok 3 kelime (aynı virgül bölümünde) olumsuzluk aranır.
-    // Araya yalnızca bağlaç ("ve") ya da başka bir alerjen ifadesi girebilir; başka kelime
-    // girerse olumsuzluk başka bir şeyi kapsıyordur ("süt tozu, koruyucu içermez").
-    var afterConnector = false;
-    var j = last + 1;
-    while (j <= last + 3 && j < words.length) {
-      final w = words[j];
-      if (w.sentence != words[last].sentence || w.segment != words[last].segment) break;
-      if (_negationWords.contains(w.folded)) return true;
-      if (_connectors.contains(w.folded)) {
-        afterConnector = true;
-        j++;
-        continue;
-      }
-      // Bağlaçtan sonra her hassasiyetin ifadesi sayılır ("gluten ve laktoz içermez").
-      final skip = _phraseLengthAt(afterConnector ? _allPhrases : own, words, j);
-      if (skip == 0) break;
-      afterConnector = false;
-      j += skip;
-    }
-    return false;
-  }
-
-  /// j. kelimede başlayan ilk ifadenin uzunluğu; yoksa 0.
-  int _phraseLengthAt(List<_Phrase> phrases, List<_Word> words, int j) {
-    for (final p in phrases) {
-      if (j + p.words.length <= words.length && _phraseFits(p, words, j)) {
-        return p.words.length;
-      }
-    }
-    return 0;
+    final stem = phrase.words.last;
+    return _negationSuffixes
+        .any((suffix) => words[last].folded.startsWith('$stem$suffix'));
   }
 
   FindingKind _kindOf(_Match m, List<_Word> words, Map<int, _TraceStart> traceStart) {
@@ -343,6 +437,27 @@ class Analyzer {
   /// Türkçe küçük harfli ama harfsizleştirilmemiş kelimeler (istisnalar için).
   static List<String> _splitLower(String phrase) {
     return _wordPattern.allMatches(turkishLower(phrase)).map((m) => m[0]!).toList();
+  }
+
+  /// İfade, i. kelimeden başlayarak aynı cümlede TAM kelimelerle geçiyor mu?
+  bool _isExactlyAt(List<String> phrase, List<_Word> words, int i) {
+    if (phrase.isEmpty || i + phrase.length > words.length) return false;
+    for (var j = 0; j < phrase.length; j++) {
+      final w = words[i + j];
+      if (w.sentence != words[i].sentence || w.folded != phrase[j]) return false;
+    }
+    return true;
+  }
+
+  /// i..j arası metnin içinde ve aynı virgül bölümünde mi?
+  bool _inSameSegment(List<_Word> words, int i, int j) =>
+      i >= 0 && words[i].segment == words[j].segment;
+
+  bool _allOf(List<bool> flags, int start, int length) {
+    for (var i = start; i < start + length; i++) {
+      if (!flags[i]) return false;
+    }
+    return true;
   }
 
   bool _anyOf(List<bool> flags, int start, int length) {

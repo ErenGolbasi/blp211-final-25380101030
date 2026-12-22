@@ -51,6 +51,8 @@ class Dictionary {
     required this.traceWords,
     required this.negationWords,
     required this.negationSuffixes,
+    required this.linkWords,
+    required this.claimNouns,
     required this.sensitivities,
   });
 
@@ -62,11 +64,17 @@ class Dictionary {
   /// "içerebilir / eser miktar" gibi iz uyarısı sözcükleri.
   final List<String> traceWords;
 
-  /// Olumsuzluk bildiren tam kelimeler ("içermez" gibi).
+  /// Olumsuzluk bildiren tam kelime ya da ifadeler ("içermez", "ihtiva etmez").
   final List<String> negationWords;
 
   /// Olumsuzluk ekleri ("siz", "sız", "suz", "süz").
   final List<String> negationSuffixes;
+
+  /// "içermez"e bağlayan tam kelimeler ("kaynaklı", "türevi", "hiçbir").
+  final List<String> linkWords;
+
+  /// Beyanlarda geçen genel adlar ("koruyucu", "katkı", "bileşen"); kelime başı eşleşir.
+  final List<String> claimNouns;
 
   final List<SensitivityRule> sensitivities;
 
@@ -80,6 +88,8 @@ class Dictionary {
       traceWords: _stringList(json['traceWords']),
       negationWords: _stringList(json['negationWords']),
       negationSuffixes: _stringList(json['negationSuffixes']),
+      linkWords: _stringList(json['linkWords']),
+      claimNouns: _stringList(json['claimNouns']),
       sensitivities: rules,
     );
   }
