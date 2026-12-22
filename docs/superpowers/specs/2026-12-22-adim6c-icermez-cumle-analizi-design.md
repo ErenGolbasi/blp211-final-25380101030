@@ -1,6 +1,6 @@
 # Adım 6c — "içermez" için cümle analizi (kısa tasarım)
 
-Durum: taslak, kullanıcı onayı bekliyor (22.12.2026).
+Durum: onaylandı (22.12.2026).
 
 ## Neden
 "Domuz kaynaklı hiçbir bileşen içermez" yazan paket helal için kırmızı çıktı. Aynı hata:
@@ -33,6 +33,13 @@ Durum: taslak, kullanıcı onayı bekliyor (22.12.2026).
    ("Domuz içermez"). Seçili hassasiyetlerden bağımsız, sözlükte olmayanlar da yazılır.
    Rengi etkilemez; üreticinin beyanıdır, uygulama doğrulamaz.
 6. SPEC 1.3: §3 Sonuç ekranı ve §6 renk kuralı güncellenir, değişiklik günlüğüne yazılır.
+
+## Plan yazarken netleşen (Claude'un kararı)
+Geriye yürüyüş yalnızca **tanıdığı** kelimelerden geçer: sözlük maddeleri, beyan adları (koruyucu,
+katkı, madde, trans yağ…), bağlaçlar ve "kaynaklı / türevi / hiçbir". Tanımadığı kelimede durur,
+yani o maddeler olumsuz sayılmaz (temkinli taraf). Bir sözlük maddesinden hemen sonra bağlaç,
+virgül ya da bağ kelimesi gelmeden başka bir ad geliyorsa ("tereyağı koruyucu içermez") madde
+olumsuz sayılmaz.
 
 ## Beklenen sonuçlar (testler)
 | Metin | Sonuç |
