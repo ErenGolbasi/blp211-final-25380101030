@@ -209,7 +209,7 @@ Her adımın sonunda: uygulama çalışır, siz denersiniz, bir Git kaydı (comm
 ### Hafta 3 · Bitirme ve teslim (26–31 Aralık)
 
 **Adım 10 – Vakit kalırsa** (sırayla, süre yetmezse atlanır, puan kaybı yok)
-1. Galeriden fotoğraf seçerek tarama (en kolayı, `image_picker` zaten var)
+1. Galeriden fotoğraf seçip kırparak tarama (SPEC 1.17)
 2. Sonucun sesli okunması (`flutter_tts`)
 3. Hesapların ve verilerin Firebase'e taşınması (SPEC 1.12) ✔
 4. Geçmiş: arama, filtre, ad düzenleme, Güvenli ürünlerim (SPEC 1.14) ✔

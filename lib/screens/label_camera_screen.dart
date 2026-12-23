@@ -1,5 +1,8 @@
 // Okibi'nin kendi kamera ekranı: önizleme, çerçeve, ipucu ve deklanşör.
 // Tek deklanşörle arka arkaya birkaç kare çekip geri döner; geri basılırsa null.
+// "Galeri" düğmesi hazır bir fotoğrafı seçtirip kırptırır.
+
+import 'dart:async';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +10,8 @@ import 'package:flutter/material.dart';
 import '../app_strings.dart';
 import '../app_theme.dart';
 import '../services/label_reader.dart';
+import '../services/photo_picker.dart';
+import 'label_crop_screen.dart';
 
 class LabelCameraScreen extends StatefulWidget {
   const LabelCameraScreen({super.key});
@@ -23,12 +28,14 @@ class LabelCameraScreen extends StatefulWidget {
 // 2) Dönünce (resumed) kamerayı bıraktıysak ya da arka plana gidildiyse (paused)
 //    yeniden açılır. Bildirim perdesi paused yapmaz, yalnız inactive yapar.
 // 3) Fotoğraf çekilirken kamera bırakılmaz.
-// 4) İzin penceresi açıkken henüz kamera yoktur; bu yüzden döngüye girmez.
+// 4) Galeri ya da kırpma açıkken kamera kapalıdır; vazgeçilince yeniden açılır.
+// 5) İzin penceresi açıkken henüz kamera yoktur; bu yüzden döngüye girmez.
 class _LabelCameraScreenState extends State<LabelCameraScreen>
     with WidgetsBindingObserver {
   CameraController? _controller;
   String? _error; // ekranda gösterilecek hata metni
   bool _taking = false;
+  bool _picking = false; // galeri ya da kırpma ekranı açık mı
   bool _wasPaused = false; // gerçekten arka plana gidildi mi
   bool _released = false; // inactive olunca açık kamerayı biz mi kapattık
   bool _starting = false; // başlatma sürerken ikinci kez başlatma
@@ -42,6 +49,7 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    unawaited(PhotoPicker.instance.deleteLost());
     _startCamera();
   }
 
@@ -67,7 +75,7 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
       );
       await controller.initialize();
       final maxZoom = await controller.getMaxZoomLevel();
-      if (!mounted) {
+      if (!mounted || _picking) {
         await controller.dispose();
         return;
       }
@@ -102,6 +110,7 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
   // Uygulama arka plana gidince kamerayı bırak, dönünce yeniden aç.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (_picking) return; // kamera zaten kapalı
     if (state == AppLifecycleState.inactive) {
       // Fotoğraf çekilirken kamerayı kapatma.
       if (_taking) return;
@@ -187,6 +196,48 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
     Navigator.of(context).pop(photo);
   }
 
+  // Galeriden fotoğraf seçtirir ve kırptırır; vazgeçilirse kameraya dönülür.
+  Future<void> _pickFromGallery() async {
+    if (_taking || _picking) return;
+    final old = _controller;
+    setState(() {
+      _picking = true;
+      _controller = null;
+    });
+    unawaited(old?.dispose());
+
+    String? chosen; // okunacak fotoğraf
+    try {
+      final picked = await PhotoPicker.instance.pick();
+      if (picked != null) {
+        if (mounted) {
+          chosen = await Navigator.of(context).push<String>(
+            MaterialPageRoute(builder: (_) => LabelCropScreen(path: picked)),
+          );
+        }
+        // Vazgeçildi: geçici kopya cihazda kalmasın.
+        if (chosen == null) LabelPhoto([picked]).delete();
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text(AppStrings.photoNotOpened)),
+        );
+      }
+    }
+    if (!mounted) {
+      if (chosen != null) LabelPhoto([chosen]).delete();
+      return;
+    }
+    if (chosen != null) {
+      Navigator.of(context).pop(LabelPhoto([chosen]));
+      return;
+    }
+    setState(() => _picking = false);
+    // İzin verilmediyse ya da kamera açılamadıysa yazısı ekranda kalır.
+    if (_error == null) _startCamera();
+  }
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -218,6 +269,30 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
                   color: Colors.white,
                   icon: const Icon(Icons.arrow_back),
                   onPressed: _taking ? null : () => Navigator.of(context).pop(),
+                ),
+              ),
+            ),
+            // Galeri sol altta; kamera açılamasa da kullanılabilir.
+            SafeArea(
+              child: Align(
+                alignment: Alignment.bottomLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 24, bottom: 32),
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.all(8),
+                    ),
+                    onPressed: _taking || _picking ? null : _pickFromGallery,
+                    child: const Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.photo_library_outlined, size: 32),
+                        SizedBox(height: 4),
+                        Text(AppStrings.gallery),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

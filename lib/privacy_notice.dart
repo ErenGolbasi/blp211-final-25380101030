@@ -34,8 +34,9 @@ const List<PrivacySection> privacyNotice = [
   (
     title: 'Hangi veriler tutulmaz?',
     body:
-        'Çektiğiniz fotoğraflar ve etiketten okunan metin telefonunuzdan '
-        'çıkmaz ve saklanmaz. Telefon numaranız istenmez.',
+        'Çektiğiniz ya da galeriden seçtiğiniz fotoğraflar ve etiketten '
+        'okunan metin telefonunuzdan çıkmaz ve uygulamada saklanmaz. '
+        'Galerinizdeki asıl fotoğraf değişmez. Telefon numaranız istenmez.',
   ),
   (
     title: 'Neden tutulur?',

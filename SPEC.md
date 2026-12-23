@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.16 |
+| Sürüm | 1.17 |
 | Tarih | 23.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -19,13 +19,12 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 
 1. Kullanıcı, e-posta ve şifreyle ya da Google hesabıyla giriş yapar; ayrıca bir kullanıcı adı seçer. Her hesabın kendi profili ve geçmişi vardır; bunlar hesaba bağlı saklanır ve başka telefondan girilince de gelir.
 2. Kullanıcı profilinde kategorilere ayrılmış 28 hassasiyet seçeneği arasından istediklerini işaretler, listede olmayan maddeleri "Kendi yasaklı maddelerim"e yazar ve kaydeder.
-3. Kullanıcı kamerayla etiket fotoğrafı çeker; uygulama yazıyı okuyup sözlükle eşleştirir, ürünü yeşil/sarı/kırmızı gösterir ve riskli maddelerin nedenini yazar.
+3. Kullanıcı kamerayla etiket fotoğrafı çeker ya da galeriden bir fotoğraf seçip kırpar; uygulama yazıyı okuyup sözlükle eşleştirir, ürünü yeşil/sarı/kırmızı gösterir ve riskli maddelerin nedenini yazar.
 4. Kullanıcı barkod okutunca ürünün içindekiler bilgisi Open Food Facts'ten alınıp aynı şekilde değerlendirilir; ürün bulunamazsa etiket taramasına yönlendirilir.
 5. Yapılan her tarama o hesabın geçmiş listesine kaydedilir ve uygulama kapatılıp açılsa da durur.
 
 ### 2.2 Vakit kalırsa
 
-- Kayıtlı fotoğrafı galeriden seçerek tarama
 - Sonuç açıklamasının sesli okunması
 
 ### 2.3 Kapsam dışı
@@ -50,7 +49,8 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 | Aydınlatma metni | Hangi verinin neden, nerede tutulduğu ve kullanıcının hakları | Geri ile önceki ekran |
 | Ana kabuk | Alt sekme çubuğu (Ana sayfa, Geçmiş, İstatistik, Profil); üst şeritte solda "Çıkış" | Sekmeler arası geçiş, Giriş (Çıkış) |
 | Ana sayfa (sekme) | Karşılama, seçili hassasiyetler (en çok dört tanesi ve kalan sayısı), büyük yuvarlak "Etiket tara" düğmesi, "Barkod okut" düğmesi, "Tarama sonuçlarınız" kutusu (kaç tarama uygun, dikkat ve uygun değil çıktı; üç sütun; dokununca İstatistik; hiç tarama yoksa görünmez), son iki tarama ("Son taramalar"; dokununca Sonuç) | Etiket kamerası, Barkod okuma |
-| Etiket kamerası | Sekmelerin üstünde tam ekran açılır; uygulama içi canlı kamera görüntüsü, yol gösteren çerçeve, "Yalnızca \"İçindekiler\" yazan bölümü çerçeveye alın" uyarısı, deklanşör düğmesi (tek dokunuşla arka arkaya 3 kare), fener, dokunarak odaklama, iki parmakla yakınlaştırma, "Yuvarlak paket" seçeneği (kenar çizgileri; kare ayrıca düzleştirilip okunur) | Sonuç; "İçindekiler" bulunamazsa uyarı ("Tekrar çek" / "Kapat"); geri ile Ana sayfa |
+| Etiket kamerası | Sekmelerin üstünde tam ekran açılır; uygulama içi canlı kamera görüntüsü, yol gösteren çerçeve, "Yalnızca \"İçindekiler\" yazan bölümü çerçeveye alın" uyarısı, deklanşör düğmesi (tek dokunuşla arka arkaya 3 kare), fener, dokunarak odaklama, iki parmakla yakınlaştırma, "Yuvarlak paket" seçeneği (kenar çizgileri; kare ayrıca düzleştirilip okunur), "Galeri" düğmesi (kamera izni verilmediyse ya da kamera açılamadıysa da görünür) | Fotoğraf kırpma (Galeri'den fotoğraf seçilince); Sonuç; "İçindekiler" bulunamazsa uyarı ("Tekrar çek" / "Kapat"); geri ile Ana sayfa |
+| Fotoğraf kırpma | Galeriden seçilen fotoğraf ve üstünde bütün fotoğrafı saran çerçeve; köşesinden ya da kenarından sürüklenince küçülür, içinden sürüklenince yer değiştirir; "Köşeleri sürükleyin, yalnız \"İçindekiler\" bölümü kalsın" yazısı; "Etiketi oku" düğmesi (çerçeve değiştirilmezse fotoğrafın tamamı okunur) | Sonuç; "İçindekiler" bulunamazsa aynı uyarı; geri ile Etiket kamerası |
 | Profil (sekme) | Dört kategoride (Alerjiler, Beslenme, Katkılar, Diğer) 28 hassasiyetin işaretlenebilir listesi; kategoriler açılıp kapanır, başlıkta seçili sayısı yazar; "Kendi yasaklı maddelerim" bölümü (madde yazıp ekleme, çarpıyla silme, "yalnız yazdığınız kelime aranır" notu); "Kaydet" düğmesi; Kaydet'e dokununca "Kaydedildi" bildirimi çıkar ve kullanıcı sekmede kalır; en altta "Aydınlatma metni" ve "Hesabımı sil" (e-posta hesabında şifre, Google hesabında Google ile yeniden doğrulama ister) | Diğer sekmeler; Giriş (hesap silinince) |
 | Barkod okuma | Sekmelerin üstünde tam ekran açılır; kamera görüntüsü, barkod çerçevesi, "Barkodu çerçeveye alın" yazısı; barkod okununca "Ürün aranıyor…" bekleme ekranı (dil paketi inerken bunu da yazar) | Sonuç; ürün bulunamazsa Ana kabuk ve "Ürün bulunamadı, etiketi fotoğraflayın" penceresi ("Kapat" / "Etiketi çek"); geri ile Ana sayfa |
 | Sonuç | Sekmelerin üstünde tam ekran açılır; renkli durum, riskli maddeler ve nedenleri, etiketin "içermez" dediği maddeler ("Etikete göre içermiyor" başlığı altında), "Ambalajı kendiniz de kontrol edin" uyarısı; barkod sonucunda ayrıca kaynak notları ve çeviri kullanıldıysa çeviri notu; adı olmayan yeni taramada (etiket ya da adsız barkod) "Ürünün adı ne?" penceresi açılır (Kaydet / Atla), ürün adı üstte yazar ve yanındaki kalemle değiştirilir; yeşil sonuçta "Güvenli ürünlerime ekle" düğmesi (profilde hiç hassasiyet seçili değilse çıkmaz); geçmişten açılan yeşil kayıt güncelliğini yitirdiyse kartın üstünde "yeniden tarayın" uyarısı; yeni sonuçta titreşim (kırmızıda daha güçlü) | Geri ile önceki ekran (Ana sayfa veya Geçmiş) |
@@ -106,18 +106,18 @@ Eski yeşil sonuç kuralı: profile sonradan, kaydın bakmadığı bir hassasiye
 ## 6. Kısıtlar ve kurallar
 
 - Flutter ile tek kod tabanı olarak yazılacak; hem Android hem iOS telefonlarda çalışacak. Test Android emülatör ve gerçek Android telefonda yapılacak; iOS testi Mac ve iPhone/simülatör imkânı olursa yapılacak.
-- Kullanılacak ek paketler: firebase_core, firebase_auth ve google_sign_in (e-posta ve Google ile giriş), cloud_firestore (profil ve geçmişi hesapta tutmak, telefonda çevrimdışı kopya), camera (uygulama içi etiket kamerası), image_picker (vakit kalırsa galeriden fotoğraf seçmek), google_mlkit_text_recognition (fotoğraftaki yazıyı okumak; cihaz içinde çalışır), mobile_scanner (barkod okumak), http (Open Food Facts sorgusu), google_mlkit_translation (barkodla gelen İngilizce metni cihaz içinde Türkçeye çevirmek). Vakit kalırsa flutter_tts (sesli okuma).
+- Kullanılacak ek paketler: firebase_core, firebase_auth ve google_sign_in (e-posta ve Google ile giriş), cloud_firestore (profil ve geçmişi hesapta tutmak, telefonda çevrimdışı kopya), camera (uygulama içi etiket kamerası), image_picker (galeriden fotoğraf seçmek), google_mlkit_text_recognition (fotoğraftaki yazıyı okumak; cihaz içinde çalışır), mobile_scanner (barkod okumak), http (Open Food Facts sorgusu), google_mlkit_translation (barkodla gelen İngilizce metni cihaz içinde Türkçeye çevirmek). Vakit kalırsa flutter_tts (sesli okuma).
 - Bu belgede yazmayan özellik eklenmeyecek.
 - Değişken ve sınıf adlarının dili: İngilizce.
 - Renk kuralı: kırmızı = hassasiyetle kesin eşleşme; sarı = "içerebilir" ifadesi, şüpheli madde ya da okunamayan metin; yeşil = eşleşme yok. Aynı metin her zaman aynı sonucu verir.
 - İngilizce beyanlar ("does not contain", "contains no", "free from", "… free") kırmızı yapmaz, "may contain" sarıdır. Yalnızca bilinen İngilizce kelimeler değerlendirilir.
 - "… içermez" beyanları kırmızı yapmaz; emin olunamazsa beyan sayılmaz. Beyan yalnızca uygulamanın tanıdığı kelimeler için algılanır. Aynı madde listede ayrıca gerçek içerik olarak geçiyorsa yine kırmızı olur. Listelenen beyan üreticinindir, uygulama doğrulamaz; listenin gösterilmesi rengi değiştirmez.
-- Etiket fotoğrafında "İçindekiler" başlığı (OCR hatalarına toleranslı) bulunamazsa analiz yapılmaz ve renk gösterilmez; kullanıcıya yalnızca o bölümü çekmesi söylenir. Bulunursa yalnızca başlıktan sonraki metin değerlendirilir. Barkod (Open Food Facts) metni bu kurala tabi değildir.
+- Etiket fotoğrafında "İçindekiler" başlığı (OCR hatalarına toleranslı) bulunamazsa analiz yapılmaz ve renk gösterilmez; kullanıcıya yalnızca o bölümü çekmesi söylenir. Galeriden seçilen fotoğraf tek okumadır; yuvarlak paket düzleştirmesi uygulanmaz. Bulunursa yalnızca başlıktan sonraki metin değerlendirilir. Barkod (Open Food Facts) metni bu kurala tabi değildir.
 - Başlık ve alerjen kelimeleri OCR hatalarına toleranslı aranır: bozuk okunan (bir harfi yanlış ya da satır sonunda yarım) alerjen kırmızı değil sarı "yazı net okunamadı" uyarısı verir. Karelerden birinde görülen alerjen sonuca girer.
 - "İçindekiler" başlığı en az bir karede okunduysa, başlığı okunamayan karelerde görülen alerjen de atılmaz: sarı "yazı net okunamadı" olur. O karelerden "içermez" beyanı alınmaz.
 - Etiket taramasında okunan bölümde sık içindekiler kelimelerinden (şeker, tuz, su, unu, yağ, süt gibi) hiçbiri tam olarak geçmiyorsa sonuç yeşil olmaz ve "İçindekiler metni doğrulanamadı; etiketi yeniden çekin." yazılır.
 - Bozuk okuma toleransı 5 harfli kelimelerde yalnız tek harf yanlışsa çalışır (susan → susam); 3-4 harfli kelimeler (süt, soya, arpa gibi) bozuk okunursa tanınmaz.
-- İnternet; hesap açma, giriş, hesap silme, verileri hesaba eşitleme, barkod sorgusu ve çeviri dil paketinin bir kez indirilmesi (yaklaşık 30 MB, mobil veride de; ekranda yazar) için kullanılır. Giriş yapmış kullanıcı etiket taramayı ve geçmişi çevrimdışı da kullanır. Etiket fotoğrafı, okunan metin ve çevrilen metin telefondan dışarı gönderilmez.
+- İnternet; hesap açma, giriş, hesap silme, verileri hesaba eşitleme, barkod sorgusu ve çeviri dil paketinin bir kez indirilmesi (yaklaşık 30 MB, mobil veride de; ekranda yazar) için kullanılır. Giriş yapmış kullanıcı etiket taramayı ve geçmişi çevrimdışı da kullanır. Etiket fotoğrafı, okunan metin ve çevrilen metin telefondan dışarı gönderilmez. Android'de galeri izni istenmez: uygulama yalnız seçilen fotoğrafın geçici kopyasını alır ve okuduktan sonra siler; galerideki asıl fotoğrafa dokunmaz.
 - Hassasiyet seçimleri okunamazsa (örneğin yeni telefonda internet yokken) tarama sonucu gösterilmez; boş seçim sayılıp yanlışlıkla yeşil verilmez.
 - E-posta doğrulanmadan ve açık rıza verilmeden hesaba profil ya da tarama verisi yazılmaz. Rızanın geri alınması hesabı silerek yapılır.
 - Firebase'in ücretsiz planı kullanılır; ödeme kartı eklenmez, kullanıcıdan ücret alınmaz.
@@ -144,6 +144,7 @@ Eski yeşil sonuç kuralı: profile sonradan, kaydın bakmadığı bir hassasiye
 | K10 | Kendi yasaklı maddelerim | Profil'de "tarçın" yazıp ekle ve kaydet; içindekilerinde tarçın yazan bir ürünün etiketini tara | Sonuç kırmızı olur ve "Tarçın: yasaklı listenizde." yazar; uygulama kapatılıp açılınca madde listede durur |
 | K11 | Süt ve laktoz | Yalnız "Laktoz" seçiliyken içindekilerinde "laktozsuz süt" yazan bir ürünü tara; sonra "Süt"ü de seçip yeniden tara | İlkinde süt kırmızı yapmaz; ikincisinde sonuç kırmızı olur |
 | K12 | İstatistik | "Gluten" seçiliyken içinde buğday unu olan bir ürün ve uygun çıkan bir ürün tara; Ana sayfaya, sonra İstatistik sekmesine bak; Geçmiş'ten bir kaydı sil | Ana sayfadaki kutuda ve İstatistik'te Uygun ve Uygun değil sayıları birer artar, listede Gluten görünür; kayıt silinince sayı bir azalır |
+| K13 | Galeriden seçme | "Etiket tara"da "Galeri"ye dokun, içinde "İçindekiler" bölümü olan bir fotoğraf seç, çerçeveyi o bölüme küçült, "Etiketi oku"ya dokun; galeriye dönüp fotoğrafa bak | Sonuç rengi ve nedeni görünür, kayıt Geçmiş'e yazılır; asıl fotoğraf galeride değişmeden durur |
 
 ## 8. Açık sorular ve varsayımlar
 
@@ -179,3 +180,4 @@ Eski yeşil sonuç kuralı: profile sonradan, kaydın bakmadığı bir hassasiye
 | 1.14 | 23.12.2026 | Geçmişe arama, filtre, ad düzenleme ve "Güvenli ürünlerim" eklendi; titreşim; kayda tarama anındaki hassasiyetler ve barkod yazılır, güncelliğini yitiren yeşil sonuç uyarıyla gösterilir | Kullanıcı ürünlerini kolay bulmak istedi; profil değişince eski yeşil sonuç yanıltıcıydı |
 | 1.15 | 23.12.2026 | Hassasiyetler 28'e çıktı ve kategorilere ayrıldı; süt ile laktoz, balık ile kabuklular ve yumuşakçalar, hardal ile kereviz ayrıldı; "Kendi yasaklı maddelerim" eklendi; koşer listeden çıkarıldı | Kullanıcı daha geniş liste ve kendi maddelerini istedi; laktozsuz süt yanlışlıkla kırmızı çıkıyordu |
 | 1.16 | 23.12.2026 | İstatistik sekmesi ve Ana sayfada sonuç sayıları kutusu eklendi; tarama kaydına uyarı veren hassasiyetler yazılır | Kullanıcı kaç ürünün yeşil, sarı ve kırmızı çıktığını ve en çok neyin uyardığını görmek istedi |
+| 1.17 | 23.12.2026 | Etiket kamerasına "Galeri" düğmesi ve fotoğraf kırpma ekranı eklendi (image_picker paketi) | Kullanıcı elindeki fotoğrafı da taramak ve fotoğrafta etiket küçük kaldığında yalnız o bölümü seçmek istedi |

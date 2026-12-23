@@ -161,6 +161,14 @@ class AppStrings {
   static const String close = 'Kapat';
   static const String takePhoto = 'Fotoğraf çek';
 
+  // Galeriden seçme ve kırpma ekranı.
+  static const String gallery = 'Galeri';
+  static const String cropHint =
+      'Köşeleri sürükleyin, yalnız "İçindekiler" bölümü kalsın';
+  static const String readLabel = 'Etiketi oku';
+  static const String photoNotOpened =
+      'Fotoğraf açılamadı. Başka bir fotoğraf seçin.';
+
   // Analiz sonucu ve geliştirme deneme sayfası.
   static const String unreadableText =
       'Metin okunamadı ya da çok kısa, etiketi yeniden çekin.';
