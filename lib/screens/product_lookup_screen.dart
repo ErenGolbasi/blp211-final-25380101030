@@ -15,6 +15,7 @@ import '../services/product_evaluator.dart';
 import '../services/profile_store.dart';
 import '../services/result_text.dart';
 import '../services/translator.dart';
+import '../widgets/night_background.dart';
 import 'result_screen.dart';
 
 // Arama nasıl bitti: ürün bulunamadı, internet yok ya da hata.
@@ -151,18 +152,20 @@ class _ProductLookupScreenState extends State<ProductLookupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircularProgressIndicator(),
-              const SizedBox(height: 16),
-              Text(_message, textAlign: TextAlign.center),
-            ],
+    return NightBackground(
+      child: Scaffold(
+        appBar: AppBar(),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(height: 16),
+                Text(_message, textAlign: TextAlign.center),
+              ],
+            ),
           ),
         ),
       ),

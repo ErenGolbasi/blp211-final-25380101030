@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
 import '../services/auth_service.dart';
+import '../widgets/night_background.dart';
 import 'history_tab.dart';
 import 'home_tab.dart';
 import 'login_screen.dart';
@@ -36,37 +37,44 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.logout),
-          tooltip: AppStrings.logout,
-          onPressed: _logout,
+    return NightBackground(
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: AppStrings.logout,
+            onPressed: _logout,
+          ),
+          title: Text(_titles[_index]),
         ),
-        title: Text(_titles[_index]),
-      ),
-      // IndexedStack bütün sekmeleri canlı tutar; Profil işaretleri kaybolmaz.
-      body: IndexedStack(
-        index: _index,
-        children: const [HomeTab(), HistoryTab(), ProfileTab()],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            label: AppStrings.tabHome,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.history),
-            label: AppStrings.tabHistory,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            label: AppStrings.tabProfile,
-          ),
-        ],
+        // IndexedStack bütün sekmeleri canlı tutar; Profil işaretleri kaybolmaz.
+        body: IndexedStack(
+          index: _index,
+          children: [
+            // active: sekme yeniden açılınca ana sayfa profili tazeler.
+            HomeTab(active: _index == 0),
+            const HistoryTab(),
+            const ProfileTab(),
+          ],
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              label: AppStrings.tabHome,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.history),
+              label: AppStrings.tabHistory,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline),
+              label: AppStrings.tabProfile,
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -11,6 +11,7 @@ import '../services/profile_store.dart';
 import '../services/result_text.dart';
 import '../widgets/free_claims.dart';
 import '../widgets/result_card.dart';
+import '../widgets/night_background.dart';
 
 class DevAnalyzeScreen extends StatefulWidget {
   const DevAnalyzeScreen({super.key});
@@ -65,36 +66,38 @@ class _DevAnalyzeScreenState extends State<DevAnalyzeScreen> {
   @override
   Widget build(BuildContext context) {
     final status = _status;
-    return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.devTryText)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          TextField(
-            controller: _controller,
-            minLines: 4,
-            maxLines: 8,
-            decoration: const InputDecoration(
-              labelText: AppStrings.pasteIngredients,
-              border: OutlineInputBorder(),
+    return NightBackground(
+      child: Scaffold(
+        appBar: AppBar(title: const Text(AppStrings.devTryText)),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            TextField(
+              controller: _controller,
+              minLines: 4,
+              maxLines: 8,
+              decoration: const InputDecoration(
+                labelText: AppStrings.pasteIngredients,
+                border: OutlineInputBorder(),
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: _busy ? null : _analyze,
-            child: const Text(AppStrings.analyze),
-          ),
-          const SizedBox(height: 16),
-          if (_error != null) Text(_error!),
-          if (status != null) ...[
-            ResultCard(
-              status: status,
-              title: statusTitle(status),
-              detail: _detail,
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: _busy ? null : _analyze,
+              child: const Text(AppStrings.analyze),
             ),
-            FreeClaimsList(claims: _claims),
+            const SizedBox(height: 16),
+            if (_error != null) Text(_error!),
+            if (status != null) ...[
+              ResultCard(
+                status: status,
+                title: statusTitle(status),
+                detail: _detail,
+              ),
+              FreeClaimsList(claims: _claims),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

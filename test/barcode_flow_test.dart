@@ -140,7 +140,7 @@ void main() {
     // Sözlük gerçek zamanda bir kez yüklenir; sonra bellekten gelir.
     await tester.runAsync(DictionaryLoader.load);
     await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.light(), home: const MainShell()),
+      MaterialApp(theme: AppTheme.night(), home: const MainShell()),
     );
   }
 
@@ -476,7 +476,7 @@ void main() {
     });
 
     await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.light(), home: const BarcodeScreen()),
+      MaterialApp(theme: AppTheme.night(), home: const BarcodeScreen()),
     );
     await tester.pumpAndSettle();
 

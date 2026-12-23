@@ -21,7 +21,7 @@ void main() {
 
   testWidgets('buğday unu gluten için kırmızı sonuç verir', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.light(), home: const DevAnalyzeScreen()),
+      MaterialApp(theme: AppTheme.night(), home: const DevAnalyzeScreen()),
     );
     await tester.enterText(
         find.byType(TextField), 'İçindekiler: buğday unu, şeker, tuz.');
@@ -36,7 +36,7 @@ void main() {
 
   testWidgets('içermez beyanı kartın altında görünür', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.light(), home: const DevAnalyzeScreen()),
+      MaterialApp(theme: AppTheme.night(), home: const DevAnalyzeScreen()),
     );
     await tester.enterText(
         find.byType(TextField), 'İçindekiler: şeker, tuz. Alkol içermez.');

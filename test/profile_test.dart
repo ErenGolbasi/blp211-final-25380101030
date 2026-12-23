@@ -36,7 +36,7 @@ void main() {
     // Önce boş ekran: eski kabuğun durumu yeniden kullanılmasın.
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.light(), home: const MainShell()),
+      MaterialApp(theme: AppTheme.night(), home: const MainShell()),
     );
     await tester.pumpAndSettle();
     await tester.tap(

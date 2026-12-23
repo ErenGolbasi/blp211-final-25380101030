@@ -6,6 +6,7 @@ import '../app_strings.dart';
 import '../app_theme.dart';
 import '../models/user.dart';
 import '../services/auth_service.dart';
+import '../widgets/night_background.dart';
 import 'main_shell.dart';
 import 'register_screen.dart';
 
@@ -71,39 +72,66 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.appName)),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          TextField(
-            controller: _usernameController,
-            decoration: const InputDecoration(labelText: AppStrings.username),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _passwordController,
-            obscureText: true,
-            textInputAction: TextInputAction.done, // Klavyede "bitti" düğmesi.
-            onSubmitted: (_) {
-              if (!_busy) _login(); // Klavyeden Enter ile de giriş yapılır.
-            },
-            decoration: const InputDecoration(labelText: AppStrings.password),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 8),
-            Text(_error!, style: const TextStyle(color: AppColors.danger)),
+    return NightBackground(
+      child: Scaffold(
+        appBar: AppBar(title: const Text(AppStrings.appName)),
+        body: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            // Uygulama simgesi.
+            Center(
+              child: Container(
+                width: 96,
+                height: 96,
+                margin: const EdgeInsets.only(bottom: 24),
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [AppColors.orchid, AppColors.purple],
+                  ),
+                  boxShadow: [
+                    BoxShadow(color: AppColors.violet, blurRadius: 36),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.document_scanner_outlined,
+                  size: 46,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+            TextField(
+              controller: _usernameController,
+              decoration: const InputDecoration(labelText: AppStrings.username),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _passwordController,
+              obscureText: true,
+              textInputAction:
+                  TextInputAction.done, // Klavyede "bitti" düğmesi.
+              onSubmitted: (_) {
+                if (!_busy) _login(); // Klavyeden Enter ile de giriş yapılır.
+              },
+              decoration: const InputDecoration(labelText: AppStrings.password),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(_error!, style: const TextStyle(color: AppColors.danger)),
+            ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: _busy ? null : _login,
+              child: const Text(AppStrings.login),
+            ),
+            TextButton(
+              onPressed: _openRegister,
+              child: const Text(AppStrings.createAccount),
+            ),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _busy ? null : _login,
-            child: const Text(AppStrings.login),
-          ),
-          TextButton(
-            onPressed: _openRegister,
-            child: const Text(AppStrings.createAccount),
-          ),
-        ],
+        ),
       ),
     );
   }

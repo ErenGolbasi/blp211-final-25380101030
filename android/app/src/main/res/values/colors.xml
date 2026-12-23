@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Açılış ekranının zemini: uygulamanın "Mor Gece" zeminiyle aynı. -->
+    <color name="night_background">#16061E</color>
+</resources>

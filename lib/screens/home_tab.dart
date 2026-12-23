@@ -4,16 +4,28 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
+import '../app_theme.dart';
+import '../models/scan_record.dart';
 import '../services/auth_service.dart';
+import '../services/history_store.dart';
+import '../services/profile_store.dart';
+import '../services/result_text.dart';
+import '../widgets/motion.dart';
+import '../widgets/record_style.dart';
+import '../widgets/scan_button.dart';
 import '../widgets/notice_dialog.dart';
 import '../services/barcode_reader.dart';
 import 'dev_analyze_screen.dart';
 import '../services/label_reader.dart';
 import 'label_scan_screen.dart';
 import 'product_lookup_screen.dart';
+import 'result_screen.dart';
 
 class HomeTab extends StatefulWidget {
-  const HomeTab({super.key});
+  const HomeTab({super.key, this.active = true});
+
+  /// Sekme şu an görünüyor mu?
+  final bool active;
 
   @override
   State<HomeTab> createState() => _HomeTabState();
@@ -21,6 +33,58 @@ class HomeTab extends StatefulWidget {
 
 class _HomeTabState extends State<HomeTab> {
   bool _busy = false;
+  List<String> _sensitivities = []; // seçili hassasiyetlerin adları
+  List<ScanRecord> _recent = []; // son iki tarama
+
+  final HistoryStore _history = HistoryStore.instance;
+  final int? _userId = AuthService.instance.currentUser?.id;
+
+  @override
+  void initState() {
+    super.initState();
+    _history.changes.addListener(_loadRecent);
+    _loadProfile();
+    _loadRecent();
+  }
+
+  @override
+  void didUpdateWidget(HomeTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Profil sekmesinden dönülünce seçimler yeniden okunur.
+    if (widget.active && !oldWidget.active) _loadProfile();
+  }
+
+  @override
+  void dispose() {
+    _history.changes.removeListener(_loadRecent);
+    super.dispose();
+  }
+
+  // Okunamazsa ana sayfa süssüz kalır; hata Profil/Geçmiş sekmesinde görünür.
+  Future<void> _loadProfile() async {
+    final userId = _userId;
+    if (userId == null) return;
+    try {
+      final selected = await ProfileStore.instance.load(userId);
+      if (!mounted) return;
+      setState(() {
+        _sensitivities = [
+          for (final item in AppStrings.sensitivities)
+            if (selected.contains(item.id)) item.name,
+        ];
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _loadRecent() async {
+    final userId = _userId;
+    if (userId == null) return;
+    try {
+      final records = await _history.list(userId);
+      if (!mounted) return;
+      setState(() => _recent = records.take(2).toList());
+    } catch (_) {}
+  }
 
   // Fotoğraf çek, okut; hata olursa mesaj, İçindekiler yoksa pencere göster.
   Future<void> _scanLabel() async {
@@ -154,33 +218,121 @@ class _HomeTabState extends State<HomeTab> {
     if (choice == 'retry') _retryLookUp(barcode);
   }
 
+  // Seçili hassasiyetler: en çok dört tanesi ve kalanların sayısı.
+  Widget _chips() {
+    const limit = 4;
+    final rest = _sensitivities.length - limit;
+    return Wrap(
+      spacing: 8,
+      children: [
+        for (final name in _sensitivities.take(limit)) Chip(label: Text(name)),
+        if (rest > 0) Chip(label: Text('+$rest')),
+      ],
+    );
+  }
+
+  // Son tarama satırı; dokununca kayıtlı sonuç açılır.
+  Widget _recentRow(ScanRecord record) {
+    final color = statusColor(record.status);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Material(
+        color: AppColors.glass,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: AppColors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => ResultScreen.record(record)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Icon(Icons.circle, color: color, size: 14),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        recordTitle(record),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        AppStrings.dateTime(record.createdAt),
+                        style: const TextStyle(
+                          color: AppColors.textSoft,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  statusTitle(record.status),
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final name = AuthService.instance.currentUser?.username ?? '';
-    return Padding(
-      padding: const EdgeInsets.all(16),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             AppStrings.hello(name),
-            style: Theme.of(context).textTheme.headlineSmall,
+            style: Theme.of(context).textTheme.headlineMedium
+                ?.copyWith(fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            icon: const Icon(Icons.document_scanner_outlined),
-            label: const Text(AppStrings.scanLabel),
+          if (_sensitivities.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _chips(),
+          ],
+          const SizedBox(height: 16),
+          ScanButton(
+            label: AppStrings.scanLabel,
             onPressed: _busy ? null : _scanLabel,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           OutlinedButton.icon(
             icon: const Icon(Icons.qr_code_scanner),
             label: const Text(AppStrings.scanBarcode),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-            ),
             onPressed: _busy ? null : _scanBarcode,
           ),
+          if (_recent.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            const Text(
+              AppStrings.recentScans,
+              style: TextStyle(
+                color: AppColors.textSoft,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            for (final (index, record) in _recent.indexed)
+              Entrance(
+                key: ValueKey(record.id),
+                index: index,
+                child: _recentRow(record),
+              ),
+          ],
           // Yalnızca debug sürümünde görünür.
           if (kDebugMode) ...[
             const SizedBox(height: 12),

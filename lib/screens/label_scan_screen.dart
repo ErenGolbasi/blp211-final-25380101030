@@ -12,6 +12,7 @@ import '../services/label_reader.dart';
 import '../services/profile_store.dart';
 import '../services/reading_merger.dart';
 import '../services/result_text.dart';
+import '../widgets/night_background.dart';
 import 'result_screen.dart';
 
 // Tarama nasıl bitti: hata ya da fotoğrafta "İçindekiler" bölümü yok.
@@ -82,15 +83,17 @@ class _LabelScanScreenState extends State<LabelScanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 16),
-            Text(AppStrings.readingLabel),
-          ],
+    return const NightBackground(
+      child: Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 16),
+              Text(AppStrings.readingLabel),
+            ],
+          ),
         ),
       ),
     );

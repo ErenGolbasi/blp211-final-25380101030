@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.10 |
+| Sürüm | 1.11 |
 | Tarih | 23.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -46,7 +46,7 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 | Giriş | Kullanıcı adı ve şifre kutuları, "Giriş yap" ve "Hesap oluştur" düğmeleri | Ana kabuk (Ana sayfa sekmesi), Hesap oluştur |
 | Hesap oluştur | Kullanıcı adı, şifre, şifre tekrar kutuları, "Kaydet" düğmesi | Giriş |
 | Ana kabuk | Alt sekme çubuğu (Ana sayfa, Geçmiş, Profil); üst şeritte solda "Çıkış" | Sekmeler arası geçiş, Giriş (Çıkış) |
-| Ana sayfa (sekme) | "Etiket tara", "Barkod okut" düğmeleri | Etiket kamerası, Barkod okuma |
+| Ana sayfa (sekme) | Karşılama, seçili hassasiyetler (en çok dört tanesi ve kalan sayısı), büyük yuvarlak "Etiket tara" düğmesi, "Barkod okut" düğmesi, son iki tarama ("Son taramalar"; dokununca Sonuç) | Etiket kamerası, Barkod okuma |
 | Etiket kamerası | Sekmelerin üstünde tam ekran açılır; uygulama içi canlı kamera görüntüsü, yol gösteren çerçeve, "Yalnızca \"İçindekiler\" yazan bölümü çerçeveye alın" uyarısı, deklanşör düğmesi (tek dokunuşla arka arkaya 3 kare), fener, dokunarak odaklama, iki parmakla yakınlaştırma, "Yuvarlak paket" seçeneği (kenar çizgileri; kare ayrıca düzleştirilip okunur) | Sonuç; "İçindekiler" bulunamazsa uyarı ("Tekrar çek" / "Kapat"); geri ile Ana sayfa |
 | Profil (sekme) | 15 hassasiyetin işaretlenebilir listesi, "Kaydet" düğmesi; Kaydet'e dokununca "Kaydedildi" bildirimi çıkar ve kullanıcı sekmede kalır | Diğer sekmeler |
 | Barkod okuma | Sekmelerin üstünde tam ekran açılır; kamera görüntüsü, barkod çerçevesi, "Barkodu çerçeveye alın" yazısı; barkod okununca "Ürün aranıyor…" bekleme ekranı (dil paketi inerken bunu da yazar) | Sonuç; ürün bulunamazsa Ana kabuk ve "Ürün bulunamadı, etiketi fotoğraflayın" penceresi ("Kapat" / "Etiketi çek"); geri ile Ana sayfa |
@@ -141,3 +141,4 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 | 1.8 | 23.12.2026 | Geçmişte kayıt silinebilir (yana kaydırma, onaylı "Tümünü sil"); gösterilen sonuç olduğu gibi saklanır, fotoğraf ve okunan metin saklanmaz | Kullanıcı kendi geçmişini silebilmek istedi; gereksiz veri tutulmaz (KVKK) |
 | 1.9 | 23.12.2026 | Telefon yedeklemesi kapatıldı; başlığı okunamayan karedeki alerjen sarı olur; doğrulanamayan etiket metni yeşil olmaz; 5 harfli alerjen adlarında tek harf hatası tanınır | Sağlık bilgisi telefondan kopyalanmasın (KVKK); bozuk okumalar yanlışlıkla yeşil çıkabiliyordu |
 | 1.10 | 23.12.2026 | Adı olmayan taramada ürün adı sorulur; geçmişten silinen kayıt telefondaki "silinenler" tablosunda saklanır | Kullanıcı geçmişte ürünü adıyla tanımak ve silinen kayıtların veritabanında kalmasını istedi |
+| 1.11 | 23.12.2026 | Görünüm "Mor Gece" oldu: koyu mor zemin, hareketli mor ışıklar, büyük yuvarlak tarama düğmesi, sonuçta çizilen halka; Ana sayfada seçili hassasiyetler ve son iki tarama. Telefonda animasyonlar kapalıysa hareket durur | Kullanıcı üç tasarım örneği arasından seçti |

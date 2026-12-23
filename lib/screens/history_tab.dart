@@ -4,12 +4,11 @@ import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
 import '../app_theme.dart';
-import '../models/analysis.dart';
-import '../models/result_status.dart';
 import '../models/scan_record.dart';
 import '../services/auth_service.dart';
 import '../services/history_store.dart';
 import '../widgets/notice_dialog.dart';
+import '../widgets/record_style.dart';
 import 'result_screen.dart';
 
 class HistoryTab extends StatefulWidget {
@@ -108,54 +107,26 @@ class _HistoryTabState extends State<HistoryTab> {
     }
   }
 
-  // Kayıtlı sonucu olduğu gibi açar; yeniden analiz yapılmaz.
   void _open(ScanRecord record) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => ResultScreen(
-          result: AnalysisResult(
-            status: record.status,
-            // Sayfa neden satırlarını hazır alır; bulgular gerekmez.
-            findings: const [],
-            unreadable: false,
-            noSensitivitiesSelected: false,
-            freeClaims: record.claims,
-          ),
-          reasons: record.reasons,
-          productName: record.productName,
-          footnotes: record.footnotes,
-        ),
-      ),
-    );
-  }
-
-  Color _color(ResultStatus status) {
-    switch (status) {
-      case ResultStatus.safe:
-        return AppColors.safe;
-      case ResultStatus.caution:
-        return AppColors.caution;
-      case ResultStatus.danger:
-        return AppColors.danger;
-    }
-  }
-
-  // Satır başlığı: ürün adı; ad yoksa taramanın türü.
-  String _title(ScanRecord record) {
-    final name = record.productName;
-    if (name != null) return name;
-    return record.source == ScanSource.barcode
-        ? AppStrings.barcodeProduct
-        : AppStrings.labelPhoto;
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => ResultScreen.record(record)));
   }
 
   // Tek satır; yana kaydırılınca kayıt silinir.
   Widget _row(ScanRecord record) {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+      side: const BorderSide(color: AppColors.border),
+    );
     return Dismissible(
       key: ValueKey(record.id),
       // Kaydırırken satırın arkasında görünen çöp kutuları.
       background: Container(
-        color: AppColors.dangerBg,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        decoration: BoxDecoration(
+          color: AppColors.dangerBg,
+          borderRadius: BorderRadius.circular(18),
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: const Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -166,16 +137,25 @@ class _HistoryTabState extends State<HistoryTab> {
         ),
       ),
       onDismissed: (_) => _delete(record),
-      child: ListTile(
-        leading: Icon(Icons.circle, color: _color(record.status), size: 16),
-        title: Text(_title(record)),
-        subtitle: Text(AppStrings.dateTime(record.createdAt)),
-        trailing: Icon(
-          record.source == ScanSource.barcode
-              ? Icons.qr_code
-              : Icons.document_scanner_outlined,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: ListTile(
+          tileColor: AppColors.glass,
+          shape: shape,
+          leading: Icon(
+            Icons.circle,
+            color: statusColor(record.status),
+            size: 16,
+          ),
+          title: Text(recordTitle(record)),
+          subtitle: Text(AppStrings.dateTime(record.createdAt)),
+          trailing: Icon(
+            record.source == ScanSource.barcode
+                ? Icons.qr_code
+                : Icons.document_scanner_outlined,
+          ),
+          onTap: () => _open(record),
         ),
-        onTap: () => _open(record),
       ),
     );
   }

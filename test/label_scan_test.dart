@@ -103,7 +103,7 @@ void main() {
   }) async {
     LabelReader.instance = reader;
     await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.light(), home: const MainShell()),
+      MaterialApp(theme: AppTheme.night(), home: const MainShell()),
     );
     await tester.runAsync(() async {
       await tester.tap(find.text(AppStrings.scanLabel));

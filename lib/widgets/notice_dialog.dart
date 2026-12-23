@@ -23,8 +23,8 @@ class NoticeDialog extends StatelessWidget {
     return AlertDialog(
       icon: CircleAvatar(
         radius: 32,
-        backgroundColor: AppColors.purpleLight,
-        child: Icon(icon, size: 32, color: AppColors.purple),
+        backgroundColor: AppColors.accentSoft,
+        child: Icon(icon, size: 32, color: AppColors.accent),
       ),
       title: Text(title, textAlign: TextAlign.center),
       content: Column(

@@ -52,7 +52,7 @@ void main() {
 
   Future<void> openShell(WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.light(), home: const MainShell()),
+      MaterialApp(theme: AppTheme.night(), home: const MainShell()),
     );
   }
 

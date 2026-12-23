@@ -271,7 +271,7 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
               heightFactor: 0.4,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.purple, width: 3),
+                  border: Border.all(color: AppColors.accent, width: 3),
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),

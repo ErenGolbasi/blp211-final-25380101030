@@ -80,7 +80,7 @@ Future<void> _add(ScanRecord record) =>
 Future<void> _openHistory(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox()); // önceki kabuk tamamen kapanır
   await tester.pumpWidget(
-    MaterialApp(theme: AppTheme.light(), home: const MainShell()),
+    MaterialApp(theme: AppTheme.night(), home: const MainShell()),
   );
   await _goHistory(tester);
 }
@@ -158,7 +158,7 @@ void main() {
     LabelReader.instance = _FakeReader();
     await ProfileStore.instance.save(_userId, {'gluten'});
     await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.light(), home: const MainShell()),
+      MaterialApp(theme: AppTheme.night(), home: const MainShell()),
     );
     await tester.runAsync(() async {
       await tester.tap(find.text(AppStrings.scanLabel));

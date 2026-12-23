@@ -29,7 +29,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: AppStrings.appName,
       // Renkler ve görünüm ayarları lib/app_theme.dart dosyasında.
-      theme: AppTheme.light(),
+      theme: AppTheme.night(),
       // Oturum açıksa doğrudan ana kabuk, değilse Giriş ekranı.
       home: startLoggedIn ? const MainShell() : const LoginScreen(),
     );
