@@ -74,6 +74,10 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             errorText(),
+            if (AuthService.instance.verificationError == null) ...[
+              const SizedBox(height: 20),
+              const _SpamNotice(),
+            ],
             const SizedBox(height: 24),
             FilledButton(
               onPressed: busy ? null : _confirm,
@@ -91,6 +95,47 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Dikkat çeken sarı kutu: e-posta spam klasörüne düşmüş olabilir.
+class _SpamNotice extends StatelessWidget {
+  const _SpamNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cautionBg,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.caution),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.report_outlined, color: AppColors.caution),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppStrings.spamTitle,
+                  style: texts.titleMedium?.copyWith(
+                    color: AppColors.caution,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(AppStrings.spamBody, style: texts.bodyMedium),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

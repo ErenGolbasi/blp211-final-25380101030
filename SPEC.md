@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.12 |
+| Sürüm | 1.13 |
 | Tarih | 23.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -45,7 +45,7 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 
 | Giriş | E-posta ve şifre kutuları, "Giriş yap", "Google ile devam et", "Şifremi unuttum", "Hesap oluştur" düğmeleri, "Aydınlatma metni" bağlantısı | Ana kabuk; e-posta doğrulanmadıysa E-posta doğrulama; kullanıcı adı ve onay yoksa Hesabı tamamla; Hesap oluştur |
 | Hesap oluştur | E-posta, şifre, şifre tekrar kutuları, "Hesap oluştur" düğmesi, "Aydınlatma metni" bağlantısı | E-posta doğrulama |
-| E-posta doğrulama | Gönderilen bağlantıya dokunmasını söyleyen yazı (gönderilemediyse nedeni), "Doğruladım", "Tekrar gönder" ve "Çıkış" düğmeleri | Hesabı tamamla; Giriş (Çıkış) |
+| E-posta doğrulama | Gönderilen bağlantıya dokunmasını söyleyen yazı (gönderilemediyse nedeni), e-postanın spam klasörüne düşebileceğini ve "Spam değil" denmesini isteyen vurgulu uyarı, "Doğruladım", "Tekrar gönder" ve "Çıkış" düğmeleri | Hesabı tamamla; Giriş (Çıkış) |
 | Hesabı tamamla | Kullanıcı adı kutusu, "Aydınlatma metni" bağlantısı, boş gelen açık rıza kutusu, "Devam et" (kutu işaretlenmeden kapalı) ve "Çıkış" düğmeleri; e-posta ve Google hesabında ilk girişte bir kez açılır | Ana kabuk; Giriş (Çıkış) |
 | Aydınlatma metni | Hangi verinin neden, nerede tutulduğu ve kullanıcının hakları | Geri ile önceki ekran |
 | Ana kabuk | Alt sekme çubuğu (Ana sayfa, Geçmiş, Profil); üst şeritte solda "Çıkış" | Sekmeler arası geçiş, Giriş (Çıkış) |
@@ -154,3 +154,4 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 | 1.10 | 23.12.2026 | Adı olmayan taramada ürün adı sorulur; geçmişten silinen kayıt telefondaki "silinenler" tablosunda saklanır | Kullanıcı geçmişte ürünü adıyla tanımak ve silinen kayıtların veritabanında kalmasını istedi |
 | 1.11 | 23.12.2026 | Görünüm "Mor Gece" oldu: koyu mor zemin, hareketli mor ışıklar, büyük yuvarlak tarama düğmesi, sonuçta çizilen halka; Ana sayfada seçili hassasiyetler ve son iki tarama. Telefonda animasyonlar kapalıysa hareket durur | Kullanıcı üç tasarım örneği arasından seçti |
 | 1.12 | 23.12.2026 | Hesaplar Firebase'e taşındı: e-posta ve Google ile giriş, e-posta doğrulama, şifre sıfırlama; profil ve geçmiş hesaba eşitlenir (Cloud Firestore); aydınlatma metni, açık rıza ve hesap silme eklendi. sqflite, path ve crypto paketleri kaldırıldı | Kullanıcı verilerin telefonda değil hesapta durmasını ve bilinen giriş yöntemlerini istedi; yayımlamaya hazırlık |
+| 1.13 | 23.12.2026 | E-posta doğrulama ekranına vurgulu spam uyarısı eklendi; gönderim hatası ekranda gösterilir | Denemede doğrulama e-postası spam klasörüne düştü; kullanıcı e-postayı bulamıyordu |

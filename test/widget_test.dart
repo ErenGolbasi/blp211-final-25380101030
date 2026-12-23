@@ -97,6 +97,8 @@ void main() {
     final email = testEmail('test1');
     expect(find.text(AppStrings.verifyBody(email)), findsNothing);
     expect(find.text(AppStrings.verifyNotSent(email)), findsOneWidget);
+    // Gitmeyen e-posta spam'de aranmasın.
+    expect(find.text(AppStrings.spamTitle), findsNothing);
     expect(find.text(AppStrings.tooManyRequests), findsOneWidget);
 
     testBackend.failVerification = false;
@@ -110,6 +112,8 @@ void main() {
     await register(tester);
     expect(find.byType(VerifyEmailScreen), findsOneWidget);
     expect(find.textContaining(testEmail('test1')), findsOneWidget);
+    expect(find.text(AppStrings.spamTitle), findsOneWidget);
+    expect(find.text(AppStrings.spamBody), findsOneWidget);
 
     await tap(tester, AppStrings.verified);
     expect(find.text(AppStrings.notVerifiedYet), findsOneWidget);

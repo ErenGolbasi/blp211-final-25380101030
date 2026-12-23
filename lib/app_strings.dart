@@ -31,7 +31,12 @@ class AppStrings {
   static const String verifyTitle = 'E-postanızı doğrulayın';
   static String verifyBody(String email) =>
       '$email adresine bir bağlantı gönderdik. Bağlantıya dokunun, sonra '
-      'buraya dönüp "Doğruladım"a basın. Gelmediyse spam klasörüne bakın.';
+      'buraya dönüp "Doğruladım"a basın.';
+  static const String spamTitle = 'E-posta spam klasörüne düşebilir';
+  static const String spamBody =
+      'Gelen kutunuzda yoksa spam (gereksiz) klasörüne bakın. Oradaysa '
+      'e-postayı açıp "Spam değil" seçeneğine dokunun; sonraki '
+      'e-postalarımızın gelen kutunuza düşmesine yardımcı olur.';
   static String verifyNotSent(String email) =>
       '$email adresine doğrulama bağlantısı gönderilemedi. '
       '"Tekrar gönder"e basın.';
