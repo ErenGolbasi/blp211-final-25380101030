@@ -61,6 +61,10 @@ class AnalysisResult {
   /// doğrulanamadı mı? (Öyleyse sonuç yeşil olmaz.)
   final bool unverified;
 
+  /// Uyarı veren hassasiyetler; aynı kimlik bir kez.
+  List<String> get foundIds =>
+      {for (final finding in findings) finding.sensitivityId}.toList();
+
   @override
   bool operator ==(Object other) {
     if (other is! AnalysisResult) return false;

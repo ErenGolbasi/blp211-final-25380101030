@@ -143,6 +143,7 @@ void main() {
     expect(record.source, ScanSource.label);
     expect(record.status, ResultStatus.danger);
     expect(record.reasons, ['Buğday unu: gluten içerir.']);
+    expect(record.foundFor, ['gluten']); // İstatistik bunu sayar
     expect(record.claims, ['koruyucu']);
     expect(record.productName, isNull);
     expect(record.footnotes, isEmpty);

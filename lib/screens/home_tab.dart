@@ -12,9 +12,11 @@ import '../services/own_items.dart';
 import '../services/profile_store.dart';
 import '../services/record_check.dart';
 import '../services/result_text.dart';
+import '../services/scan_stats.dart';
 import '../widgets/motion.dart';
 import '../widgets/record_style.dart';
 import '../widgets/scan_button.dart';
+import '../widgets/stat_bars.dart';
 import '../widgets/notice_dialog.dart';
 import '../services/barcode_reader.dart';
 import 'dev_analyze_screen.dart';
@@ -24,10 +26,13 @@ import 'product_lookup_screen.dart';
 import 'result_screen.dart';
 
 class HomeTab extends StatefulWidget {
-  const HomeTab({super.key, this.active = true});
+  const HomeTab({super.key, this.active = true, required this.onOpenStats});
 
   /// Sekme şu an görünüyor mu?
   final bool active;
+
+  /// Sonuç kutusuna dokununca İstatistik sekmesini açar.
+  final VoidCallback onOpenStats;
 
   @override
   State<HomeTab> createState() => _HomeTabState();
@@ -36,7 +41,8 @@ class HomeTab extends StatefulWidget {
 class _HomeTabState extends State<HomeTab> {
   bool _busy = false;
   List<String> _sensitivities = []; // seçili hassasiyetlerin adları
-  List<ScanRecord> _records = []; // bütün taramalar; son ikisi gösterilir
+  // Bütün taramalar: hepsi sayılır, son ikisi listelenir.
+  List<ScanRecord> _records = [];
   Set<String>? _selected; // hassasiyet kimlikleri; null: okunamadı
   bool _profileRead = false; // profil okuması bitti mi?
 
@@ -332,6 +338,13 @@ class _HomeTabState extends State<HomeTab> {
             label: const Text(AppStrings.scanBarcode),
             onPressed: _busy ? null : _scanBarcode,
           ),
+          if (_records.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            StatusColumns(
+              stats: computeStats(_records, now: DateTime.now()),
+              onTap: widget.onOpenStats,
+            ),
+          ],
           if (recent.isNotEmpty) ...[
             const SizedBox(height: 24),
             const Text(

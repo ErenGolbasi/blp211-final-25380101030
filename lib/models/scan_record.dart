@@ -18,6 +18,7 @@ class ScanRecord {
     this.claims = const [],
     this.footnotes = const [],
     this.checkedFor,
+    this.foundFor,
     this.barcode,
     this.favorite = false,
   });
@@ -45,6 +46,9 @@ class ScanRecord {
   /// Tarama anında seçili hassasiyetler; SPEC 1.14 öncesi kayıtta null.
   final List<String>? checkedFor;
 
+  /// Uyarı veren hassasiyetler (İstatistik için); SPEC 1.16 öncesi kayıtta null.
+  final List<String>? foundFor;
+
   /// Okutulan barkod; etiket taramasında null.
   final String? barcode;
 
@@ -63,6 +67,7 @@ class ScanRecord {
         claims: claims,
         footnotes: footnotes,
         checkedFor: checkedFor,
+        foundFor: foundFor,
         barcode: barcode,
         favorite: favorite ?? this.favorite,
       );
@@ -78,6 +83,7 @@ class ScanRecord {
     'claims': claims,
     'footnotes': footnotes,
     'checkedFor': checkedFor,
+    'foundFor': foundFor,
     'barcode': barcode,
     'favorite': favorite,
   };
@@ -86,6 +92,7 @@ class ScanRecord {
   static ScanRecord? fromMap(String id, Map<String, Object?> data) {
     try {
       final checkedFor = data['checkedFor'] as List?;
+      final foundFor = data['foundFor'] as List?;
       // List<String>.from: listede yazı olmayan bir öğe varsa hata verir.
       return ScanRecord(
         id: id,
@@ -101,6 +108,7 @@ class ScanRecord {
         checkedFor: checkedFor == null
             ? null
             : expandLegacyIds(checkedFor.cast<String>()).toList(),
+        foundFor: foundFor == null ? null : List<String>.from(foundFor),
         barcode: data['barcode'] as String?,
         favorite: data['favorite'] as bool? ?? false,
       );

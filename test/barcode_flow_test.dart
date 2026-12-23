@@ -204,6 +204,7 @@ void main() {
     expect(record.source, ScanSource.barcode);
     expect(record.productName, 'Deneme Bisküvi');
     expect(record.status, ResultStatus.danger);
+    expect(record.foundFor, ['gluten']); // İstatistik bunu sayar
     expect(record.reasons, ['Buğday unu: gluten içerir.']);
     expect(record.footnotes, [AppStrings.offSource, AppStrings.offVolunteers]);
   });

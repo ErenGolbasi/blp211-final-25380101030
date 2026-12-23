@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.15 |
+| Sürüm | 1.16 |
 | Tarih | 23.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -48,17 +48,18 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 | E-posta doğrulama | Gönderilen bağlantıya dokunmasını söyleyen yazı (gönderilemediyse nedeni), e-postanın spam klasörüne düşebileceğini ve "Spam değil" denmesini isteyen vurgulu uyarı, "Doğruladım", "Tekrar gönder" ve "Çıkış" düğmeleri | Hesabı tamamla; Giriş (Çıkış) |
 | Hesabı tamamla | Kullanıcı adı kutusu, "Aydınlatma metni" bağlantısı, boş gelen açık rıza kutusu, "Devam et" (kutu işaretlenmeden kapalı) ve "Çıkış" düğmeleri; e-posta ve Google hesabında ilk girişte bir kez açılır | Ana kabuk; Giriş (Çıkış) |
 | Aydınlatma metni | Hangi verinin neden, nerede tutulduğu ve kullanıcının hakları | Geri ile önceki ekran |
-| Ana kabuk | Alt sekme çubuğu (Ana sayfa, Geçmiş, Profil); üst şeritte solda "Çıkış" | Sekmeler arası geçiş, Giriş (Çıkış) |
-| Ana sayfa (sekme) | Karşılama, seçili hassasiyetler (en çok dört tanesi ve kalan sayısı), büyük yuvarlak "Etiket tara" düğmesi, "Barkod okut" düğmesi, son iki tarama ("Son taramalar"; dokununca Sonuç) | Etiket kamerası, Barkod okuma |
+| Ana kabuk | Alt sekme çubuğu (Ana sayfa, Geçmiş, İstatistik, Profil); üst şeritte solda "Çıkış" | Sekmeler arası geçiş, Giriş (Çıkış) |
+| Ana sayfa (sekme) | Karşılama, seçili hassasiyetler (en çok dört tanesi ve kalan sayısı), büyük yuvarlak "Etiket tara" düğmesi, "Barkod okut" düğmesi, "Tarama sonuçlarınız" kutusu (kaç tarama uygun, dikkat ve uygun değil çıktı; üç sütun; dokununca İstatistik; hiç tarama yoksa görünmez), son iki tarama ("Son taramalar"; dokununca Sonuç) | Etiket kamerası, Barkod okuma |
 | Etiket kamerası | Sekmelerin üstünde tam ekran açılır; uygulama içi canlı kamera görüntüsü, yol gösteren çerçeve, "Yalnızca \"İçindekiler\" yazan bölümü çerçeveye alın" uyarısı, deklanşör düğmesi (tek dokunuşla arka arkaya 3 kare), fener, dokunarak odaklama, iki parmakla yakınlaştırma, "Yuvarlak paket" seçeneği (kenar çizgileri; kare ayrıca düzleştirilip okunur) | Sonuç; "İçindekiler" bulunamazsa uyarı ("Tekrar çek" / "Kapat"); geri ile Ana sayfa |
 | Profil (sekme) | Dört kategoride (Alerjiler, Beslenme, Katkılar, Diğer) 28 hassasiyetin işaretlenebilir listesi; kategoriler açılıp kapanır, başlıkta seçili sayısı yazar; "Kendi yasaklı maddelerim" bölümü (madde yazıp ekleme, çarpıyla silme, "yalnız yazdığınız kelime aranır" notu); "Kaydet" düğmesi; Kaydet'e dokununca "Kaydedildi" bildirimi çıkar ve kullanıcı sekmede kalır; en altta "Aydınlatma metni" ve "Hesabımı sil" (e-posta hesabında şifre, Google hesabında Google ile yeniden doğrulama ister) | Diğer sekmeler; Giriş (hesap silinince) |
 | Barkod okuma | Sekmelerin üstünde tam ekran açılır; kamera görüntüsü, barkod çerçevesi, "Barkodu çerçeveye alın" yazısı; barkod okununca "Ürün aranıyor…" bekleme ekranı (dil paketi inerken bunu da yazar) | Sonuç; ürün bulunamazsa Ana kabuk ve "Ürün bulunamadı, etiketi fotoğraflayın" penceresi ("Kapat" / "Etiketi çek"); geri ile Ana sayfa |
 | Sonuç | Sekmelerin üstünde tam ekran açılır; renkli durum, riskli maddeler ve nedenleri, etiketin "içermez" dediği maddeler ("Etikete göre içermiyor" başlığı altında), "Ambalajı kendiniz de kontrol edin" uyarısı; barkod sonucunda ayrıca kaynak notları ve çeviri kullanıldıysa çeviri notu; adı olmayan yeni taramada (etiket ya da adsız barkod) "Ürünün adı ne?" penceresi açılır (Kaydet / Atla), ürün adı üstte yazar ve yanındaki kalemle değiştirilir; yeşil sonuçta "Güvenli ürünlerime ekle" düğmesi (profilde hiç hassasiyet seçili değilse çıkmaz); geçmişten açılan yeşil kayıt güncelliğini yitirdiyse kartın üstünde "yeniden tarayın" uyarısı; yeni sonuçta titreşim (kırmızıda daha güçlü) | Geri ile önceki ekran (Ana sayfa veya Geçmiş) |
 | Geçmiş (sekme) | Tarama satırları (renk, ürün adı; ad yoksa barkodda "Barkodlu ürün", etikette "Etiket fotoğrafı", tarih-saat, barkod/etiket simgesi), en yeni üstte; üstte ürün adına göre arama ve filtre (Tümü, Güvenli ürünlerim, Uygun, Dikkat, Uygun değil); satıra basılı tutunca ad düzenlenir; favoriler yıldızlıdır; güncelliğini yitiren yeşil kayıt sarı noktalıdır ve "Yeniden tarayın" yazar; satır yana kaydırılınca o kayıt silinir (favoride önce onay sorulur); "Tümünü sil" (onay penceresiyle) favoriler dışındaki kayıtları siler; silinen kayıt listeden kalkar, hesabın veritabanında ayrı bir "silinenler" bölümünde saklanır; kayıt yoksa "Henüz tarama yok" | Sonuç |
+| İstatistik (sekme) | Süre seçimi (Tümü, Son 30 gün); toplam tarama ve renk dağılımı (Uygun, Dikkat, Uygun değil); "En çok karşınıza çıkanlar": en çok uyarı veren beş hassasiyet ya da kendi yasaklı maddeniz; etiket, barkod ve güvenli ürün sayısı; tarama yoksa bunu söyleyen yazı | Diğer sekmeler |
 
 Açılışta önceki oturum açık kaldıysa Giriş atlanır ve Ana kabuk açılır; "Çıkış" oturumu kapatır. Oturumu Firebase tutar, uygulama şifreyi hiçbir yere kaydetmez.
 
-Akış: Giriş ↔ Hesap oluştur → E-posta doğrulama → Hesabı tamamla → Ana kabuk; Giriş → Ana kabuk; Ana kabuk içinde Ana sayfa | Geçmiş | Profil sekmeleri arasında alt çubukla geçilir; Ana sayfa → (Etiket tara | Barkod okuma) → Sonuç → geri → Ana sayfa; Geçmiş → Sonuç → geri → Geçmiş; Çıkış (üst şeritte solda) → Giriş
+Akış: Giriş ↔ Hesap oluştur → E-posta doğrulama → Hesabı tamamla → Ana kabuk; Giriş → Ana kabuk; Ana kabuk içinde Ana sayfa | Geçmiş | İstatistik | Profil sekmeleri arasında alt çubukla geçilir; Ana sayfa → (Etiket tara | Barkod okuma) → Sonuç → geri → Ana sayfa; Geçmiş → Sonuç → geri → Geçmiş; Çıkış (üst şeritte solda) → Giriş
 
 ## 4. Kullanıcı senaryoları
 
@@ -80,7 +81,7 @@ Akış: Giriş ↔ Hesap oluştur → E-posta doğrulama → Hesabı tamamla →
 
 | Kullanıcı | e-posta ve şifre (yalnız Firebase Authentication'da; uygulama şifreyi görmez, saklamaz), kullanıcı adı, onay sürümü ve zamanı |
 | Profil | hesap, seçili hassasiyetler, kullanıcının yazdığı yasaklı maddeler |
-| Tarama kaydı | hesap, tarih, kaynak (etiket/barkod), ürün adı (barkoddan ya da kullanıcıdan), durum (yeşil/sarı/kırmızı), riskli maddeler ve nedenleri, etiketin "içermiyor" beyanları, kaynak ve çeviri notları, tarama anındaki hassasiyetler, barkod numarası (barkodlu taramada), Güvenli ürünlerim işareti |
+| Tarama kaydı | hesap, tarih, kaynak (etiket/barkod), ürün adı (barkoddan ya da kullanıcıdan), durum (yeşil/sarı/kırmızı), riskli maddeler ve nedenleri, etiketin "içermiyor" beyanları, kaynak ve çeviri notları, tarama anındaki hassasiyetler, uyarı veren hassasiyetler, barkod numarası (barkodlu taramada), Güvenli ürünlerim işareti |
 | Silinen tarama | tarama kaydının alanları, silinme zamanı; ekranda gösterilmez, hesapta durur; hesap silinince silinir |
 | Sözlük (uygulamayla gelir) | hassasiyet adı, anahtar kelimeler ve E kodları, açıklama |
 
@@ -99,6 +100,8 @@ Süt ve laktoz: süt alerjisinde laktozsuz süt de kırmızıdır. Yalnız lakto
 Kendi yasaklı maddelerim: en çok 30 madde, her biri 3-40 karakter; virgülle birden çok yazılabilir, "E330" gibi kod olabilir. Kesin geçerse kırmızı, "içerebilir" ise sarı. Yalnız yazılan kelime aranır; eş anlamlılar bilinmez.
 
 Eski yeşil sonuç kuralı: profile sonradan, kaydın bakmadığı bir hassasiyet eklendiyse ya da aynı barkodun daha yeni taraması sarı veya kırmızıysa kayıt güncel sayılmaz ve uyarıyla gösterilir. Kayıtlı sonucun kendisi değiştirilmez.
+
+İstatistik kuralları: sayılar geçmişteki kayıtlardan telefonda hesaplanır, ayrıca saklanmaz ve gönderilmez. Her tarama bir sayılır (aynı ürün iki kez taranırsa iki); silinen kayıt sayılmaz. Renk, tarama anındaki sonuçtur. Bir taramada aynı hassasiyet birden çok maddede geçse de bir sayılır; kırmızı ve sarı uyarıların ikisi de sayılır. 1.16 öncesi kayıtlarda uyarı veren hassasiyet bilgisi yoktur; bunlar yalnız toplamlara girer.
 
 ## 6. Kısıtlar ve kurallar
 
@@ -140,6 +143,7 @@ Eski yeşil sonuç kuralı: profile sonradan, kaydın bakmadığı bir hassasiye
 | K9 | Güvenli ürünlerim | "Gluten" seçiliyken yeşil çıkan bir ürünü Güvenli ürünlerim'e ekle; Geçmiş'te bu filtreyi seç; Profil'de "Yumurta"yı da işaretleyip Geçmiş'e dön; "Tümünü sil"i dene | Ürün filtrede yıldızlı görünür; profil değişince "Yeniden tarayın" yazar; "Tümünü sil" sonrası favori durur |
 | K10 | Kendi yasaklı maddelerim | Profil'de "tarçın" yazıp ekle ve kaydet; içindekilerinde tarçın yazan bir ürünün etiketini tara | Sonuç kırmızı olur ve "Tarçın: yasaklı listenizde." yazar; uygulama kapatılıp açılınca madde listede durur |
 | K11 | Süt ve laktoz | Yalnız "Laktoz" seçiliyken içindekilerinde "laktozsuz süt" yazan bir ürünü tara; sonra "Süt"ü de seçip yeniden tara | İlkinde süt kırmızı yapmaz; ikincisinde sonuç kırmızı olur |
+| K12 | İstatistik | "Gluten" seçiliyken içinde buğday unu olan bir ürün ve uygun çıkan bir ürün tara; Ana sayfaya, sonra İstatistik sekmesine bak; Geçmiş'ten bir kaydı sil | Ana sayfadaki kutuda ve İstatistik'te Uygun ve Uygun değil sayıları birer artar, listede Gluten görünür; kayıt silinince sayı bir azalır |
 
 ## 8. Açık sorular ve varsayımlar
 
@@ -174,3 +178,4 @@ Eski yeşil sonuç kuralı: profile sonradan, kaydın bakmadığı bir hassasiye
 | 1.13 | 23.12.2026 | E-posta doğrulama ekranına vurgulu spam uyarısı eklendi; gönderim hatası ekranda gösterilir | Denemede doğrulama e-postası spam klasörüne düştü; kullanıcı e-postayı bulamıyordu |
 | 1.14 | 23.12.2026 | Geçmişe arama, filtre, ad düzenleme ve "Güvenli ürünlerim" eklendi; titreşim; kayda tarama anındaki hassasiyetler ve barkod yazılır, güncelliğini yitiren yeşil sonuç uyarıyla gösterilir | Kullanıcı ürünlerini kolay bulmak istedi; profil değişince eski yeşil sonuç yanıltıcıydı |
 | 1.15 | 23.12.2026 | Hassasiyetler 28'e çıktı ve kategorilere ayrıldı; süt ile laktoz, balık ile kabuklular ve yumuşakçalar, hardal ile kereviz ayrıldı; "Kendi yasaklı maddelerim" eklendi; koşer listeden çıkarıldı | Kullanıcı daha geniş liste ve kendi maddelerini istedi; laktozsuz süt yanlışlıkla kırmızı çıkıyordu |
+| 1.16 | 23.12.2026 | İstatistik sekmesi ve Ana sayfada sonuç sayıları kutusu eklendi; tarama kaydına uyarı veren hassasiyetler yazılır | Kullanıcı kaç ürünün yeşil, sarı ve kırmızı çıktığını ve en çok neyin uyardığını görmek istedi |

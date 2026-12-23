@@ -100,6 +100,7 @@ class AppStrings {
   // Alt sekmeler.
   static const String tabHome = 'Ana sayfa';
   static const String tabHistory = 'Geçmiş';
+  static const String tabStats = 'İstatistik';
   static const String tabProfile = 'Profil';
 
   // Ana sayfa düğmeleri.
@@ -211,6 +212,20 @@ class AppStrings {
   static const String deleteSafeBody =
       'Bu kayıt geçmişten ve Güvenli ürünlerim\'den kalkar.';
 
+  // İstatistik sekmesi ve Ana sayfadaki sonuç kutusu.
+  static const String scanResults = 'Tarama sonuçlarınız';
+  static const String last30Days = 'Son 30 gün';
+  static const String scansUnit = 'tarama';
+  static const String topTriggers = 'En çok karşınıza çıkanlar';
+  static const String topTriggersHint = 'Kaç taramada uyarı verdi';
+  static const String noTriggers = 'Uyarı veren bir hassasiyet yok';
+  static const String noScansInPeriod = 'Son 30 günde tarama yok';
+  static const String statLabels = 'etiket';
+  static const String statBarcodes = 'barkod';
+  static const String statFavorites = 'güvenli ürün';
+  static String withoutDetail(int count) =>
+      '$count eski taramada neyin uyarı verdiği kayıtlı değil.';
+
   // Güncelliğini yitiren yeşil sonuç.
   static const String scanAgain = 'Yeniden tarayın';
   static const String staleTitle = 'Bu sonuç güncel olmayabilir';
@@ -319,6 +334,10 @@ class AppStrings {
   // Kategori başlığının altı: selectedCount(3) → '3 seçili'.
   static String selectedCount(int count) =>
       count == 0 ? 'Seçim yok' : '$count seçili';
+
+  // Listelerde görünen ad; kullanıcının kendi maddesinde maddenin kendisi.
+  static String sensitivityLabel(String id) =>
+      isOwnItem(id) ? ownItemName(id) : _sensitivityName(id);
 
   // Kimliğe karşılık gelen Türkçe hassasiyet adı; bulunmazsa kimliğin kendisi.
   static String _sensitivityName(String id) {

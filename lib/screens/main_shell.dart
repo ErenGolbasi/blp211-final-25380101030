@@ -1,4 +1,4 @@
-// Giriş sonrası ana kabuk: üstte başlık ve Çıkış, altta üç sekmeli gezinme çubuğu.
+// Giriş sonrası ana kabuk: üstte başlık ve Çıkış, altta dört sekmeli gezinme çubuğu.
 
 import 'package:flutter/material.dart';
 
@@ -9,6 +9,7 @@ import 'history_tab.dart';
 import 'home_tab.dart';
 import 'login_screen.dart';
 import 'profile_tab.dart';
+import 'stats_tab.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -23,8 +24,10 @@ class _MainShellState extends State<MainShell> {
   static const _titles = [
     AppStrings.tabHome,
     AppStrings.tabHistory,
+    AppStrings.tabStats,
     AppStrings.tabProfile,
   ];
+  static const _statsIndex = 2;
 
   void _logout() {
     AuthService.instance.logout();
@@ -52,8 +55,12 @@ class _MainShellState extends State<MainShell> {
           index: _index,
           children: [
             // active: sekme yeniden açılınca profil seçimleri tazelenir.
-            HomeTab(active: _index == 0),
+            HomeTab(
+              active: _index == 0,
+              onOpenStats: () => setState(() => _index = _statsIndex),
+            ),
             HistoryTab(active: _index == 1),
+            StatsTab(active: _index == _statsIndex),
             const ProfileTab(),
           ],
         ),
@@ -68,6 +75,10 @@ class _MainShellState extends State<MainShell> {
             NavigationDestination(
               icon: Icon(Icons.history),
               label: AppStrings.tabHistory,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.bar_chart_rounded),
+              label: AppStrings.tabStats,
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline),

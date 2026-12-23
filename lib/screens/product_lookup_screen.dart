@@ -97,6 +97,7 @@ class _ProductLookupScreenState extends State<ProductLookupScreen> {
         claims: result.freeClaims,
         footnotes: footnotes,
         checkedFor: selected.toList(),
+        foundFor: result.foundIds,
         barcode: widget.barcode,
       );
       final recordId = await addToHistory(userId, record);

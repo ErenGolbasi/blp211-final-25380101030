@@ -214,6 +214,7 @@ Her adımın sonunda: uygulama çalışır, siz denersiniz, bir Git kaydı (comm
 3. Hesapların ve verilerin Firebase'e taşınması (SPEC 1.12) ✔
 4. Geçmiş: arama, filtre, ad düzenleme, Güvenli ürünlerim (SPEC 1.14) ✔
 5. Kategorili 28 hassasiyet ve Kendi yasaklı maddelerim (SPEC 1.15) ✔
+6. İstatistik sekmesi ve Ana sayfada sonuç sayıları (SPEC 1.16)
 
 **Adım 11 – Test ve cilalama**
 - K1–K8'in tek tek elle denenmesi ve sonuçların bir tabloya yazılması

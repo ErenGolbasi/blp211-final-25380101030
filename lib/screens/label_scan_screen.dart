@@ -61,6 +61,7 @@ class _LabelScanScreenState extends State<LabelScanScreen> {
         reasons: reasons,
         claims: result.freeClaims,
         checkedFor: selected.toList(),
+        foundFor: result.foundIds,
       );
       final recordId = await addToHistory(userId, record);
       if (!mounted || !_isCurrent) return;
