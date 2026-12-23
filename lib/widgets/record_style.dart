@@ -6,6 +6,7 @@ import '../app_strings.dart';
 import '../app_theme.dart';
 import '../models/result_status.dart';
 import '../models/scan_record.dart';
+import '../services/record_check.dart';
 
 Color statusColor(ResultStatus status) {
   switch (status) {
@@ -17,6 +18,10 @@ Color statusColor(ResultStatus status) {
       return AppColors.danger;
   }
 }
+
+/// Kaydın nokta rengi: güncelliğini yitiren yeşil, sarı görünür.
+Color recordColor(ScanRecord record, StaleReason? stale) =>
+    stale == null ? statusColor(record.status) : AppColors.caution;
 
 /// Satır başlığı: ürün adı; ad yoksa taramanın türü.
 String recordTitle(ScanRecord record) {

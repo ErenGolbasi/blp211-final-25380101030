@@ -1,4 +1,5 @@
-// Geçmiş sekmesi: hesabın taramaları; dokununca sonuç açılır, silinebilir.
+// Geçmiş sekmesi: hesabın taramaları; arama, filtre, ad düzenleme, silme.
+// Dokununca kayıtlı sonuç açılır.
 
 import 'package:flutter/material.dart';
 
@@ -6,13 +7,21 @@ import '../app_strings.dart';
 import '../app_theme.dart';
 import '../models/scan_record.dart';
 import '../services/auth_service.dart';
+import '../services/history_filter.dart';
 import '../services/history_store.dart';
+import '../services/profile_store.dart';
+import '../services/record_check.dart';
+import '../widgets/haptics.dart';
 import '../widgets/notice_dialog.dart';
+import '../widgets/product_name_dialog.dart';
 import '../widgets/record_style.dart';
 import 'result_screen.dart';
 
 class HistoryTab extends StatefulWidget {
-  const HistoryTab({super.key});
+  const HistoryTab({super.key, this.active = true});
+
+  /// Sekme şu an görünüyor mu?
+  final bool active;
 
   @override
   State<HistoryTab> createState() => _HistoryTabState();
@@ -25,6 +34,10 @@ class _HistoryTabState extends State<HistoryTab> {
 
   List<ScanRecord>? _records; // null: henüz okunmadı
   bool _loadFailed = false; // Okuma hata verdiyse true.
+  Set<String>? _selected; // şimdiki hassasiyetler; null: okunamadı
+
+  final TextEditingController _search = TextEditingController();
+  HistoryFilter _filter = HistoryFilter.all;
 
   @override
   void initState() {
@@ -35,16 +48,26 @@ class _HistoryTabState extends State<HistoryTab> {
   }
 
   @override
+  void didUpdateWidget(HistoryTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Profil değişmiş olabilir; eski yeşil sonuçlar yeniden denetlenir.
+    if (widget.active && !oldWidget.active) _load();
+  }
+
+  @override
   void dispose() {
     _store.changes.removeListener(_load);
+    _search.dispose();
     super.dispose();
   }
 
   Future<void> _load() async {
     try {
+      final selected = await loadSelectionsOrNull(_userId);
       final records = await _store.list(_userId);
       if (!mounted) return;
       setState(() {
+        _selected = selected;
         _records = records;
         _loadFailed = false;
       });
@@ -66,6 +89,7 @@ class _HistoryTabState extends State<HistoryTab> {
   }
 
   Future<void> _delete(ScanRecord record) async {
+    deleteHaptic();
     // Dismissible kuralı: kaydırılan satır listeden hemen çıkmalı.
     setState(() => _records!.removeWhere((r) => r.id == record.id));
     try {
@@ -79,14 +103,14 @@ class _HistoryTabState extends State<HistoryTab> {
     }
   }
 
-  // "Tümünü sil": önce onay sorulur.
-  Future<void> _clearAll() async {
+  // Silmeden önce sorulan pencere; yalnız "Sil" true döner.
+  Future<bool> _confirmDelete(String title, List<String> messages) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => NoticeDialog(
         icon: Icons.delete_outline,
-        title: AppStrings.clearHistoryTitle,
-        messages: const [AppStrings.clearHistoryBody],
+        title: title,
+        messages: messages,
         actions: [
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
@@ -99,7 +123,17 @@ class _HistoryTabState extends State<HistoryTab> {
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
+    return confirmed == true;
+  }
+
+  // "Tümünü sil": favoriler kalır.
+  Future<void> _clearAll() async {
+    final confirmed = await _confirmDelete(AppStrings.clearHistoryTitle, const [
+      AppStrings.clearHistoryBody,
+      AppStrings.clearKeepsSafe,
+    ]);
+    if (!confirmed || !mounted) return;
+    deleteHaptic();
     try {
       await _store.clear(_userId);
     } catch (_) {
@@ -107,13 +141,57 @@ class _HistoryTabState extends State<HistoryTab> {
     }
   }
 
+  // Satıra basılı tutunca ürünün adı düzenlenir.
+  Future<void> _rename(ScanRecord record) async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => ProductNameDialog(initialName: record.productName ?? ''),
+    );
+    if (name == null || !mounted) return;
+    try {
+      await _store.rename(_userId, record.id!, name);
+    } catch (_) {
+      if (mounted) _showError();
+    }
+  }
+
+  StaleReason? _stale(ScanRecord record) =>
+      staleReason(record, selected: _selected, all: _records!);
+
   void _open(ScanRecord record) {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => ResultScreen.record(record)));
+    final stale = _stale(record);
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ResultScreen.record(record, stale: stale),
+      ),
+    );
+  }
+
+  // Tarih; güncelliğini yitiren yeşilde altında "Yeniden tarayın".
+  Widget _subtitle(ScanRecord record, StaleReason? stale) {
+    final date = AppStrings.dateTime(record.createdAt);
+    if (stale == null) return Text(date);
+    return Text.rich(
+      TextSpan(
+        text: '$date\n',
+        children: const [
+          TextSpan(
+            text: AppStrings.scanAgain,
+            style: TextStyle(color: AppColors.caution),
+          ),
+        ],
+      ),
+    );
   }
 
   // Tek satır; yana kaydırılınca kayıt silinir.
   Widget _row(ScanRecord record) {
+    final stale = _stale(record);
+    final sourceIcon = Icon(
+      record.source == ScanSource.barcode
+          ? Icons.qr_code
+          : Icons.document_scanner_outlined,
+    );
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(18),
       side: const BorderSide(color: AppColors.border),
@@ -136,6 +214,12 @@ class _HistoryTabState extends State<HistoryTab> {
           ],
         ),
       ),
+      // Favori yanlışlıkla silinmesin diye önce sorulur.
+      confirmDismiss: (_) async =>
+          !record.favorite ||
+          await _confirmDelete(AppStrings.deleteSafeTitle, const [
+            AppStrings.deleteSafeBody,
+          ]),
       onDismissed: (_) => _delete(record),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -144,18 +228,81 @@ class _HistoryTabState extends State<HistoryTab> {
           shape: shape,
           leading: Icon(
             Icons.circle,
-            color: statusColor(record.status),
+            color: recordColor(record, stale),
             size: 16,
           ),
           title: Text(recordTitle(record)),
-          subtitle: Text(AppStrings.dateTime(record.createdAt)),
-          trailing: Icon(
-            record.source == ScanSource.barcode
-                ? Icons.qr_code
-                : Icons.document_scanner_outlined,
-          ),
+          subtitle: _subtitle(record, stale),
+          trailing: record.favorite
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.star,
+                      color: AppColors.caution,
+                      semanticLabel: AppStrings.safeProducts,
+                    ),
+                    const SizedBox(width: 8),
+                    sourceIcon,
+                  ],
+                )
+              : sourceIcon,
           onTap: () => _open(record),
+          onLongPress: () => _rename(record),
         ),
+      ),
+    );
+  }
+
+  Widget _searchBox() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      child: TextField(
+        controller: _search,
+        onChanged: (_) => setState(() {}), // her harfte liste süzülür
+        onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          hintText: AppStrings.searchProduct,
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: _search.text.isEmpty
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.close),
+                  tooltip: AppStrings.clearSearch,
+                  onPressed: () => setState(_search.clear),
+                ),
+        ),
+      ),
+    );
+  }
+
+  // Tek seçimli filtreler; dar ekranda yana kayar.
+  Widget _filters() {
+    const labels = {
+      HistoryFilter.all: AppStrings.filterAll,
+      HistoryFilter.favorites: AppStrings.safeProducts,
+      HistoryFilter.safe: AppStrings.filterSafe,
+      HistoryFilter.caution: AppStrings.resultCaution,
+      HistoryFilter.danger: AppStrings.resultDanger,
+    };
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        spacing: 8,
+        children: [
+          for (final MapEntry(key: filter, value: label) in labels.entries)
+            ChoiceChip(
+              avatar: filter == HistoryFilter.favorites
+                  ? const Icon(Icons.star, color: AppColors.caution)
+                  : null,
+              label: Text(label),
+              showCheckmark: false,
+              selected: _filter == filter,
+              onSelected: (_) => setState(() => _filter = filter),
+            ),
+        ],
       ),
     );
   }
@@ -170,20 +317,45 @@ class _HistoryTabState extends State<HistoryTab> {
     if (records.isEmpty) {
       return const Center(child: Text(AppStrings.historyEmpty));
     }
+    final shown = filterRecords(records, _search.text, _filter);
+    final showsAll = _filter == HistoryFilter.all && _search.text.isEmpty;
+    // "Tümünü sil" yalnız bütün liste görünürken çıkar; yoksa kullanıcı
+    // sadece süzülenlerin silineceğini sanabilir.
+    final canClear = showsAll && records.any((record) => !record.favorite);
+    final noFavorites =
+        _filter == HistoryFilter.favorites &&
+        !records.any((record) => record.favorite);
     return Column(
       children: [
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton(
-            onPressed: _clearAll,
-            child: const Text(AppStrings.clearHistory),
-          ),
-        ),
+        _searchBox(),
+        _filters(),
+        if (canClear)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: _clearAll,
+              child: const Text(AppStrings.clearHistory),
+            ),
+          )
+        else
+          const SizedBox(height: 8),
         Expanded(
-          child: ListView.builder(
-            itemCount: records.length,
-            itemBuilder: (context, index) => _row(records[index]),
-          ),
+          child: shown.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      noFavorites
+                          ? AppStrings.noSafeProducts
+                          : AppStrings.historyNoMatch,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                )
+              : ListView.builder(
+                  itemCount: shown.length,
+                  itemBuilder: (context, index) => _row(shown[index]),
+                ),
         ),
       ],
     );

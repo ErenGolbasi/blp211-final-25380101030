@@ -8,24 +8,28 @@ import '../models/analysis.dart';
 import '../models/scan_record.dart';
 import '../services/auth_service.dart';
 import '../services/history_store.dart';
+import '../services/record_check.dart';
 import '../services/result_text.dart';
 import '../widgets/free_claims.dart';
-import '../widgets/product_name_dialog.dart';
-import '../widgets/result_card.dart';
+import '../widgets/haptics.dart';
 import '../widgets/night_background.dart';
+import '../widgets/product_name_dialog.dart';
+import '../widgets/record_style.dart';
+import '../widgets/result_card.dart';
 
 class ResultScreen extends StatefulWidget {
+  /// Yeni taramanın sonucu. Adı yoksa sayfa açılınca ürün adı sorulur.
   const ResultScreen({
     super.key,
     required this.result,
     required this.reasons,
-    this.productName,
     this.footnotes = const [],
-    this.unnamedRecordId,
-  });
+    this.record,
+  }) : fresh = true,
+       stale = null;
 
   /// Kayıtlı sonucu olduğu gibi açar; yeniden analiz yapılmaz.
-  ResultScreen.record(ScanRecord record, {super.key})
+  ResultScreen.record(ScanRecord this.record, {super.key, this.stale})
     : result = AnalysisResult(
         status: record.status,
         // Sayfa neden satırlarını hazır alır; bulgular gerekmez.
@@ -35,51 +39,54 @@ class ResultScreen extends StatefulWidget {
         freeClaims: record.claims,
       ),
       reasons = record.reasons,
-      productName = record.productName,
       footnotes = record.footnotes,
-      unnamedRecordId = null;
+      fresh = false;
 
   final AnalysisResult result;
   final List<String> reasons;
 
-  /// Ürün adı; bilinmiyorsa null.
-  final String? productName;
-
   /// Kaynak ve çeviri notları; her biri ayrı satır.
   final List<String> footnotes;
 
-  /// Yeni kaydedilen ve adı olmayan taramanın geçmiş numarası.
-  /// Doluysa sayfa açılınca ürün adı sorulur.
-  final String? unnamedRecordId;
+  /// Geçmişteki kayıt; numarası yoksa kaydedilememiştir, düzenlenemez.
+  final ScanRecord? record;
+
+  /// Taramadan yeni mi çıktı? (geçmişten açılmadı)
+  final bool fresh;
+
+  /// Eski yeşil sonuç artık güvenilir değilse nedeni.
+  final StaleReason? stale;
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();
 }
 
 class _ResultScreenState extends State<ResultScreen> {
-  late String? _productName = widget.productName;
+  // Ad ve favori değişince sayfadaki kopya da yenilenir.
+  late ScanRecord? _record = widget.record;
 
   @override
   void initState() {
     super.initState();
+    if (!widget.fresh) return;
+    resultHaptic(widget.result.status);
+    final record = _record;
     // Pencere ancak sayfa çizildikten sonra açılabilir.
-    if (widget.unnamedRecordId != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _askName());
+    if (record?.id != null && record?.productName == null) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _editName(asking: true),
+      );
     }
   }
 
-  Future<void> _askName() async {
-    if (!mounted) return;
-    final userId = AuthService.instance.currentUser!.id;
-    final name = await showDialog<String>(
-      context: context,
-      builder: (_) => const ProductNameDialog(),
-    );
-    if (name == null) return; // Atla: kayıt adsız kalır.
+  // Değişikliği geçmişe yazar; yazılamazsa sayfa eski hâlinde kalır.
+  Future<void> _change(
+    ScanRecord changed,
+    Future<void> Function(String userId) write,
+  ) async {
     try {
-      await HistoryStore.instance.rename(userId, widget.unnamedRecordId!, name);
-      if (!mounted) return;
-      setState(() => _productName = name);
+      await write(AuthService.instance.currentUser!.id);
+      if (mounted) setState(() => _record = changed);
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -88,22 +95,91 @@ class _ResultScreenState extends State<ResultScreen> {
     }
   }
 
+  // asking: yeni taramada ad sorulur ("Atla"); yoksa var olan ad düzenlenir.
+  Future<void> _editName({bool asking = false}) async {
+    if (!mounted) return;
+    final record = _record!;
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => ProductNameDialog(
+        initialName: asking ? null : record.productName ?? '',
+      ),
+    );
+    if (name == null) return; // Atla ya da Vazgeç
+    await _change(
+      record.copyWith(productName: name),
+      (userId) => HistoryStore.instance.rename(userId, record.id!, name),
+    );
+  }
+
+  Future<void> _toggleFavorite() async {
+    final record = _record!;
+    final favorite = !record.favorite;
+    favoriteHaptic();
+    await _change(
+      record.copyWith(favorite: favorite),
+      (userId) =>
+          HistoryStore.instance.setFavorite(userId, record.id!, favorite),
+    );
+  }
+
+  // Ürün adı ve düzenleme kalemi.
+  Widget _nameRow(ScanRecord record) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            recordTitle(record),
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
+        if (record.id != null)
+          IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            tooltip: AppStrings.editName,
+            onPressed: _editName,
+          ),
+      ],
+    );
+  }
+
+  Widget _favoriteButton(ScanRecord record) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: OutlinedButton.icon(
+        icon: Icon(
+          record.favorite ? Icons.star : Icons.star_border,
+          color: record.favorite ? AppColors.caution : null,
+        ),
+        label: Text(
+          record.favorite
+              ? AppStrings.inSafeProducts
+              : AppStrings.addSafeProduct,
+        ),
+        onPressed: _toggleFavorite,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final result = widget.result;
     final reasons = widget.reasons;
+    final record = _record;
+    final stale = widget.stale;
     return NightBackground(
       child: Scaffold(
         appBar: AppBar(title: const Text(AppStrings.resultTitle)),
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            if (_productName != null) ...[
-              Text(
-                _productName!,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
+            if (record != null) ...[
+              _nameRow(record),
               const SizedBox(height: 8),
+            ],
+            if (stale != null) ...[
+              _StaleNotice(stale),
+              const SizedBox(height: 12),
             ],
             ResultCard(
               status: result.status,
@@ -113,6 +189,10 @@ class _ResultScreenState extends State<ResultScreen> {
                   : reasons.join('\n'),
             ),
             FreeClaimsList(claims: result.freeClaims),
+            // Favoriden çıkarmak her zaman mümkün.
+            if (record?.id != null &&
+                (record!.favorite || canFavorite(record, stale)))
+              _favoriteButton(record),
             for (final note in widget.footnotes)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
@@ -127,6 +207,52 @@ class _ResultScreenState extends State<ResultScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Kartın üstündeki sarı kutu: eski yeşil sonuca güvenilmemeli.
+class _StaleNotice extends StatelessWidget {
+  const _StaleNotice(this.reason);
+
+  final StaleReason reason;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cautionBg,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.caution),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.update, color: AppColors.caution),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  AppStrings.staleTitle,
+                  style: TextStyle(
+                    color: AppColors.caution,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(switch (reason) {
+                  StaleReason.profileChanged => AppStrings.staleProfile,
+                  StaleReason.laterScanWorse => AppStrings.staleLaterScan,
+                }),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

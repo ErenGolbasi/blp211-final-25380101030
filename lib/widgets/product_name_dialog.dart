@@ -1,11 +1,14 @@
-// Ürün adını soran pencere. Kaydet → yazılan ad; Atla ya da boş ad → null.
+// Ürün adını soran pencere. Kaydet → yazılan ad; Atla/Vazgeç ya da boş ad → null.
 
 import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
 
 class ProductNameDialog extends StatefulWidget {
-  const ProductNameDialog({super.key});
+  const ProductNameDialog({super.key, this.initialName});
+
+  /// Verilirse (boş da olabilir) pencere var olan kaydın adını düzenler.
+  final String? initialName;
 
   @override
   State<ProductNameDialog> createState() => _ProductNameDialogState();
@@ -13,7 +16,9 @@ class ProductNameDialog extends StatefulWidget {
 
 class _ProductNameDialogState extends State<ProductNameDialog> {
   // Yazı alanının içeriğini okumak için; ekran kapanınca bırakılır.
-  final TextEditingController _controller = TextEditingController();
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialName,
+  );
 
   @override
   void dispose() {
@@ -32,6 +37,7 @@ class _ProductNameDialogState extends State<ProductNameDialog> {
       title: const Text(AppStrings.productNameTitle),
       content: TextField(
         controller: _controller,
+        autofocus: widget.initialName != null,
         maxLength: 60,
         textCapitalization: TextCapitalization.sentences,
         decoration: const InputDecoration(hintText: AppStrings.productNameHint),
@@ -40,7 +46,9 @@ class _ProductNameDialogState extends State<ProductNameDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text(AppStrings.skip),
+          child: Text(
+            widget.initialName == null ? AppStrings.skip : AppStrings.cancel,
+          ),
         ),
         FilledButton(onPressed: _save, child: const Text(AppStrings.save)),
       ],

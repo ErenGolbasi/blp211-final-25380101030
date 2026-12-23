@@ -16,6 +16,9 @@ class ScanRecord {
     required this.reasons,
     this.claims = const [],
     this.footnotes = const [],
+    this.checkedFor,
+    this.barcode,
+    this.favorite = false,
   });
 
   /// Hesaptaki kayıt numarası; henüz kaydedilmemişse null.
@@ -38,17 +41,30 @@ class ScanRecord {
   /// Sonuç sayfasının altındaki kaynak ve çeviri notları.
   final List<String> footnotes;
 
-  /// Numarası ya da adı değiştirilmiş kopya.
-  ScanRecord copyWith({String? id, String? productName}) => ScanRecord(
-    id: id ?? this.id,
-    createdAt: createdAt,
-    source: source,
-    productName: productName ?? this.productName,
-    status: status,
-    reasons: reasons,
-    claims: claims,
-    footnotes: footnotes,
-  );
+  /// Tarama anında seçili hassasiyetler; SPEC 1.14 öncesi kayıtta null.
+  final List<String>? checkedFor;
+
+  /// Okutulan barkod; etiket taramasında null.
+  final String? barcode;
+
+  /// Güvenli ürünlerim'de mi?
+  final bool favorite;
+
+  /// Numarası, adı ya da favori işareti değiştirilmiş kopya.
+  ScanRecord copyWith({String? id, String? productName, bool? favorite}) =>
+      ScanRecord(
+        id: id ?? this.id,
+        createdAt: createdAt,
+        source: source,
+        productName: productName ?? this.productName,
+        status: status,
+        reasons: reasons,
+        claims: claims,
+        footnotes: footnotes,
+        checkedFor: checkedFor,
+        barcode: barcode,
+        favorite: favorite ?? this.favorite,
+      );
 
   /// Hesaba yazılacak alanlar. Okunan ham metin saklanmaz (KVKK).
   Map<String, Object?> toMap() => {
@@ -60,11 +76,15 @@ class ScanRecord {
     'reasons': reasons,
     'claims': claims,
     'footnotes': footnotes,
+    'checkedFor': checkedFor,
+    'barcode': barcode,
+    'favorite': favorite,
   };
 
   /// Hesaptaki bir belgeden kayıt üretir; belge bozuksa null.
   static ScanRecord? fromMap(String id, Map<String, Object?> data) {
     try {
+      final checkedFor = data['checkedFor'] as List?;
       // List<String>.from: listede yazı olmayan bir öğe varsa hata verir.
       return ScanRecord(
         id: id,
@@ -77,6 +97,9 @@ class ScanRecord {
         reasons: List<String>.from(data['reasons'] as List),
         claims: List<String>.from(data['claims'] as List),
         footnotes: List<String>.from(data['footnotes'] as List),
+        checkedFor: checkedFor == null ? null : List<String>.from(checkedFor),
+        barcode: data['barcode'] as String?,
+        favorite: data['favorite'] as bool? ?? false,
       );
     } catch (_) {
       // Bozuk belge listeyi bozmasın; o kayıt atlanır.

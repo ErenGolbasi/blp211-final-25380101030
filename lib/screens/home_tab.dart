@@ -9,6 +9,7 @@ import '../models/scan_record.dart';
 import '../services/auth_service.dart';
 import '../services/history_store.dart';
 import '../services/profile_store.dart';
+import '../services/record_check.dart';
 import '../services/result_text.dart';
 import '../widgets/motion.dart';
 import '../widgets/record_style.dart';
@@ -34,7 +35,9 @@ class HomeTab extends StatefulWidget {
 class _HomeTabState extends State<HomeTab> {
   bool _busy = false;
   List<String> _sensitivities = []; // seçili hassasiyetlerin adları
-  List<ScanRecord> _recent = []; // son iki tarama
+  List<ScanRecord> _records = []; // bütün taramalar; son ikisi gösterilir
+  Set<String>? _selected; // hassasiyet kimlikleri; null: okunamadı
+  bool _profileRead = false; // profil okuması bitti mi?
 
   final HistoryStore _history = HistoryStore.instance;
   final String? _userId = AuthService.instance.currentUser?.id;
@@ -64,16 +67,17 @@ class _HomeTabState extends State<HomeTab> {
   Future<void> _loadProfile() async {
     final userId = _userId;
     if (userId == null) return;
-    try {
-      final selected = await ProfileStore.instance.load(userId);
-      if (!mounted) return;
-      setState(() {
-        _sensitivities = [
-          for (final item in AppStrings.sensitivities)
-            if (selected.contains(item.id)) item.name,
-        ];
-      });
-    } catch (_) {}
+    final selected = await loadSelectionsOrNull(userId);
+    if (!mounted) return;
+    setState(() {
+      _profileRead = true;
+      _selected = selected;
+      if (selected == null) return;
+      _sensitivities = [
+        for (final item in AppStrings.sensitivities)
+          if (selected.contains(item.id)) item.name,
+      ];
+    });
   }
 
   Future<void> _loadRecent() async {
@@ -82,7 +86,7 @@ class _HomeTabState extends State<HomeTab> {
     try {
       final records = await _history.list(userId);
       if (!mounted) return;
-      setState(() => _recent = records.take(2).toList());
+      setState(() => _records = records);
     } catch (_) {}
   }
 
@@ -233,7 +237,8 @@ class _HomeTabState extends State<HomeTab> {
 
   // Son tarama satırı; dokununca kayıtlı sonuç açılır.
   Widget _recentRow(ScanRecord record) {
-    final color = statusColor(record.status);
+    final stale = staleReason(record, selected: _selected, all: _records);
+    final color = recordColor(record, stale);
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Material(
@@ -245,7 +250,9 @@ class _HomeTabState extends State<HomeTab> {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => ResultScreen.record(record)),
+            MaterialPageRoute(
+              builder: (_) => ResultScreen.record(record, stale: stale),
+            ),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -273,7 +280,9 @@ class _HomeTabState extends State<HomeTab> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  statusTitle(record.status),
+                  stale == null
+                      ? statusTitle(record.status)
+                      : AppStrings.scanAgain,
                   style: TextStyle(
                     color: color,
                     fontSize: 12,
@@ -291,6 +300,10 @@ class _HomeTabState extends State<HomeTab> {
   @override
   Widget build(BuildContext context) {
     final name = AuthService.instance.currentUser?.username ?? '';
+    // Profil okunmadan eski yeşil sonuç denetlenemez; o ana dek gösterilmez.
+    final recent = _profileRead
+        ? _records.take(2).toList()
+        : const <ScanRecord>[];
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -316,7 +329,7 @@ class _HomeTabState extends State<HomeTab> {
             label: const Text(AppStrings.scanBarcode),
             onPressed: _busy ? null : _scanBarcode,
           ),
-          if (_recent.isNotEmpty) ...[
+          if (recent.isNotEmpty) ...[
             const SizedBox(height: 24),
             const Text(
               AppStrings.recentScans,
@@ -326,7 +339,7 @@ class _HomeTabState extends State<HomeTab> {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            for (final (index, record) in _recent.indexed)
+            for (final (index, record) in recent.indexed)
               Entrance(
                 key: ValueKey(record.id),
                 index: index,

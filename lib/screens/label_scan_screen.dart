@@ -54,23 +54,22 @@ class _LabelScanScreenState extends State<LabelScanScreen> {
         return;
       }
       final reasons = reasonLines(result, dictionary);
-      final recordId = await addToHistory(
-        userId,
-        ScanRecord(
-          createdAt: DateTime.now(),
-          source: ScanSource.label,
-          status: result.status,
-          reasons: reasons,
-          claims: result.freeClaims,
-        ),
+      final record = ScanRecord(
+        createdAt: DateTime.now(),
+        source: ScanSource.label,
+        status: result.status,
+        reasons: reasons,
+        claims: result.freeClaims,
+        checkedFor: selected.toList(),
       );
+      final recordId = await addToHistory(userId, record);
       if (!mounted || !_isCurrent) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => ResultScreen(
             result: result,
             reasons: reasons,
-            unnamedRecordId: recordId,
+            record: record.copyWith(id: recordId),
           ),
         ),
       );

@@ -13,6 +13,16 @@ abstract class ProfileStore {
   Future<void> save(String userId, Set<String> sensitivityIds);
 }
 
+/// Seçimleri okur; okunamazsa null. Yalnız eski sonuçların uyarısı içindir:
+/// taramada kullanılmaz, orada hata taramayı durdurmalıdır.
+Future<Set<String>?> loadSelectionsOrNull(String userId) async {
+  try {
+    return await ProfileStore.instance.load(userId);
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Testlerde kullanılan, veritabanı gerektirmeyen depo.
 class InMemoryProfileStore implements ProfileStore {
   final Map<String, Set<String>> _selections = {};

@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.13 |
+| Sürüm | 1.14 |
 | Tarih | 23.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -53,8 +53,8 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 | Etiket kamerası | Sekmelerin üstünde tam ekran açılır; uygulama içi canlı kamera görüntüsü, yol gösteren çerçeve, "Yalnızca \"İçindekiler\" yazan bölümü çerçeveye alın" uyarısı, deklanşör düğmesi (tek dokunuşla arka arkaya 3 kare), fener, dokunarak odaklama, iki parmakla yakınlaştırma, "Yuvarlak paket" seçeneği (kenar çizgileri; kare ayrıca düzleştirilip okunur) | Sonuç; "İçindekiler" bulunamazsa uyarı ("Tekrar çek" / "Kapat"); geri ile Ana sayfa |
 | Profil (sekme) | 15 hassasiyetin işaretlenebilir listesi, "Kaydet" düğmesi; Kaydet'e dokununca "Kaydedildi" bildirimi çıkar ve kullanıcı sekmede kalır; en altta "Aydınlatma metni" ve "Hesabımı sil" (e-posta hesabında şifre, Google hesabında Google ile yeniden doğrulama ister) | Diğer sekmeler; Giriş (hesap silinince) |
 | Barkod okuma | Sekmelerin üstünde tam ekran açılır; kamera görüntüsü, barkod çerçevesi, "Barkodu çerçeveye alın" yazısı; barkod okununca "Ürün aranıyor…" bekleme ekranı (dil paketi inerken bunu da yazar) | Sonuç; ürün bulunamazsa Ana kabuk ve "Ürün bulunamadı, etiketi fotoğraflayın" penceresi ("Kapat" / "Etiketi çek"); geri ile Ana sayfa |
-| Sonuç | Sekmelerin üstünde tam ekran açılır; renkli durum, riskli maddeler ve nedenleri, etiketin "içermez" dediği maddeler ("Etikete göre içermiyor" başlığı altında), "Ambalajı kendiniz de kontrol edin" uyarısı; barkod sonucunda ayrıca kaynak notları ve çeviri kullanıldıysa çeviri notu; adı olmayan yeni taramada (etiket ya da adsız barkod) "Ürünün adı ne?" penceresi açılır (Kaydet / Atla), bilinen ürün adı üstte yazar | Geri ile önceki ekran (Ana sayfa veya Geçmiş) |
-| Geçmiş (sekme) | Tarama satırları (renk, ürün adı; ad yoksa barkodda "Barkodlu ürün", etikette "Etiket fotoğrafı", tarih-saat, barkod/etiket simgesi), en yeni üstte; satır yana kaydırılınca o kayıt silinir; üstte "Tümünü sil" (onay penceresiyle); silinen kayıt listeden kalkar, hesabın veritabanında ayrı bir "silinenler" bölümünde saklanır; kayıt yoksa "Henüz tarama yok" | Sonuç |
+| Sonuç | Sekmelerin üstünde tam ekran açılır; renkli durum, riskli maddeler ve nedenleri, etiketin "içermez" dediği maddeler ("Etikete göre içermiyor" başlığı altında), "Ambalajı kendiniz de kontrol edin" uyarısı; barkod sonucunda ayrıca kaynak notları ve çeviri kullanıldıysa çeviri notu; adı olmayan yeni taramada (etiket ya da adsız barkod) "Ürünün adı ne?" penceresi açılır (Kaydet / Atla), ürün adı üstte yazar ve yanındaki kalemle değiştirilir; yeşil sonuçta "Güvenli ürünlerime ekle" düğmesi (profilde hiç hassasiyet seçili değilse çıkmaz); geçmişten açılan yeşil kayıt güncelliğini yitirdiyse kartın üstünde "yeniden tarayın" uyarısı; yeni sonuçta titreşim (kırmızıda daha güçlü) | Geri ile önceki ekran (Ana sayfa veya Geçmiş) |
+| Geçmiş (sekme) | Tarama satırları (renk, ürün adı; ad yoksa barkodda "Barkodlu ürün", etikette "Etiket fotoğrafı", tarih-saat, barkod/etiket simgesi), en yeni üstte; üstte ürün adına göre arama ve filtre (Tümü, Güvenli ürünlerim, Uygun, Dikkat, Uygun değil); satıra basılı tutunca ad düzenlenir; favoriler yıldızlıdır; güncelliğini yitiren yeşil kayıt sarı noktalıdır ve "Yeniden tarayın" yazar; satır yana kaydırılınca o kayıt silinir (favoride önce onay sorulur); "Tümünü sil" (onay penceresiyle) favoriler dışındaki kayıtları siler; silinen kayıt listeden kalkar, hesabın veritabanında ayrı bir "silinenler" bölümünde saklanır; kayıt yoksa "Henüz tarama yok" | Sonuç |
 
 Açılışta önceki oturum açık kaldıysa Giriş atlanır ve Ana kabuk açılır; "Çıkış" oturumu kapatır. Oturumu Firebase tutar, uygulama şifreyi hiçbir yere kaydetmez.
 
@@ -72,6 +72,7 @@ Akış: Giriş ↔ Hesap oluştur → E-posta doğrulama → Hesabı tamamla →
 8. Kullanıcı başka bir hesapla giriş yapar; ilk hesabın profilini ve geçmişini görmez.
 9. Kullanıcı başka bir telefonda aynı hesapla girer; hassasiyetleri ve geçmişi orada da görünür.
 10. Kullanıcı Profil'den hesabını siler; hesabı, profili, geçmişi ve silinen kayıtları veritabanından da silinir.
+11. Kullanıcı yeşil çıkan bir ürünü Güvenli ürünlerim'e ekler; sonra profiline yeni bir alerji ekleyince ürün listede "Yeniden tarayın" uyarısıyla görünür.
 
 ## 5. Veri
 
@@ -79,13 +80,15 @@ Akış: Giriş ↔ Hesap oluştur → E-posta doğrulama → Hesabı tamamla →
 
 | Kullanıcı | e-posta ve şifre (yalnız Firebase Authentication'da; uygulama şifreyi görmez, saklamaz), kullanıcı adı, onay sürümü ve zamanı |
 | Profil | hesap, seçili hassasiyetler |
-| Tarama kaydı | hesap, tarih, kaynak (etiket/barkod), ürün adı (barkoddan ya da kullanıcıdan), durum (yeşil/sarı/kırmızı), riskli maddeler ve nedenleri, etiketin "içermiyor" beyanları, kaynak ve çeviri notları |
+| Tarama kaydı | hesap, tarih, kaynak (etiket/barkod), ürün adı (barkoddan ya da kullanıcıdan), durum (yeşil/sarı/kırmızı), riskli maddeler ve nedenleri, etiketin "içermiyor" beyanları, kaynak ve çeviri notları, tarama anındaki hassasiyetler, barkod numarası (barkodlu taramada), Güvenli ürünlerim işareti |
 | Silinen tarama | tarama kaydının alanları, silinme zamanı; ekranda gösterilmez, hesapta durur; hesap silinince silinir |
 | Sözlük (uygulamayla gelir) | hassasiyet adı, anahtar kelimeler ve E kodları, açıklama |
 
 Veri nerede durur? Hesapta: giriş bilgileri Firebase Authentication'da, kullanıcı adı, profil ve geçmiş Cloud Firestore'da kullanıcının kendi bölümünde tutulur. Her kullanıcı yalnız kendi bölümünü okuyup yazabilir (Firestore güvenlik kuralları). Firestore telefonda bir kopya tutar; internet yokken bu kopyayla çalışılır, bağlanınca eşitlenir. Barkod sonucu internetten anlık gelir, kaydedilen sadece tarama sonucudur.
 
 Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç kuruyemişleri, soya, susam, balık ve kabuklu deniz ürünleri, hardal ve kereviz, sülfit, vegan, vejetaryen, helal, azo boyalar, MSG.
+
+Eski yeşil sonuç kuralı: profile sonradan, kaydın bakmadığı bir hassasiyet eklendiyse ya da aynı barkodun daha yeni taraması sarı veya kırmızıysa kayıt güncel sayılmaz ve uyarıyla gösterilir. Kayıtlı sonucun kendisi değiştirilmez.
 
 ## 6. Kısıtlar ve kurallar
 
@@ -124,6 +127,7 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 | K6 | Geçmiş | K3'ten sonra Geçmiş sekmesine gir; uygulamayı kapatıp aç, yeniden bak, kayda dokun | Kayıt listede durur; dokununca K3'teki sonuç aynen açılır |
 | K7 | Hesaba eşitleme | K2 ve K3'ten sonra başka bir telefonda (ya da emülatörde) aynı hesapla gir | Hassasiyetler ve geçmiş orada da görünür |
 | K8 | Hesap silme | Profil'de "Hesabımı sil"e dokun, doğrula; aynı bilgilerle yeniden girmeyi dene | Hesap ve verileri silinir, giriş yapılamaz |
+| K9 | Güvenli ürünlerim | "Gluten" seçiliyken yeşil çıkan bir ürünü Güvenli ürünlerim'e ekle; Geçmiş'te bu filtreyi seç; Profil'de "Yumurta"yı da işaretleyip Geçmiş'e dön; "Tümünü sil"i dene | Ürün filtrede yıldızlı görünür; profil değişince "Yeniden tarayın" yazar; "Tümünü sil" sonrası favori durur |
 
 ## 8. Açık sorular ve varsayımlar
 
@@ -155,3 +159,4 @@ Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç
 | 1.11 | 23.12.2026 | Görünüm "Mor Gece" oldu: koyu mor zemin, hareketli mor ışıklar, büyük yuvarlak tarama düğmesi, sonuçta çizilen halka; Ana sayfada seçili hassasiyetler ve son iki tarama. Telefonda animasyonlar kapalıysa hareket durur | Kullanıcı üç tasarım örneği arasından seçti |
 | 1.12 | 23.12.2026 | Hesaplar Firebase'e taşındı: e-posta ve Google ile giriş, e-posta doğrulama, şifre sıfırlama; profil ve geçmiş hesaba eşitlenir (Cloud Firestore); aydınlatma metni, açık rıza ve hesap silme eklendi. sqflite, path ve crypto paketleri kaldırıldı | Kullanıcı verilerin telefonda değil hesapta durmasını ve bilinen giriş yöntemlerini istedi; yayımlamaya hazırlık |
 | 1.13 | 23.12.2026 | E-posta doğrulama ekranına vurgulu spam uyarısı eklendi; gönderim hatası ekranda gösterilir | Denemede doğrulama e-postası spam klasörüne düştü; kullanıcı e-postayı bulamıyordu |
+| 1.14 | 23.12.2026 | Geçmişe arama, filtre, ad düzenleme ve "Güvenli ürünlerim" eklendi; titreşim; kayda tarama anındaki hassasiyetler ve barkod yazılır, güncelliğini yitiren yeşil sonuç uyarıyla gösterilir | Kullanıcı ürünlerini kolay bulmak istedi; profil değişince eski yeşil sonuç yanıltıcıydı |

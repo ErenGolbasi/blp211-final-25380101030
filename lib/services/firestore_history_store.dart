@@ -105,14 +105,21 @@ class FirestoreHistoryStore implements HistoryStore {
   }
 
   @override
+  Future<void> setFavorite(String userId, String id, bool favorite) async {
+    _send(_scans(userId).doc(id).update({'favorite': favorite}));
+  }
+
+  @override
   Future<void> delete(String userId, String id) async {
     final records = await list(userId);
     _moveToDeleted(userId, records.where((record) => record.id == id));
   }
 
   @override
-  Future<void> clear(String userId) async =>
-      _moveToDeleted(userId, await list(userId));
+  Future<void> clear(String userId) async {
+    final records = await list(userId);
+    _moveToDeleted(userId, records.where((record) => !record.favorite));
+  }
 
   // batch: kopyalama ve silme birlikte olur; biri olmazsa ikisi de olmaz.
   void _moveToDeleted(String userId, Iterable<ScanRecord> records) {

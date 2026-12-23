@@ -110,6 +110,26 @@ void main() {
     expect(store.deletedRecords('2'), isEmpty);
   });
 
+  test(
+    'favori yalnız kendi kaydında değişir; temizleme favoriyi korur',
+    () async {
+      final first = await store.add('1', record('ilk'));
+      await store.add('1', record('ikinci'));
+
+      await store.setFavorite('2', first, true);
+      expect((await store.list('1')).any((r) => r.favorite), isFalse);
+
+      await store.setFavorite('1', first, true);
+      await store.clear('1');
+      expect(await names('1'), ['ilk']);
+      expect((await store.list('1')).single.favorite, isTrue);
+      expect(store.deletedRecords('1').map((r) => r.productName), ['ikinci']);
+
+      await store.setFavorite('1', first, false);
+      expect((await store.list('1')).single.favorite, isFalse);
+    },
+  );
+
   test('her değişiklikte dinleyiciye haber verilir', () async {
     var calls = 0;
     store.changes.addListener(() => calls++);
@@ -143,6 +163,9 @@ void main() {
       reasons: const ['Süt tozu: İÇERİR; ığüşöç.'],
       claims: const ['domuz', 'koruyucu'],
       footnotes: const ['Kaynak: Open Food Facts', 'Çeviri: ML Kit'],
+      checkedFor: const ['gluten', 'egg'],
+      barcode: '8690504158912',
+      favorite: true,
     );
 
     final read = ScanRecord.fromMap('abc', original.toMap())!;
@@ -155,6 +178,9 @@ void main() {
     expect(read.reasons, original.reasons);
     expect(read.claims, original.claims);
     expect(read.footnotes, original.footnotes);
+    expect(read.checkedFor, original.checkedFor);
+    expect(read.barcode, original.barcode);
+    expect(read.favorite, isTrue);
   });
 
   test('sağlam belge okunur', () {
@@ -163,6 +189,10 @@ void main() {
     expect(read.status, ResultStatus.caution);
     expect(read.productName, isNull);
     expect(read.reasons, ['neden']);
+    // SPEC 1.14 öncesi kayıtlarda bu alanlar yoktur.
+    expect(read.checkedFor, isNull);
+    expect(read.barcode, isNull);
+    expect(read.favorite, isFalse);
   });
 
   test('bozuk belge null döner', () {

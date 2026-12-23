@@ -17,13 +17,16 @@ abstract class HistoryStore {
   /// Kullanıcının bir kaydına ürün adı yazar.
   Future<void> rename(String userId, String id, String name);
 
+  /// Kaydı Güvenli ürünlerim'e ekler ya da çıkarır.
+  Future<void> setFavorite(String userId, String id, bool favorite);
+
   /// Kullanıcının kayıtları, en yeni önce.
   Future<List<ScanRecord>> list(String userId);
 
   /// Kaydı geçmişten kaldırır. Hesabın "silinenler" bölümünde kalır.
   Future<void> delete(String userId, String id);
 
-  /// Bütün geçmişi kaldırır; kayıtlar "silinenler" bölümünde kalır.
+  /// Favoriler dışındaki geçmişi kaldırır; kayıtlar "silinenler"de kalır.
   Future<void> clear(String userId);
 
   /// Hesap silinirken: silinenler dahil bütün kayıtları kalıcı olarak siler.
@@ -66,11 +69,18 @@ class InMemoryHistoryStore implements HistoryStore {
   }
 
   @override
-  Future<void> rename(String userId, String id, String name) async {
+  Future<void> rename(String userId, String id, String name) async =>
+      _update(userId, id, (record) => record.copyWith(productName: name));
+
+  @override
+  Future<void> setFavorite(String userId, String id, bool favorite) async =>
+      _update(userId, id, (record) => record.copyWith(favorite: favorite));
+
+  void _update(String userId, String id, ScanRecord Function(ScanRecord) edit) {
     final records = _records[userId] ?? [];
     final index = records.indexWhere((record) => record.id == id);
     if (index < 0) return;
-    records[index] = records[index].copyWith(productName: name);
+    records[index] = edit(records[index]);
     _changes.value++;
   }
 
@@ -94,8 +104,10 @@ class InMemoryHistoryStore implements HistoryStore {
 
   @override
   Future<void> clear(String userId) async {
-    final records = _records.remove(userId) ?? [];
-    _deleted.putIfAbsent(userId, () => []).addAll(records);
+    final records = _records[userId] ?? [];
+    final deleted = records.where((record) => !record.favorite).toList();
+    records.removeWhere((record) => !record.favorite);
+    _deleted.putIfAbsent(userId, () => []).addAll(deleted);
     _changes.value++;
   }
 

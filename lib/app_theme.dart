@@ -117,6 +117,7 @@ class AppTheme {
       ),
       chipTheme: const ChipThemeData(
         backgroundColor: AppColors.glass,
+        selectedColor: Color(0xFF5A189A), // alt çubuktaki seçili renk
         side: BorderSide(color: AppColors.border),
         shape: pill,
       ),

@@ -88,28 +88,26 @@ class _ProductLookupScreenState extends State<ProductLookupScreen> {
         if (evaluation.usedTranslation) AppStrings.translationNote,
       ];
       // Ekranda ne görünecekse geçmişe de o yazılır.
-      final recordId = await addToHistory(
-        userId,
-        ScanRecord(
-          createdAt: DateTime.now(),
-          source: ScanSource.barcode,
-          productName: product.name,
-          status: result.status,
-          reasons: reasons,
-          claims: result.freeClaims,
-          footnotes: footnotes,
-        ),
+      final record = ScanRecord(
+        createdAt: DateTime.now(),
+        source: ScanSource.barcode,
+        productName: product.name,
+        status: result.status,
+        reasons: reasons,
+        claims: result.freeClaims,
+        footnotes: footnotes,
+        checkedFor: selected.toList(),
+        barcode: widget.barcode,
       );
+      final recordId = await addToHistory(userId, record);
       if (!mounted || !_isCurrent) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => ResultScreen(
             result: result,
             reasons: reasons,
-            productName: product.name,
             footnotes: footnotes,
-            // Open Food Facts'te adı yoksa kullanıcıya sorulur.
-            unnamedRecordId: product.name == null ? recordId : null,
+            record: record.copyWith(id: recordId),
           ),
         ),
       );

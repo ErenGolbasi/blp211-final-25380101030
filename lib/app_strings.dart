@@ -191,6 +191,33 @@ class AppStrings {
   static const String clearHistory = 'Tümünü sil';
   static const String clearHistoryTitle = 'Tüm geçmiş silinsin mi?';
   static const String clearHistoryBody = 'Bu işlem geri alınamaz.';
+  static const String clearKeepsSafe = 'Güvenli ürünleriniz silinmez.';
+  static const String searchProduct = 'Ürün ara';
+  static const String clearSearch = 'Aramayı temizle';
+  static const String filterAll = 'Tümü';
+  static const String filterSafe = 'Uygun';
+  static const String historyNoMatch = 'Eşleşen kayıt yok';
+  static const String editName = 'Adı düzenle';
+
+  // Güvenli ürünlerim (favoriler).
+  static const String safeProducts = 'Güvenli ürünlerim';
+  static const String noSafeProducts =
+      'Henüz güvenli ürün eklemediniz. Yeşil bir sonucu açıp '
+      '"Güvenli ürünlerime ekle"ye dokunun.';
+  static const String addSafeProduct = 'Güvenli ürünlerime ekle';
+  static const String inSafeProducts = 'Güvenli ürünlerimde';
+  static const String deleteSafeTitle = 'Güvenli ürün silinsin mi?';
+  static const String deleteSafeBody =
+      'Bu kayıt geçmişten ve Güvenli ürünlerim\'den kalkar.';
+
+  // Güncelliğini yitiren yeşil sonuç.
+  static const String scanAgain = 'Yeniden tarayın';
+  static const String staleTitle = 'Bu sonuç güncel olmayabilir';
+  static const String staleProfile =
+      'Profiliniz bu taramadan sonra değişmiş olabilir. Ürünü yeniden tarayın.';
+  static const String staleLaterScan =
+      'Aynı barkodun daha yeni taraması yeşil çıkmadı. Son sonuca bakın ya da '
+      'ürünü yeniden tarayın.';
   static const String delete = 'Sil';
   static const String cancel = 'Vazgeç';
 

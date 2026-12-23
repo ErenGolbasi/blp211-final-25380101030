@@ -211,7 +211,8 @@ Her adımın sonunda: uygulama çalışır, siz denersiniz, bir Git kaydı (comm
 **Adım 10 – Vakit kalırsa** (sırayla, süre yetmezse atlanır, puan kaybı yok)
 1. Galeriden fotoğraf seçerek tarama (en kolayı, `image_picker` zaten var)
 2. Sonucun sesli okunması (`flutter_tts`)
-3. Hesapların ve verilerin Firebase'e taşınması (SPEC 1.12, dal `adim10-firebase`)
+3. Hesapların ve verilerin Firebase'e taşınması (SPEC 1.12) ✔
+4. Geçmiş: arama, filtre, ad düzenleme, Güvenli ürünlerim (SPEC 1.14)
 
 **Adım 11 – Test ve cilalama**
 - K1–K8'in tek tek elle denenmesi ve sonuçların bir tabloya yazılması

@@ -51,9 +51,9 @@ class _MainShellState extends State<MainShell> {
         body: IndexedStack(
           index: _index,
           children: [
-            // active: sekme yeniden açılınca ana sayfa profili tazeler.
+            // active: sekme yeniden açılınca profil seçimleri tazelenir.
             HomeTab(active: _index == 0),
-            const HistoryTab(),
+            HistoryTab(active: _index == 1),
             const ProfileTab(),
           ],
         ),
