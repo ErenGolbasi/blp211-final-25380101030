@@ -225,6 +225,10 @@ Her adımın sonunda: uygulama çalışır, siz denersiniz, bir Git kaydı (comm
 - **KVKK:** aydınlatma metni, açık rıza ve hesap silme uygulamada hazır (SPEC 1.12). Gerçek kullanıcılara açmadan önce uygulama dışında: Google ile standart sözleşme + 5 iş günü içinde KVKK Kurumu'na bildirim, metnin bir hukukçuya okutulması
   - Derlerken iletişim adresi verilir: `--dart-define=PRIVACY_CONTACT=…`; adres depoya yazılmaz
   - Google Play "Veri güvenliği" formu ve uygulama dışından hesap silme isteği için bir web adresi gerekir
+- **İşyeri e-postası:** doğrulama ve şifre e-postaları şimdilik geliştiricinin kişisel Gmail'inden gider (Firebase → Authentication → Templates → SMTP settings). Yayından önce Okibi'nin kendi alan adı ve "destek" adresi alınır; şu üç yer ona çevrilir:
+  - SMTP ayarı ve gönderen adresi (alan adına SPF/DKIM kayıtları eklenir, spam'e düşmeyi en çok bu azaltır)
+  - Google giriş penceresindeki destek e-postası (`firebase.auth.json`)
+  - Aydınlatma metnindeki iletişim adresi (`PRIVACY_CONTACT`)
 - **Google ile giriş:** yayın imzasının SHA-1 ve SHA-256 değerleri Firebase'e eklenir, yoksa yalnız geliştirme sürümünde çalışır
 - **GitHub:** README (ne yapar, nasıl çalıştırılır, ekran görüntüleri, kullanılan kaynaklar), SPEC değişiklik günlüğü güncel, son kayıt gönderilmiş
 - **Sunum:** Okibi'ye göre yeni slaytlar (önceki "EtiketAI" sunumu yapay zekalı sürümdü, uyarlanacak), canlı demo senaryosu, yedek olarak demo videosu
