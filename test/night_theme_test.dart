@@ -91,15 +91,15 @@ void main() {
     await ProfileStore.instance.save(_userId, {'gluten'});
     await _openShell(tester);
     expect(find.text('Gluten'), findsOneWidget);
-    expect(find.text('Laktoz'), findsNothing);
+    expect(find.text('Süt'), findsNothing);
 
     await _goTab(tester, AppStrings.tabProfile);
-    await tester.tap(find.text('Laktoz'));
+    await tapSensitivity(tester, 'Süt');
     await tester.tap(find.text(AppStrings.save));
     await tester.pumpAndSettle();
     await _goTab(tester, AppStrings.tabHome);
 
-    expect(find.text('Laktoz'), findsOneWidget);
+    expect(find.text('Süt'), findsOneWidget);
   });
 
   testWidgets('çok hassasiyet seçiliyse dördü ve kalan sayısı yazar', (

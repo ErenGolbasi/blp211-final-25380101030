@@ -14,6 +14,10 @@ class SensitivityRule {
     this.english = const {},
     this.englishSuspicious = const {},
     this.englishExceptions = const [],
+    this.freeWords = const [],
+    this.freeSignals = const [],
+    this.coreWords = const [],
+    this.strictShortWords = false,
   });
 
   /// Kararlı kimlik (AppStrings.sensitivities ile aynı), ör. "gluten".
@@ -43,6 +47,19 @@ class SensitivityRule {
   /// Alerjen sayılmayan İngilizce ifadeler, ör. "coconut milk".
   final List<String> englishExceptions;
 
+  /// Yanındaki maddeyi temize çıkaran kelime: "laktozsuz süt".
+  final List<String> freeWords;
+
+  /// Ürünün bütününün arındırıldığını gösteren kelime: "laktaz" (enzim).
+  final List<String> freeSignals;
+
+  /// Arındırma ibaresinin temize çıkaramadığı asıl madde: "laktoz".
+  final List<String> coreWords;
+
+  /// true: 4 harfe kadar olan kelimeler yalnız bilinen eklerle eşleşir
+  /// ("bal", "balık"ı yakalamaz). Kullanıcının yazdığı maddelerde kullanılır.
+  final bool strictShortWords;
+
   factory SensitivityRule.fromJson(Map<String, dynamic> json) {
     return SensitivityRule(
       id: json['id'] as String,
@@ -54,6 +71,9 @@ class SensitivityRule {
       english: _stringMap(json['english']),
       englishSuspicious: _stringMap(json['englishSuspicious']),
       englishExceptions: _stringList(json['englishExceptions']),
+      freeWords: _stringList(json['freeWords']),
+      freeSignals: _stringList(json['freeSignals']),
+      coreWords: _stringList(json['coreWords']),
     );
   }
 }
@@ -124,6 +144,26 @@ class Dictionary {
 
   /// Aynısının İngilizcesi.
   final List<String> englishCommonIngredients;
+
+  /// Kullanıcının kendi maddeleri eklenmiş kopya.
+  Dictionary withRules(List<SensitivityRule> rules) => Dictionary(
+    language: language,
+    ingredientsMarker: ingredientsMarker,
+    traceWords: traceWords,
+    negationWords: negationWords,
+    noClaimNegations: noClaimNegations,
+    negationSuffixes: negationSuffixes,
+    linkWords: linkWords,
+    fillerWords: fillerWords,
+    claimNouns: claimNouns,
+    sensitivities: [...sensitivities, ...rules],
+    englishNegations: englishNegations,
+    englishNouns: englishNouns,
+    englishFillers: englishFillers,
+    ocrLookalikes: ocrLookalikes,
+    commonIngredients: commonIngredients,
+    englishCommonIngredients: englishCommonIngredients,
+  );
 
   factory Dictionary.fromJson(Map<String, dynamic> json) {
     final rules = (json['sensitivities'] as List)

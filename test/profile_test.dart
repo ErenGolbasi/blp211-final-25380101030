@@ -51,22 +51,30 @@ void main() {
       .widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, name))
       .value!;
 
-  Future<void> check(WidgetTester tester, String name) async {
-    await tester.scrollUntilVisible(find.text(name), 100);
-    await tester.tap(find.text(name));
-    await tester.pump();
+  Future<void> check(WidgetTester tester, String name) =>
+      tapSensitivity(tester, name);
+
+  // Kategori başlığına dokunup açar.
+  Future<void> openGroup(WidgetTester tester, String title) async {
+    await tester.ensureVisible(find.text(title));
+    await tester.tap(find.text(title));
+    await tester.pumpAndSettle();
   }
+
+  Future<void> addOwn(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.byType(TextField));
+    await tester.enterText(find.byType(TextField), text);
+    await tester.tap(find.byTooltip(AppStrings.addOwnItem));
+    await tester.pumpAndSettle();
+  }
+
+  Future<Set<String>> saved() =>
+      ProfileStore.instance.load(AuthService.instance.currentUser!.id);
 
   Future<void> save(WidgetTester tester) async {
     await tester.tap(find.text(AppStrings.save));
     await tester.pumpAndSettle();
   }
-
-  test('15 hassasiyet var ve kimlikleri benzersiz', () {
-    final ids = AppStrings.sensitivities.map((s) => s.id).toSet();
-    expect(AppStrings.sensitivities.length, 15);
-    expect(ids.length, 15);
-  });
 
   testWidgets('K2: kaydedilen seçimler yeniden açınca işaretli', (
     tester,
@@ -82,9 +90,12 @@ void main() {
     await signIn('ayse');
     await openProfile(tester);
 
+    // Kapalı başlıkta seçili sayısı yazar.
+    expect(find.text(AppStrings.selectedCount(1)), findsNWidgets(2));
+    await openGroup(tester, 'Alerjiler');
     expect(isChecked(tester, 'Gluten'), isTrue);
-    expect(isChecked(tester, 'Laktoz'), isFalse);
-    await tester.scrollUntilVisible(find.text('Vegan'), 100);
+    expect(isChecked(tester, 'Süt'), isFalse);
+    await openGroup(tester, 'Beslenme');
     expect(isChecked(tester, 'Vegan'), isTrue);
     expect(
       await ProfileStore.instance.load(AuthService.instance.currentUser!.id),
@@ -101,6 +112,7 @@ void main() {
     await signIn('mehmet');
     await openProfile(tester);
 
+    await openGroup(tester, 'Alerjiler');
     expect(isChecked(tester, 'Gluten'), isFalse);
   });
 
@@ -110,6 +122,7 @@ void main() {
 
     await openProfile(tester);
 
+    await openGroup(tester, 'Alerjiler');
     expect(isChecked(tester, 'Gluten'), isFalse);
   });
 
@@ -124,5 +137,81 @@ void main() {
     expect(find.text(AppStrings.unexpectedError), findsOneWidget);
     final button = find.widgetWithText(FilledButton, AppStrings.save);
     expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
+  });
+
+  testWidgets('K10: kendi maddesi eklenir, kaydedilir ve silinir', (
+    tester,
+  ) async {
+    await openProfile(tester);
+    await addOwn(tester, 'tarçın, Kivi');
+    expect(find.widgetWithText(InputChip, 'Tarçın'), findsOneWidget);
+    expect(find.widgetWithText(InputChip, 'Kivi'), findsOneWidget);
+    await save(tester);
+    expect(await saved(), {'own:tarçın', 'own:kivi'});
+
+    await openProfile(tester);
+    final chip = find.widgetWithText(InputChip, 'Kivi');
+    await tester.ensureVisible(chip);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: chip, matching: find.byIcon(Icons.close)),
+    );
+    await tester.pumpAndSettle();
+    await save(tester);
+    expect(await saved(), {'own:tarçın'});
+  });
+
+  testWidgets('aynı madde ikinci kez eklenmez, geçersiz yazı uyarır', (
+    tester,
+  ) async {
+    await openProfile(tester);
+    await addOwn(tester, 'tarçın');
+    await addOwn(tester, 'TARCIN');
+    expect(find.byType(InputChip), findsOneWidget);
+
+    await addOwn(tester, 'su');
+    expect(find.text(AppStrings.ownItemInvalid), findsOneWidget);
+    expect(find.byType(InputChip), findsOneWidget);
+
+    // Biri geçersizse hiçbiri eklenmez; yazı kutuda kalır.
+    await addOwn(tester, 'kivi, su');
+    expect(find.text(AppStrings.ownItemInvalid), findsOneWidget);
+    expect(find.byType(InputChip), findsOneWidget);
+  });
+
+  testWidgets('en çok 30 madde eklenir', (tester) async {
+    await openProfile(tester);
+    await addOwn(tester, [for (var i = 10; i < 40; i++) 'madde$i'].join(','));
+    expect(find.byType(InputChip), findsNWidgets(30));
+    await addOwn(tester, 'tarçın');
+    expect(find.text(AppStrings.ownItemsFull), findsOneWidget);
+    expect(find.byType(InputChip), findsNWidgets(30));
+  });
+
+  testWidgets('kutuda kalan yazı Kaydet ile birlikte eklenir', (tester) async {
+    await openProfile(tester);
+    await tester.ensureVisible(find.byType(TextField));
+    await tester.enterText(find.byType(TextField), 'tarçın');
+    await save(tester);
+    expect(await saved(), {'own:tarçın'});
+
+    // Geçersiz yazı sessizce kaybolmaz; kaydetme durur.
+    await tester.enterText(find.byType(TextField), 'su');
+    await save(tester);
+    expect(find.text(AppStrings.ownItemInvalid), findsOneWidget);
+    expect(await saved(), {'own:tarçın'});
+  });
+
+  testWidgets('kendi maddesi ana sayfadaki seçimlerde görünür', (tester) async {
+    await ProfileStore.instance.save(AuthService.instance.currentUser!.id, {
+      'gluten',
+      'own:tarçın',
+    });
+    await tester.pumpWidget(
+      MaterialApp(theme: AppTheme.night(), home: const MainShell()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(Chip, 'Gluten'), findsOneWidget);
+    expect(find.widgetWithText(Chip, 'Tarçın'), findsOneWidget);
   });
 }

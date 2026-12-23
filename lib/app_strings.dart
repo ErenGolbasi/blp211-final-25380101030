@@ -1,5 +1,6 @@
 import 'models/analysis.dart';
 import 'models/sensitivity.dart';
+import 'services/own_items.dart';
 import 'services/auth_backend.dart';
 
 // Uygulamadaki bütün Türkçe yazılar burada durur; ekranlar buradan okur.
@@ -253,28 +254,75 @@ class AppStrings {
   // İsim alan yazı: hello('Ayşe') → 'Merhaba, Ayşe'.
   static String hello(String name) => 'Merhaba, $name';
 
-  // Profilde seçilebilen 15 hassasiyet (SPEC 5), bu sırayla gösterilir.
-  // Kimlik (soldaki) veritabanına yazılır; adı (sağdaki) ekranda görünür.
-  static const List<Sensitivity> sensitivities = [
-    Sensitivity('gluten', 'Gluten'),
-    Sensitivity('lactose', 'Laktoz'),
-    Sensitivity('egg', 'Yumurta'),
-    Sensitivity('peanut', 'Yer fıstığı'),
-    Sensitivity('tree_nuts', 'Ağaç kuruyemişleri'),
-    Sensitivity('soy', 'Soya'),
-    Sensitivity('sesame', 'Susam'),
-    Sensitivity('fish_shellfish', 'Balık ve kabuklu deniz ürünleri'),
-    Sensitivity('mustard_celery', 'Hardal ve kereviz'),
-    Sensitivity('sulfite', 'Sülfit'),
-    Sensitivity('vegan', 'Vegan'),
-    Sensitivity('vegetarian', 'Vejetaryen'),
-    Sensitivity('halal', 'Helal'),
-    Sensitivity('azo_dyes', 'Azo boyalar'),
-    Sensitivity('msg', 'MSG'),
+  // Profilde seçilebilen 28 hassasiyet (SPEC 5), kategorilere göre.
+  // Kimlik (soldaki) veritabanına yazılır; adı (ortadaki) ekranda görünür.
+  static const List<SensitivityGroup> sensitivityGroups = [
+    SensitivityGroup('Alerjiler', [
+      Sensitivity('gluten', 'Gluten'),
+      Sensitivity(
+        'milk',
+        'Süt',
+        'Süt alerjisi: laktozsuz süt de uygun değildir',
+      ),
+      Sensitivity('egg', 'Yumurta'),
+      Sensitivity('peanut', 'Yer fıstığı'),
+      Sensitivity('tree_nuts', 'Ağaç kuruyemişleri', 'Fındık, ceviz, badem…'),
+      Sensitivity('soy', 'Soya'),
+      Sensitivity('sesame', 'Susam'),
+      Sensitivity('fish', 'Balık'),
+      Sensitivity('crustaceans', 'Kabuklular', 'Karides, yengeç, ıstakoz…'),
+      Sensitivity('molluscs', 'Yumuşakçalar', 'Midye, kalamar, ahtapot…'),
+      Sensitivity('mustard', 'Hardal'),
+      Sensitivity('celery', 'Kereviz'),
+      Sensitivity('lupin', 'Acı bakla', 'Lupin'),
+      Sensitivity('sulfite', 'Sülfit'),
+    ]),
+    SensitivityGroup('Beslenme', [
+      Sensitivity('lactose_intolerance', 'Laktoz', 'Laktozsuz süt uygundur'),
+      Sensitivity('vegan', 'Vegan'),
+      Sensitivity('vegetarian', 'Vejetaryen'),
+      Sensitivity('pescatarian', 'Pesketaryen', 'Et yok, balık var'),
+      Sensitivity('halal', 'Helal'),
+    ]),
+    SensitivityGroup('Katkılar', [
+      Sensitivity('azo_dyes', 'Azo boyalar'),
+      Sensitivity('msg', 'MSG'),
+      Sensitivity('nitrite', 'Nitrit/nitrat', 'E249–E252'),
+      Sensitivity('palm_oil', 'Palm yağı'),
+      Sensitivity('corn_syrup', 'Mısır şurubu', 'Glikoz-fruktoz şurubu'),
+      Sensitivity('caffeine', 'Kafein'),
+    ]),
+    SensitivityGroup('Diğer', [
+      Sensitivity('cocoa', 'Kakao'),
+      Sensitivity('mushroom', 'Mantar'),
+      Sensitivity('yeast', 'Maya'),
+    ]),
   ];
+
+  // Bütün hassasiyetler tek listede.
+  static final List<Sensitivity> sensitivities = [
+    for (final group in sensitivityGroups) ...group.items,
+  ];
+
+  // Kendi yasaklı maddelerim.
+  static const String ownItemsTitle = 'Kendi yasaklı maddelerim';
+  static const String ownItemsNote =
+      'Yalnız yazdığınız kelime aranır, eş anlamlıları bilinmez. '
+      'Birden çok maddeyi virgülle ayırın.';
+  static const String ownItemHint = 'Örn. tarçın, kivi, E330';
+  static const String addOwnItem = 'Ekle';
+  static const String ownItemInvalid =
+      'Her madde 3-40 karakter olmalı ve harf içermeli.';
+  static const String ownItemsFull = 'En fazla 30 madde ekleyebilirsiniz.';
+  static const String _ownList = 'yasaklı listeniz';
+
+  // Kategori başlığının altı: selectedCount(3) → '3 seçili'.
+  static String selectedCount(int count) =>
+      count == 0 ? 'Seçim yok' : '$count seçili';
 
   // Kimliğe karşılık gelen Türkçe hassasiyet adı; bulunmazsa kimliğin kendisi.
   static String _sensitivityName(String id) {
+    if (isOwnItem(id)) return _ownList;
     for (final s in sensitivities) {
       if (s.id == id) return s.name;
     }
@@ -309,6 +357,11 @@ class AppStrings {
       case FindingKind.unclear:
         return '$word: yazı net okunamadı, ambalajda $name için kontrol edin.';
       case FindingKind.suspicious:
+        // Laktozda "şüpheli" yalnız ürünün bütünü laktozsuzsa çıkar.
+        if (f.sensitivityId == 'lactose_intolerance') {
+          return '$word: ürünün laktozsuz olduğu belirtilmiş, '
+              'ambalajdan doğrulayın.';
+        }
         return '$word: kaynağı belirtilmemiş, $name için uygun olmayabilir.';
     }
   }

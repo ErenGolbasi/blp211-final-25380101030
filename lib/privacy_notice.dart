@@ -23,6 +23,7 @@ const List<PrivacySection> privacyNotice = [
         '• Kullanıcı adınız\n'
         '• Seçtiğiniz hassasiyetler (alerjiler sağlık, helal gibi seçimler '
         'inanç bilgisi sayılabilir)\n'
+        '• Kendi yazdığınız yasaklı maddeler\n'
         '• Tarama geçmişiniz: tarih, ürün adı, barkod, sonuç ve nedenleri, '
         'tarama anındaki hassasiyetleriniz, güvenli ürün işaretiniz\n'
         '• Geçmişten sildiğiniz kayıtlar: listede görünmez, hesabınız '

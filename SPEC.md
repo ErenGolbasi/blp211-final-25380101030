@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.14 |
+| Sürüm | 1.15 |
 | Tarih | 23.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -18,7 +18,7 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 ### 2.1 Zorunlu özellikler
 
 1. Kullanıcı, e-posta ve şifreyle ya da Google hesabıyla giriş yapar; ayrıca bir kullanıcı adı seçer. Her hesabın kendi profili ve geçmişi vardır; bunlar hesaba bağlı saklanır ve başka telefondan girilince de gelir.
-2. Kullanıcı profilinde 15 hassasiyet seçeneği arasından istediklerini işaretleyip kaydeder.
+2. Kullanıcı profilinde kategorilere ayrılmış 28 hassasiyet seçeneği arasından istediklerini işaretler, listede olmayan maddeleri "Kendi yasaklı maddelerim"e yazar ve kaydeder.
 3. Kullanıcı kamerayla etiket fotoğrafı çeker; uygulama yazıyı okuyup sözlükle eşleştirir, ürünü yeşil/sarı/kırmızı gösterir ve riskli maddelerin nedenini yazar.
 4. Kullanıcı barkod okutunca ürünün içindekiler bilgisi Open Food Facts'ten alınıp aynı şekilde değerlendirilir; ürün bulunamazsa etiket taramasına yönlendirilir.
 5. Yapılan her tarama o hesabın geçmiş listesine kaydedilir ve uygulama kapatılıp açılsa da durur.
@@ -51,7 +51,7 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 | Ana kabuk | Alt sekme çubuğu (Ana sayfa, Geçmiş, Profil); üst şeritte solda "Çıkış" | Sekmeler arası geçiş, Giriş (Çıkış) |
 | Ana sayfa (sekme) | Karşılama, seçili hassasiyetler (en çok dört tanesi ve kalan sayısı), büyük yuvarlak "Etiket tara" düğmesi, "Barkod okut" düğmesi, son iki tarama ("Son taramalar"; dokununca Sonuç) | Etiket kamerası, Barkod okuma |
 | Etiket kamerası | Sekmelerin üstünde tam ekran açılır; uygulama içi canlı kamera görüntüsü, yol gösteren çerçeve, "Yalnızca \"İçindekiler\" yazan bölümü çerçeveye alın" uyarısı, deklanşör düğmesi (tek dokunuşla arka arkaya 3 kare), fener, dokunarak odaklama, iki parmakla yakınlaştırma, "Yuvarlak paket" seçeneği (kenar çizgileri; kare ayrıca düzleştirilip okunur) | Sonuç; "İçindekiler" bulunamazsa uyarı ("Tekrar çek" / "Kapat"); geri ile Ana sayfa |
-| Profil (sekme) | 15 hassasiyetin işaretlenebilir listesi, "Kaydet" düğmesi; Kaydet'e dokununca "Kaydedildi" bildirimi çıkar ve kullanıcı sekmede kalır; en altta "Aydınlatma metni" ve "Hesabımı sil" (e-posta hesabında şifre, Google hesabında Google ile yeniden doğrulama ister) | Diğer sekmeler; Giriş (hesap silinince) |
+| Profil (sekme) | Dört kategoride (Alerjiler, Beslenme, Katkılar, Diğer) 28 hassasiyetin işaretlenebilir listesi; kategoriler açılıp kapanır, başlıkta seçili sayısı yazar; "Kendi yasaklı maddelerim" bölümü (madde yazıp ekleme, çarpıyla silme, "yalnız yazdığınız kelime aranır" notu); "Kaydet" düğmesi; Kaydet'e dokununca "Kaydedildi" bildirimi çıkar ve kullanıcı sekmede kalır; en altta "Aydınlatma metni" ve "Hesabımı sil" (e-posta hesabında şifre, Google hesabında Google ile yeniden doğrulama ister) | Diğer sekmeler; Giriş (hesap silinince) |
 | Barkod okuma | Sekmelerin üstünde tam ekran açılır; kamera görüntüsü, barkod çerçevesi, "Barkodu çerçeveye alın" yazısı; barkod okununca "Ürün aranıyor…" bekleme ekranı (dil paketi inerken bunu da yazar) | Sonuç; ürün bulunamazsa Ana kabuk ve "Ürün bulunamadı, etiketi fotoğraflayın" penceresi ("Kapat" / "Etiketi çek"); geri ile Ana sayfa |
 | Sonuç | Sekmelerin üstünde tam ekran açılır; renkli durum, riskli maddeler ve nedenleri, etiketin "içermez" dediği maddeler ("Etikete göre içermiyor" başlığı altında), "Ambalajı kendiniz de kontrol edin" uyarısı; barkod sonucunda ayrıca kaynak notları ve çeviri kullanıldıysa çeviri notu; adı olmayan yeni taramada (etiket ya da adsız barkod) "Ürünün adı ne?" penceresi açılır (Kaydet / Atla), ürün adı üstte yazar ve yanındaki kalemle değiştirilir; yeşil sonuçta "Güvenli ürünlerime ekle" düğmesi (profilde hiç hassasiyet seçili değilse çıkmaz); geçmişten açılan yeşil kayıt güncelliğini yitirdiyse kartın üstünde "yeniden tarayın" uyarısı; yeni sonuçta titreşim (kırmızıda daha güçlü) | Geri ile önceki ekran (Ana sayfa veya Geçmiş) |
 | Geçmiş (sekme) | Tarama satırları (renk, ürün adı; ad yoksa barkodda "Barkodlu ürün", etikette "Etiket fotoğrafı", tarih-saat, barkod/etiket simgesi), en yeni üstte; üstte ürün adına göre arama ve filtre (Tümü, Güvenli ürünlerim, Uygun, Dikkat, Uygun değil); satıra basılı tutunca ad düzenlenir; favoriler yıldızlıdır; güncelliğini yitiren yeşil kayıt sarı noktalıdır ve "Yeniden tarayın" yazar; satır yana kaydırılınca o kayıt silinir (favoride önce onay sorulur); "Tümünü sil" (onay penceresiyle) favoriler dışındaki kayıtları siler; silinen kayıt listeden kalkar, hesabın veritabanında ayrı bir "silinenler" bölümünde saklanır; kayıt yoksa "Henüz tarama yok" | Sonuç |
@@ -79,14 +79,24 @@ Akış: Giriş ↔ Hesap oluştur → E-posta doğrulama → Hesabı tamamla →
 | Bilgi | Alanları |
 
 | Kullanıcı | e-posta ve şifre (yalnız Firebase Authentication'da; uygulama şifreyi görmez, saklamaz), kullanıcı adı, onay sürümü ve zamanı |
-| Profil | hesap, seçili hassasiyetler |
+| Profil | hesap, seçili hassasiyetler, kullanıcının yazdığı yasaklı maddeler |
 | Tarama kaydı | hesap, tarih, kaynak (etiket/barkod), ürün adı (barkoddan ya da kullanıcıdan), durum (yeşil/sarı/kırmızı), riskli maddeler ve nedenleri, etiketin "içermiyor" beyanları, kaynak ve çeviri notları, tarama anındaki hassasiyetler, barkod numarası (barkodlu taramada), Güvenli ürünlerim işareti |
 | Silinen tarama | tarama kaydının alanları, silinme zamanı; ekranda gösterilmez, hesapta durur; hesap silinince silinir |
 | Sözlük (uygulamayla gelir) | hassasiyet adı, anahtar kelimeler ve E kodları, açıklama |
 
 Veri nerede durur? Hesapta: giriş bilgileri Firebase Authentication'da, kullanıcı adı, profil ve geçmiş Cloud Firestore'da kullanıcının kendi bölümünde tutulur. Her kullanıcı yalnız kendi bölümünü okuyup yazabilir (Firestore güvenlik kuralları). Firestore telefonda bir kopya tutar; internet yokken bu kopyayla çalışılır, bağlanınca eşitlenir. Barkod sonucu internetten anlık gelir, kaydedilen sadece tarama sonucudur.
 
-Başlangıçtaki 15 hassasiyet: gluten, laktoz, yumurta, yer fıstığı, ağaç kuruyemişleri, soya, susam, balık ve kabuklu deniz ürünleri, hardal ve kereviz, sülfit, vegan, vejetaryen, helal, azo boyalar, MSG.
+28 hassasiyet, dört kategori:
+- Alerjiler (mevzuattaki 14 alerjen): gluten, süt, yumurta, yer fıstığı, ağaç kuruyemişleri, soya, susam, balık, kabuklular, yumuşakçalar, hardal, kereviz, acı bakla, sülfit.
+- Beslenme: laktoz, vegan, vejetaryen, pesketaryen, helal.
+- Katkılar: azo boyalar, MSG, nitrit/nitrat, palm yağı, mısır şurubu, kafein.
+- Diğer: kakao, mantar, maya.
+
+1.15 öncesinde birleşik olan seçimler parçalarının hepsine çevrilir: laktoz → süt + laktoz; balık ve kabuklu deniz ürünleri → balık + kabuklular + yumuşakçalar; hardal ve kereviz → hardal + kereviz.
+
+Süt ve laktoz: süt alerjisinde laktozsuz süt de kırmızıdır. Yalnız laktoz seçiliyse "laktozsuz süt" bulgu sayılmaz; ürünün bütünü için laktozsuz deniyorsa ("Laktoz içermez", laktaz enzimi) süt ürünü sarı gösterilir; etikette ayrıca laktoz ya da laktozsuz olmayan bir süt ürünü geçiyorsa kural değişmez.
+
+Kendi yasaklı maddelerim: en çok 30 madde, her biri 3-40 karakter; virgülle birden çok yazılabilir, "E330" gibi kod olabilir. Kesin geçerse kırmızı, "içerebilir" ise sarı. Yalnız yazılan kelime aranır; eş anlamlılar bilinmez.
 
 Eski yeşil sonuç kuralı: profile sonradan, kaydın bakmadığı bir hassasiyet eklendiyse ya da aynı barkodun daha yeni taraması sarı veya kırmızıysa kayıt güncel sayılmaz ve uyarıyla gösterilir. Kayıtlı sonucun kendisi değiştirilmez.
 
@@ -128,6 +138,8 @@ Eski yeşil sonuç kuralı: profile sonradan, kaydın bakmadığı bir hassasiye
 | K7 | Hesaba eşitleme | K2 ve K3'ten sonra başka bir telefonda (ya da emülatörde) aynı hesapla gir | Hassasiyetler ve geçmiş orada da görünür |
 | K8 | Hesap silme | Profil'de "Hesabımı sil"e dokun, doğrula; aynı bilgilerle yeniden girmeyi dene | Hesap ve verileri silinir, giriş yapılamaz |
 | K9 | Güvenli ürünlerim | "Gluten" seçiliyken yeşil çıkan bir ürünü Güvenli ürünlerim'e ekle; Geçmiş'te bu filtreyi seç; Profil'de "Yumurta"yı da işaretleyip Geçmiş'e dön; "Tümünü sil"i dene | Ürün filtrede yıldızlı görünür; profil değişince "Yeniden tarayın" yazar; "Tümünü sil" sonrası favori durur |
+| K10 | Kendi yasaklı maddelerim | Profil'de "tarçın" yazıp ekle ve kaydet; içindekilerinde tarçın yazan bir ürünün etiketini tara | Sonuç kırmızı olur ve "Tarçın: yasaklı listenizde." yazar; uygulama kapatılıp açılınca madde listede durur |
+| K11 | Süt ve laktoz | Yalnız "Laktoz" seçiliyken içindekilerinde "laktozsuz süt" yazan bir ürünü tara; sonra "Süt"ü de seçip yeniden tara | İlkinde süt kırmızı yapmaz; ikincisinde sonuç kırmızı olur |
 
 ## 8. Açık sorular ve varsayımlar
 
@@ -138,7 +150,8 @@ Eski yeşil sonuç kuralı: profile sonradan, kaydın bakmadığı bir hassasiye
 - Kullanıcı adı yalnız ekranda görünen addır; giriş e-postayla yapılır, bu yüzden iki hesap aynı kullanıcı adını seçebilir (varsayım). Baş ve sondaki boşluklar silinir, 3-30 karakter olmalıdır; şifre en az 6 karakter olmalıdır (varsayım).
 - 1.12 öncesi telefonda açılmış deneme hesapları yeni sisteme taşınmaz (varsayım).
 - Firebase verileri yurt dışında işler. Uygulama gerçek kullanıcılara açılmadan önce Google ile KVKK standart sözleşmesinin imzalanması ve 5 iş günü içinde KVKK Kurumu'na bildirilmesi gerekir; bu, uygulama dışında yapılacak bir iştir.
-- Seçilen diğer hassasiyetler (lupin, mısır şurubu, palm yağı, kafein, nitrit, mayalar, kakao, mantar, koşer, pesketaryen ve diğerleri) sonraki sürümde eklenecek; sözlük buna açık tutulacak.
+- Koşer seçeneği yok: koşer uygunluğu içindekiler listesinden anlaşılamaz, sertifika gerekir.
+- Palm yağında türü yazmayan "bitkisel yağ", kafeinde kakao ve türü yazmayan çay sarı gösterilir (varsayım).
 - Open Food Facts'te Türkiye ürünlerinin bir kısmı yok ya da eksik olabilir; bu durumda kullanıcı etiket taramasına yönlendirilir.
 
 ## 9. Değişiklik günlüğü
@@ -160,3 +173,4 @@ Eski yeşil sonuç kuralı: profile sonradan, kaydın bakmadığı bir hassasiye
 | 1.12 | 23.12.2026 | Hesaplar Firebase'e taşındı: e-posta ve Google ile giriş, e-posta doğrulama, şifre sıfırlama; profil ve geçmiş hesaba eşitlenir (Cloud Firestore); aydınlatma metni, açık rıza ve hesap silme eklendi. sqflite, path ve crypto paketleri kaldırıldı | Kullanıcı verilerin telefonda değil hesapta durmasını ve bilinen giriş yöntemlerini istedi; yayımlamaya hazırlık |
 | 1.13 | 23.12.2026 | E-posta doğrulama ekranına vurgulu spam uyarısı eklendi; gönderim hatası ekranda gösterilir | Denemede doğrulama e-postası spam klasörüne düştü; kullanıcı e-postayı bulamıyordu |
 | 1.14 | 23.12.2026 | Geçmişe arama, filtre, ad düzenleme ve "Güvenli ürünlerim" eklendi; titreşim; kayda tarama anındaki hassasiyetler ve barkod yazılır, güncelliğini yitiren yeşil sonuç uyarıyla gösterilir | Kullanıcı ürünlerini kolay bulmak istedi; profil değişince eski yeşil sonuç yanıltıcıydı |
+| 1.15 | 23.12.2026 | Hassasiyetler 28'e çıktı ve kategorilere ayrıldı; süt ile laktoz, balık ile kabuklular ve yumuşakçalar, hardal ile kereviz ayrıldı; "Kendi yasaklı maddelerim" eklendi; koşer listeden çıkarıldı | Kullanıcı daha geniş liste ve kendi maddelerini istedi; laktozsuz süt yanlışlıkla kırmızı çıkıyordu |

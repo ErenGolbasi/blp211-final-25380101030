@@ -2,6 +2,7 @@
 // Saf Dart; Flutter'a bağlı değil.
 
 import 'result_status.dart';
+import 'sensitivity.dart';
 
 /// Tarama nereden geldi: etiket fotoğrafı ya da barkod.
 enum ScanSource { label, barcode }
@@ -97,7 +98,9 @@ class ScanRecord {
         reasons: List<String>.from(data['reasons'] as List),
         claims: List<String>.from(data['claims'] as List),
         footnotes: List<String>.from(data['footnotes'] as List),
-        checkedFor: checkedFor == null ? null : List<String>.from(checkedFor),
+        checkedFor: checkedFor == null
+            ? null
+            : expandLegacyIds(checkedFor.cast<String>()).toList(),
         barcode: data['barcode'] as String?,
         favorite: data['favorite'] as bool? ?? false,
       );

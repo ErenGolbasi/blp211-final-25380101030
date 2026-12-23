@@ -66,7 +66,7 @@ void main() {
     final translator = FakeTranslator();
     final e = (await evaluate(
       {'ingredients_text_en': 'sugar, whole milk powder'},
-      {'lactose'},
+      {'milk'},
       translator,
     ))!;
     expect(e.result.status, ResultStatus.danger);
@@ -76,12 +76,12 @@ void main() {
   test('yalnız çevirinin bulduğu madde -> kırmızı', () async {
     final e = (await evaluate(
       {'ingredients_text_en': 'sugar, curd'},
-      {'lactose'},
+      {'milk'},
       FakeTranslator(output: 'şeker, peynir'),
     ))!;
     expect(e.result.status, ResultStatus.danger);
     expect(e.result.findings, [
-      const Finding('lactose', FindingKind.definite, 'peynir'),
+      const Finding('milk', FindingKind.definite, 'peynir'),
     ]);
     expect(e.usedTranslation, isTrue);
     expect(e.translationFailed, isFalse);
@@ -90,7 +90,7 @@ void main() {
   test('temiz İngilizce + temiz çeviri -> yeşil', () async {
     final e = (await evaluate(
       {'ingredients_text_en': 'sugar, salt, cocoa'},
-      {'lactose'},
+      {'milk'},
     ))!;
     expect(e.result.status, ResultStatus.safe);
     expect(e.result.findings, isEmpty);
@@ -101,7 +101,7 @@ void main() {
   test('çeviri hatası -> sarı', () async {
     final e = (await evaluate(
       {'ingredients_text_en': 'sugar, salt, cocoa'},
-      {'lactose'},
+      {'milk'},
       FakeTranslator(fails: true),
     ))!;
     expect(e.result.status, ResultStatus.caution);
@@ -112,7 +112,7 @@ void main() {
   test('boş çeviri de hata sayılır -> sarı', () async {
     final e = (await evaluate(
       {'ingredients_text_en': 'sugar, salt, cocoa'},
-      {'lactose'},
+      {'milk'},
       FakeTranslator(output: '  '),
     ))!;
     expect(e.result.status, ResultStatus.caution);
@@ -123,7 +123,7 @@ void main() {
   test('çeviri hatası kesin bulguyu silmez -> kırmızı', () async {
     final e = (await evaluate(
       {'ingredients_text_en': 'sugar, whole milk powder'},
-      {'lactose'},
+      {'milk'},
       FakeTranslator(fails: true),
     ))!;
     expect(e.result.status, ResultStatus.danger);
@@ -137,11 +137,11 @@ void main() {
         'ingredients_text': 'Zucker, Kakao',
         'allergens_tags': ['en:milk'],
       },
-      {'lactose'},
+      {'milk'},
     ))!;
     expect(e.result.status, ResultStatus.danger);
     expect(e.result.findings, [
-      const Finding('lactose', FindingKind.definite, tag),
+      const Finding('milk', FindingKind.definite, tag),
     ]);
     expect(e.otherLanguageOnly, isTrue);
   });
@@ -150,7 +150,7 @@ void main() {
     final translator = FakeTranslator();
     final e = (await evaluate(
       {'lang': 'de', 'ingredients_text': 'Zucker, Kakao'},
-      {'lactose'},
+      {'milk'},
       translator,
     ))!;
     expect(e.result.status, ResultStatus.caution);
@@ -185,7 +185,7 @@ void main() {
   });
 
   test('ne metin ne etiket -> null', () async {
-    expect(await evaluate({'product_name': 'Ürün'}, {'lactose'}), isNull);
+    expect(await evaluate({'product_name': 'Ürün'}, {'milk'}), isNull);
   });
 
   test(
@@ -193,7 +193,7 @@ void main() {
     () async {
       final e = (await evaluate(
         {'ingredients_text_tr': '_süt_ tozu'},
-        {'lactose'},
+        {'milk'},
       ))!;
       expect(e.result.status, ResultStatus.danger);
     },
@@ -202,17 +202,18 @@ void main() {
   test('etiket eşlemesi tasarımdaki tabloyla aynı', () async {
     const table = {
       'en:gluten': {'gluten'},
-      'en:milk': {'lactose', 'vegan'},
+      'en:milk': {'milk', 'lactose_intolerance', 'vegan'},
       'en:eggs': {'egg', 'vegan'},
       'en:peanuts': {'peanut'},
       'en:nuts': {'tree_nuts'},
       'en:soybeans': {'soy'},
       'en:sesame-seeds': {'sesame'},
-      'en:fish': {'fish_shellfish', 'vegan', 'vegetarian'},
-      'en:crustaceans': {'fish_shellfish', 'vegan', 'vegetarian'},
-      'en:molluscs': {'fish_shellfish', 'vegan', 'vegetarian'},
-      'en:mustard': {'mustard_celery'},
-      'en:celery': {'mustard_celery'},
+      'en:fish': {'fish', 'vegan', 'vegetarian'},
+      'en:crustaceans': {'crustaceans', 'vegan', 'vegetarian'},
+      'en:molluscs': {'molluscs', 'vegan', 'vegetarian'},
+      'en:mustard': {'mustard'},
+      'en:celery': {'celery'},
+      'en:lupin': {'lupin'},
       'en:sulphur-dioxide-and-sulphites': {'sulfite'},
     };
     final allIds = {for (final s in AppStrings.sensitivities) s.id};
@@ -259,14 +260,14 @@ void main() {
         'ingredients_text_en': 'milk, sugar. Contains no pork.',
         'allergens_tags': ['en:milk', 'en:milk'],
       },
-      {'lactose'},
+      {'milk'},
       FakeTranslator(output: 'süt, peynir, şeker. Domuz içermez.'),
     ))!;
     expect(e.result.findings, [
-      const Finding('lactose', FindingKind.definite, 'süt'),
-      const Finding('lactose', FindingKind.definite, 'milk (süt)'),
-      const Finding('lactose', FindingKind.definite, 'peynir'),
-      const Finding('lactose', FindingKind.definite, tag),
+      const Finding('milk', FindingKind.definite, 'süt'),
+      const Finding('milk', FindingKind.definite, 'milk (süt)'),
+      const Finding('milk', FindingKind.definite, 'peynir'),
+      const Finding('milk', FindingKind.definite, tag),
     ]);
     expect(e.result.freeClaims, ['domuz']);
   });
@@ -274,7 +275,7 @@ void main() {
   test('bütün metinler çok kısa -> okunamadı, sarı', () async {
     final e = (await evaluate(
       {'ingredients_text_en': 'sugar'},
-      {'lactose'},
+      {'milk'},
       FakeTranslator(output: 'şeker'),
     ))!;
     expect(e.result.status, ResultStatus.caution);
@@ -288,7 +289,7 @@ void main() {
         'ingredients_text_tr': 'şeker',
         'ingredients_text_en': 'sugar, salt, cocoa',
       },
-      {'lactose'},
+      {'milk'},
     ))!;
     expect(e.result.unreadable, isFalse);
     expect(e.result.status, ResultStatus.safe);
@@ -321,17 +322,17 @@ void main() {
         'allergens_tags': ['en:milk'],
         'traces_tags': ['en:nuts'],
       },
-      {'lactose', 'tree_nuts'},
+      {'milk', 'tree_nuts'},
     ))!;
     expect(reasonLines(e.result, dict), [
-      'Open Food Facts alerjen bilgisi: süt/laktoz kaynağıdır.',
+      'Open Food Facts alerjen bilgisi: süt ürünüdür.',
       'Open Food Facts alerjen bilgisi: eser miktarda bulunabilir '
           '(Ağaç kuruyemişleri).',
     ]);
   });
 
   test('Türkçe "n/a" -> yeşil değil', () async {
-    final e = (await evaluate({'ingredients_text_tr': 'n/a'}, {'lactose'}))!;
+    final e = (await evaluate({'ingredients_text_tr': 'n/a'}, {'milk'}))!;
     expect(e.result.status, ResultStatus.caution);
     expect(e.result.unreadable, isTrue);
   });
@@ -339,7 +340,7 @@ void main() {
   test('İngilizce "n/a" -> yeşil değil', () async {
     final e = (await evaluate(
       {'ingredients_text_en': 'n/a'},
-      {'lactose'},
+      {'milk'},
       FakeTranslator(output: 'n/a'),
     ))!;
     expect(e.result.status, ResultStatus.caution);
@@ -348,7 +349,7 @@ void main() {
   test('okunamayan çeviri hata sayılır -> sarı', () async {
     final e = (await evaluate(
       {'ingredients_text_en': 'sugar, salt, cocoa'},
-      {'lactose'},
+      {'milk'},
       FakeTranslator(output: '.'),
     ))!;
     expect(e.result.status, ResultStatus.caution);
@@ -384,7 +385,7 @@ void main() {
     for (final entry in cases.entries) {
       test('${entry.key} -> sarı', () async {
         final (product, translator) = entry.value;
-        final e = (await evaluate(product, {'gluten', 'lactose'}, translator))!;
+        final e = (await evaluate(product, {'gluten', 'milk'}, translator))!;
         expect(e.result.status, ResultStatus.caution);
       });
     }
@@ -392,7 +393,7 @@ void main() {
     test('Türkçe gerçek liste yeşil kalır', () async {
       final e = (await evaluate(
         {'ingredients_text_tr': 'şeker, kakao yağı, tuz'},
-        {'gluten', 'lactose'},
+        {'gluten', 'milk'},
       ))!;
       expect(e.result.status, ResultStatus.safe);
     });
@@ -400,7 +401,7 @@ void main() {
     test('İngilizce gerçek liste + temiz çeviri yeşil kalır', () async {
       final e = (await evaluate(
         {'ingredients_text_en': 'sugar, cocoa butter, salt'},
-        {'gluten', 'lactose'},
+        {'gluten', 'milk'},
         FakeTranslator(output: 'şeker, kakao yağı, tuz'),
       ))!;
       expect(e.result.status, ResultStatus.safe);
@@ -415,7 +416,7 @@ void main() {
             'ingredients_text_tr': 'şeker, tuz, kakao',
             field: ['tr:süt'],
           },
-          {'lactose'},
+          {'milk'},
         ))!;
         expect(e.result.status, ResultStatus.caution);
       });
@@ -428,7 +429,7 @@ void main() {
           'allergens_tags': ['en:lupin', 'en:none'],
           'traces_tags': ['en:none'],
         },
-        {'lactose'},
+        {'milk'},
       ))!;
       expect(e.result.status, ResultStatus.safe);
     });
@@ -438,7 +439,7 @@ void main() {
     test('çeviriden gelen beyan listelenmez', () async {
       final e = (await evaluate(
         {'ingredients_text_en': 'sugar, salt, cocoa'},
-        {'lactose'},
+        {'milk'},
         FakeTranslator(output: 'şeker, kakao. Süt içermez.'),
       ))!;
       expect(e.result.freeClaims, isEmpty);
@@ -450,7 +451,7 @@ void main() {
           'ingredients_text_en': 'sugar, salt, cocoa. Does not contain milk.',
           'allergens_tags': ['en:milk'],
         },
-        {'lactose'},
+        {'milk'},
       ))!;
       expect(e.result.status, ResultStatus.danger);
       expect(e.result.freeClaims, isNot(contains('süt')));
@@ -463,7 +464,7 @@ void main() {
               'Koruyucu içermez.',
           'traces_tags': ['en:milk'],
         },
-        {'lactose'},
+        {'milk'},
       ))!;
       expect(e.result.freeClaims, ['koruyucu']);
     });
@@ -472,7 +473,7 @@ void main() {
   test('okunamayan çeviri bulgu eklediyse çeviri notu gösterilir', () async {
     final e = (await evaluate(
       {'ingredients_text_en': 'sugar, salt, cocoa'},
-      {'lactose'},
+      {'milk'},
       FakeTranslator(output: 'peynir'),
     ))!;
     expect(e.result.status, ResultStatus.danger);

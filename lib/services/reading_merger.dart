@@ -60,7 +60,10 @@ AnalysisResult? analyzeReadings(
     for (final list in headlessFindings)
       for (final f in list) f.sensitivityId,
   };
-  final allIds = {for (final r in analyzer.dictionary.sensitivities) r.id};
+  final allIds = {
+    for (final r in analyzer.dictionary.sensitivities) r.id,
+    ...selectedIds, // kullanıcının kendi maddeleri
+  };
   final claims = <String>[];
   for (final claim in results.expand((r) => r.freeClaims)) {
     final about = analyzer.analyze('İçindekiler: $claim', allIds).findings;

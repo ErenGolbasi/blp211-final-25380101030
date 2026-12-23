@@ -208,7 +208,8 @@ void main() {
     await signIn('test1');
     await openApp(tester);
     await tap(tester, AppStrings.tabProfile);
-    await tester.scrollUntilVisible(find.text(AppStrings.deleteAccount), 200);
+    await tester.ensureVisible(find.text(AppStrings.deleteAccount));
+    await tester.pumpAndSettle();
     await tap(tester, AppStrings.deleteAccount);
     expect(find.text(AppStrings.deleteAccountTitle), findsOneWidget);
 

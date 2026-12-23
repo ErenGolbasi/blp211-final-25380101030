@@ -24,10 +24,10 @@ void main() {
   });
 
   test('eser miktarda süt içerebilir -> sarı', () {
-    final res = r('Şeker, un, kakao. Eser miktarda süt içerebilir.', {'lactose'});
+    final res = r('Şeker, un, kakao. Eser miktarda süt içerebilir.', {'milk'});
     expect(res.status, ResultStatus.caution);
     expect(res.findings,
-        [const Finding('lactose', FindingKind.trace, 'süt')]);
+        [const Finding('milk', FindingKind.trace, 'süt')]);
   });
 
   test('olumsuzluk', () {
@@ -36,16 +36,16 @@ void main() {
     expect(r('Gluten içermez. Şeker, kakao, tuz.', {'gluten'}).status,
         ResultStatus.safe);
     expect(
-        r('Ürün gluten ve laktoz içermez. Şeker, kakao.', {'gluten', 'lactose'})
+        r('Ürün gluten ve laktoz içermez. Şeker, kakao.', {'gluten', 'milk'})
             .status,
         ResultStatus.safe);
   });
 
   test('buğday unu içerir, süt içermez', () {
-    final res = r('Buğday unu içerir, süt içermez.', {'gluten', 'lactose'});
+    final res = r('Buğday unu içerir, süt içermez.', {'gluten', 'milk'});
     expect(res.status, ResultStatus.danger);
     expect(of(res, 'gluten').any((f) => f.kind == FindingKind.definite), isTrue);
-    expect(of(res, 'lactose'), isEmpty);
+    expect(of(res, 'milk'), isEmpty);
   });
 
   test('okunamayan metin', () {
@@ -57,15 +57,15 @@ void main() {
   });
 
   test('sütlü / sütun', () {
-    expect(r('sütlü çikolata, şeker, kakao yağı', {'lactose'}).status,
+    expect(r('sütlü çikolata, şeker, kakao yağı', {'milk'}).status,
         ResultStatus.danger);
-    expect(r('sütun şeklinde paketlenmiş şeker ve tuz', {'lactose'}).status,
+    expect(r('sütun şeklinde paketlenmiş şeker ve tuz', {'milk'}).status,
         ResultStatus.safe);
   });
 
   test('ASCII ve büyük harf', () {
     expect(r('BUGDAY UNU, SEKER, TUZ', {'gluten'}).status, ResultStatus.danger);
-    expect(r('sut tozu, seker, kakao', {'lactose'}).status, ResultStatus.danger);
+    expect(r('sut tozu, seker, kakao', {'milk'}).status, ResultStatus.danger);
   });
 
   test('E kodları', () {
@@ -87,7 +87,7 @@ void main() {
   });
 
   test('başka hassasiyet seçiliyse bulgu yok', () {
-    expect(r('buğday unu, şeker, tuz', {'lactose'}).status, ResultStatus.safe);
+    expect(r('buğday unu, şeker, tuz', {'milk'}).status, ResultStatus.safe);
   });
 
   test('domuz jelatini ve jelatin', () {
@@ -101,19 +101,19 @@ void main() {
   });
 
   test('içerebilir cümlesi tümü sarı', () {
-    final res = r('Süt, fındık içerebilir. Şeker, kakao.', {'lactose'});
+    final res = r('Süt, fındık içerebilir. Şeker, kakao.', {'milk'});
     expect(res.status, ResultStatus.caution);
-    expect(of(res, 'lactose').first.kind, FindingKind.trace);
+    expect(of(res, 'milk').first.kind, FindingKind.trace);
   });
 
   test('içindekiler + içerebilir aynı cümlede', () {
     final res = r('İçindekiler: buğday unu, şeker, eser miktarda süt içerebilir',
-        {'gluten', 'lactose'});
+        {'gluten', 'milk'});
     expect(res.status, ResultStatus.danger);
     expect(res.findings,
         contains(const Finding('gluten', FindingKind.definite, 'buğday unu')));
     expect(res.findings,
-        contains(const Finding('lactose', FindingKind.trace, 'süt')));
+        contains(const Finding('milk', FindingKind.trace, 'süt')));
   });
 
   test('hassasiyet seçilmemiş', () {
@@ -127,26 +127,26 @@ void main() {
 
   test('deterministik', () {
     const t = 'İçindekiler: buğday unu, şeker, eser miktarda süt içerebilir';
-    expect(r(t, {'gluten', 'lactose'}), equals(r(t, {'gluten', 'lactose'})));
+    expect(r(t, {'gluten', 'milk'}), equals(r(t, {'gluten', 'milk'})));
   });
 
   test('satır sonu, büyük harf, parantez, tekrar', () {
-    final nl = r('Şeker, kakao. Eser miktarda\nsüt içerebilir.', {'lactose'});
+    final nl = r('Şeker, kakao. Eser miktarda\nsüt içerebilir.', {'milk'});
     expect(nl.status, ResultStatus.caution);
-    expect(nl.findings, [const Finding('lactose', FindingKind.trace, 'süt')]);
+    expect(nl.findings, [const Finding('milk', FindingKind.trace, 'süt')]);
     expect(r('İÇİNDEKİLER: BUĞDAY UNU, ŞEKER', {'gluten'}).status,
         ResultStatus.danger);
 
-    final res = r('un (buğday), süt tozu(%2), şeker', {'gluten', 'lactose'});
+    final res = r('un (buğday), süt tozu(%2), şeker', {'gluten', 'milk'});
     expect(res.status, ResultStatus.danger);
     expect(res.findings,
         contains(const Finding('gluten', FindingKind.definite, 'buğday')));
     expect(
-        of(res, 'lactose').any((f) =>
+        of(res, 'milk').any((f) =>
             f.kind == FindingKind.definite && f.matchedText.startsWith('süt')),
         isTrue);
 
-    final rep = r('süt, şeker, süt tozu, süt', {'lactose'});
+    final rep = r('süt, şeker, süt tozu, süt', {'milk'});
     final texts = rep.findings.map((f) => '${f.kind}${f.matchedText}').toList();
     expect(texts.toSet().length, texts.length);
   });
@@ -154,19 +154,19 @@ void main() {
   test('ondalık nokta cümleyi bölmez', () {
     final res = r(
         'İçindekiler: kakao (%10.5), buğday unu, şeker, eser miktarda süt içerebilir',
-        {'gluten', 'lactose'});
+        {'gluten', 'milk'});
     expect(res.status, ResultStatus.danger);
     expect(res.findings,
         contains(const Finding('gluten', FindingKind.definite, 'buğday unu')));
     expect(res.findings,
-        contains(const Finding('lactose', FindingKind.trace, 'süt')));
+        contains(const Finding('milk', FindingKind.trace, 'süt')));
   });
 
   test('5000 karakter hızlı', () {
     final text = List.filled(400, 'buğday unu, şeker,').join(' ');
     final sw = Stopwatch()..start();
     r(text.substring(0, 5000),
-        {'gluten', 'lactose', 'vegan', 'halal', 'msg', 'azo_dyes'});
+        {'gluten', 'milk', 'vegan', 'halal', 'msg', 'azo_dyes'});
     sw.stop();
     expect(sw.elapsedMilliseconds, lessThan(200));
   });
@@ -180,8 +180,8 @@ void main() {
           'Buğday unu: gluten içerir.');
       expect(
           AppStrings.describeFinding(
-              const Finding('lactose', FindingKind.trace, 'süt'), 'x'),
-          'Süt: eser miktarda bulunabilir (Laktoz).');
+              const Finding('milk', FindingKind.trace, 'süt'), 'x'),
+          'Süt: eser miktarda bulunabilir (Süt).');
       expect(
           AppStrings.describeFinding(
               const Finding('halal', FindingKind.suspicious, 'jelatin'), 'x'),
@@ -204,24 +204,24 @@ void main() {
     ResultStatus st(String t, Set<String> ids) => r(t, ids).status;
 
     test('C1: olumsuzluk başka bir şeyi kapsıyorsa eşleşmeyi silmez', () {
-      expect(st('İçindekiler: şeker, tereyağı\nKoruyucu içermez', {'lactose'}),
+      expect(st('İçindekiler: şeker, tereyağı\nKoruyucu içermez', {'milk'}),
           ResultStatus.danger);
       expect(st('Şeker, buğday unu\nKatkı maddesi içermez', {'gluten'}),
           ResultStatus.danger);
-      expect(st('Şeker, süt tozu\nGluten içermez', {'lactose'}),
+      expect(st('Şeker, süt tozu\nGluten içermez', {'milk'}),
           ResultStatus.danger);
-      expect(st('Sütlü çikolata koruyucu içermez', {'lactose'}),
+      expect(st('Sütlü çikolata koruyucu içermez', {'milk'}),
           ResultStatus.danger);
       expect(st('Ürün gluten ve laktoz içermez. Şeker, kakao.',
-              {'gluten', 'lactose'}),
+              {'gluten', 'milk'}),
           ResultStatus.safe);
     });
 
     test('C2: istisna Türkçe harfli karşılaştırılır', () {
-      expect(st('Keçi sütünden yapılmıştır. Tuz, maya.', {'lactose'}),
+      expect(st('Keçi sütünden yapılmıştır. Tuz, maya.', {'milk'}),
           ResultStatus.danger);
-      expect(st('Keçi sütün, şeker, tuz', {'lactose'}), ResultStatus.danger);
-      expect(st('sütun şeklinde kesilmiş, şeker, tuz', {'lactose'}),
+      expect(st('Keçi sütün, şeker, tuz', {'milk'}), ResultStatus.danger);
+      expect(st('sütun şeklinde kesilmiş, şeker, tuz', {'milk'}),
           ResultStatus.safe);
     });
 
@@ -232,32 +232,32 @@ void main() {
       expect(st('Balzamik sirke, su, tuz', {'vegan'}), ResultStatus.safe);
       expect(st('hindiba, su, tuz, şeker', veg), ResultStatus.safe);
       expect(st('arpacık soğan, su, tuz', {'gluten'}), ResultStatus.safe);
-      expect(st('hindistan cevizi sütü, şeker, su', {'lactose', 'vegan'}),
+      expect(st('hindistan cevizi sütü, şeker, su', {'milk', 'vegan'}),
           ResultStatus.safe);
-      expect(st('kakao tereyağı, şeker, kakao kitlesi', {'lactose', 'vegan'}),
+      expect(st('kakao tereyağı, şeker, kakao kitlesi', {'milk', 'vegan'}),
           ResultStatus.safe);
     });
 
     test('I2: çapraz bulaşma iz sayılır', () {
       final res = r('Bu ürün fındık, süt ve susam kullanılan tesislerde üretilmiştir.',
-          {'lactose'});
+          {'milk'});
       expect(res.status, ResultStatus.caution);
-      expect(res.findings, [const Finding('lactose', FindingKind.trace, 'süt')]);
+      expect(res.findings, [const Finding('milk', FindingKind.trace, 'süt')]);
       expect(st('Şeker, kakao. Gluten içermeyen tesiste üretilmiştir.', {'gluten'}),
           ResultStatus.safe);
     });
 
     test('I3: işaretsiz metinde iz bölgesi satırdan başlar', () {
       final res = r('Buğday unu, şeker, kakao\nEser miktarda süt içerebilir',
-          {'gluten', 'lactose'});
+          {'gluten', 'milk'});
       expect(res.status, ResultStatus.danger);
       expect(of(res, 'gluten'),
           [const Finding('gluten', FindingKind.definite, 'buğday unu')]);
-      expect(of(res, 'lactose'),
-          [const Finding('lactose', FindingKind.trace, 'süt')]);
-      final res2 = r('Süt, fındık içerebilir. Şeker, kakao.', {'lactose'});
+      expect(of(res, 'milk'),
+          [const Finding('milk', FindingKind.trace, 'süt')]);
+      final res2 = r('Süt, fındık içerebilir. Şeker, kakao.', {'milk'});
       expect(res2.status, ResultStatus.caution);
-      expect(res2.findings, [const Finding('lactose', FindingKind.trace, 'süt')]);
+      expect(res2.findings, [const Finding('milk', FindingKind.trace, 'süt')]);
     });
 
     test('M1: belirtilmiş kaynaklı un ve lesitin', () {
@@ -289,7 +289,9 @@ void main() {
         expect(st(text, {'tree_nuts'}), ResultStatus.danger, reason: text);
       }
       // "Sert kabuklu" balık/kabuklu deniz ürünü sayılmaz.
-      expect(st('Sert kabuklular, şeker, tuz', {'fish_shellfish'}),
+      expect(
+          st('Sert kabuklular, şeker, tuz',
+              {'fish', 'crustaceans', 'molluscs', 'vegan', 'vegetarian'}),
           ResultStatus.safe);
     });
 
@@ -300,13 +302,13 @@ void main() {
     });
 
     test('kabuklular ve yumuşakçalar', () {
-      for (final text in [
-        'Kabuklular ve ürünleri, tuz, su',
-        'salyangoz, tuz, su, sarımsak',
-        'deniz tarağı, tuz, su, limon',
-        'Yumuşakçalar, tuz, su, limon',
+      for (final (text, id) in [
+        ('Kabuklular ve ürünleri, tuz, su', 'crustaceans'),
+        ('salyangoz, tuz, su, sarımsak', 'molluscs'),
+        ('deniz tarağı, tuz, su, limon', 'molluscs'),
+        ('Yumuşakçalar, tuz, su, limon', 'molluscs'),
       ]) {
-        expect(st(text, {'fish_shellfish'}), ResultStatus.danger, reason: text);
+        expect(st(text, {id}), ResultStatus.danger, reason: text);
       }
     });
   });
@@ -334,7 +336,7 @@ void main() {
       safe('Domuz ve domuz türevi katkı maddesi içermez.', {'halal'});
       safe('Ürünümüzde alkol ve domuz kaynaklı madde bulunmamaktadır.',
           {'halal'});
-      safe('Gluten, laktoz ve yumurta içermez.', {'gluten', 'lactose', 'egg'},
+      safe('Gluten, laktoz ve yumurta içermez.', {'gluten', 'milk', 'egg'},
           ['gluten', 'laktoz', 'yumurta']);
       final res = r('DOMUZ, ALKOL VE JELATİN İÇERMEZ.', {'halal'});
       expect(res.status, ResultStatus.safe);
@@ -347,35 +349,35 @@ void main() {
     });
 
     test('listeyle birleşmiş cümlede virgülün ötesine geçilmez', () {
-      danger('İçindekiler: süt tozu, şeker, koruyucu içermez', {'lactose'});
-      danger('İçindekiler: şeker, süt tozu. Koruyucu içermez.', {'lactose'});
-      danger('İçindekiler: tereyağı katkı maddesi içermez', {'lactose'});
+      danger('İçindekiler: süt tozu, şeker, koruyucu içermez', {'milk'});
+      danger('İçindekiler: şeker, süt tozu. Koruyucu içermez.', {'milk'});
+      danger('İçindekiler: tereyağı katkı maddesi içermez', {'milk'});
       danger('İçindekiler: un (bitk. yağ), süt tozu, koruyucu içermez',
-          {'lactose'});
-      danger('İçindekiler: şeker, süt, gluten içermez', {'lactose'});
+          {'milk'});
+      danger('İçindekiler: şeker, süt, gluten içermez', {'milk'});
       danger('İçindekiler: domuz jelatini. Domuz yağı içermez.', {'halal'});
     });
 
     test('tanımadığı kelimede ve ayraçsız maddede durur', () {
-      danger('Şeker, süt\nGluten içermez', {'lactose'});
-      danger('Süt tozu, gluten içermez', {'lactose'});
+      danger('Şeker, süt\nGluten içermez', {'milk'});
+      danger('Süt tozu, gluten içermez', {'milk'});
     });
 
     test('% geçen cümle liste sayılır', () {
-      danger('Şeker %40, süt, gluten içermez', {'lactose'});
+      danger('Şeker %40, süt, gluten içermez', {'milk'});
     });
 
     test('OCR başlığı yanlış okusa da cümle liste sayılır', () {
-      danger('lçindekiler: şeker, süt, koruyucu içermez', {'lactose'});
-      danger('1çindekiler: şeker, süt, koruyucu içermez', {'lactose'});
-      danger('|çindekiler: şeker, süt, koruyucu içermez', {'lactose'});
+      danger('lçindekiler: şeker, süt, koruyucu içermez', {'milk'});
+      danger('1çindekiler: şeker, süt, koruyucu içermez', {'milk'});
+      danger('|çindekiler: şeker, süt, koruyucu içermez', {'milk'});
       // ":" yerine ";" ya da "." okunursa başlık listeden kopmaz.
-      danger('İçindekiler; şeker, süt, koruyucu içermez', {'lactose'});
-      danger('İçindekiler. Süt, koruyucu içermez', {'lactose'});
+      danger('İçindekiler; şeker, süt, koruyucu içermez', {'milk'});
+      danger('İçindekiler. Süt, koruyucu içermez', {'milk'});
     });
 
     test('"ya da", "ne de" beyana karışmaz', () {
-      safe('Gluten ya da laktoz içermez.', {'gluten', 'lactose'},
+      safe('Gluten ya da laktoz içermez.', {'gluten', 'milk'},
           ['gluten', 'laktoz']);
       safe('Ne domuz ne de alkol içermez.', {'halal'}, ['domuz', 'alkol']);
     });
@@ -386,14 +388,14 @@ void main() {
           {'halal', 'vegan', 'vegetarian'});
       safe('Buğday gluteni içermez.', {'gluten'});
       safe('Soya lesitini içermez.', {'soy'});
-      safe('Süt proteini içermez.', {'lactose', 'vegan'});
-      safe('Süt yağı içermez.', {'lactose', 'vegan'});
+      safe('Süt proteini içermez.', {'milk', 'vegan'});
+      safe('Süt yağı içermez.', {'milk', 'vegan'});
       danger('İçindekiler: domuz eti, tuz', {'halal'});
     });
 
     test('ek yalnızca takıldığı kelimeyi olumsuzlar', () {
-      danger('İçindekiler: şeker, süt, yağsız kakao', {'lactose'});
-      danger('İçindekiler: süt (yağsız), şeker', {'lactose', 'vegan'});
+      danger('İçindekiler: şeker, süt, yağsız kakao', {'milk'});
+      danger('İçindekiler: süt (yağsız), şeker', {'milk', 'vegan'});
       danger('İçindekiler: buğday, glutensiz yulaf', {'gluten'});
     });
 
@@ -404,7 +406,7 @@ void main() {
         'Sütsüz ürünler serisi',
         'Sütsüz protein bar',
       ]) {
-        safe(text, {'gluten', 'lactose', 'vegan'});
+        safe(text, {'gluten', 'milk', 'vegan'});
       }
     });
 
@@ -426,7 +428,7 @@ void main() {
         'İçindekil er: şeker, süt, koruyucu içermez',
         'İçindekile; süt, koruyucu içermez',
       ]) {
-        danger(text, {'lactose'});
+        danger(text, {'milk'});
       }
     });
 
@@ -437,11 +439,11 @@ void main() {
 
     test('"hiçbir şekilde" önceki maddeye bağ kurmaz', () {
       danger('İçindekiler: şeker, süt\nHiçbir katkı maddesi içermez.',
-          {'lactose'});
+          {'milk'});
       danger('İçindekiler: domuz jelatini\nHiçbir yapay renklendirici içermez',
           {'halal'});
       danger('İçindekiler: yumurta Hiçbir şekilde koruyucu içermez', {'egg'});
-      danger('İçindekiler: süt, soya\nHiç koruyucu içermez', {'lactose'});
+      danger('İçindekiler: süt, soya\nHiç koruyucu içermez', {'milk'});
       safe('Gluten hiçbir şekilde içermez.', {'gluten'});
       safe('Hiçbir şekilde domuz kullanılmamıştır.', {'halal'});
     });
@@ -449,10 +451,10 @@ void main() {
     test('cümle başına ulaşılamazsa virgülün ötesi olumsuzlanmaz', () {
       danger(
           'İçindekiler: Hamur: un, su. Dolgu: şeker, süt, koruyucu içermez',
-          {'lactose'});
+          {'milk'});
       danger(
           'İçindekiler: buğday unu, emülg. (soya lesitini), şeker, süt, koruyucu içermez',
-          {'lactose'});
+          {'milk'});
       danger('İçindekiler: un, tuz maks. 1,5, yumurta, koruyucu içermez',
           {'egg'});
       // Yalnız "içermez"in kendi bölümündekiler beyan sayılır.
@@ -466,12 +468,12 @@ void main() {
         'kor', 'ant', 'reg', 'düz', 'lez',
       ]) {
         danger('İçindekiler: şeker, $short. süt, koruyucu içermez',
-            {'lactose'});
+            {'milk'});
       }
     });
 
     test('kısaltma tam kelime olmalı', () {
-      danger('İçindekiler: un, yoğurt. Gluten içermez', {'lactose'});
+      danger('İçindekiler: un, yoğurt. Gluten içermez', {'milk'});
       // "şart" içindeki "art" kısaltma değildir: cümle bölünür.
       safe('Serin yerde saklanması şart. Domuz, alkol içermez.', {'halal'});
     });
@@ -481,11 +483,11 @@ void main() {
           ['domuz', 'alkol', 'koruyucu']);
       safe('Bu üründe hiçbir şekilde domuz, alkol yoktur.', {'halal'});
       safe('Gluten içermez, domuz, alkol ihtiva etmez, süt içermez.',
-          {'gluten', 'halal', 'lactose'});
+          {'gluten', 'halal', 'milk'});
     });
 
     test('süt ürünleri tek maddedir', () {
-      safe('Süt ve süt ürünleri içermez.', {'lactose', 'vegan'},
+      safe('Süt ve süt ürünleri içermez.', {'milk', 'vegan'},
           ['süt', 'süt ürünleri']);
     });
 
@@ -529,7 +531,7 @@ void main() {
           ResultStatus.danger);
       expectStatus(
           'İçindekiler: şeker, kakao, aroma (süt kaynaklı)\nKatkı maddesi içermez',
-          'lactose',
+          'milk',
           ResultStatus.danger);
       expectStatus(
           'İçindekiler: un, kıvam arttırıcı (buğday kaynaklı)\nHiçbir koruyucu içermez',
@@ -546,7 +548,7 @@ void main() {
           'İçindekiler: şeker, emülgatör [soya kaynaklı]\nKoruyucu içermez',
           'soy',
           ResultStatus.danger);
-      expectStatus('İçindekiler: şeker, aroma (süt) yağ içermez', 'lactose',
+      expectStatus('İçindekiler: şeker, aroma (süt) yağ içermez', 'milk',
           ResultStatus.danger);
     });
 
@@ -564,22 +566,22 @@ void main() {
     test('I1: ";" içindekiler listesini bitirmez', () {
       expectStatus(
           'İçindekiler: çikolata (şeker, kakao); süt, yumurta, koruyucu içermez',
-          'lactose',
+          'milk',
           ResultStatus.danger);
-      expectStatus('İçindekiler: un; şeker; süt, koruyucu içermez', 'lactose',
+      expectStatus('İçindekiler: un; şeker; süt, koruyucu içermez', 'milk',
           ResultStatus.danger);
     });
 
     test('I2: listede ikili ad iki satıra yayılmaz', () {
-      expectStatus('İçindekiler: şeker, kakao, süt\nYağ içermez', 'lactose',
+      expectStatus('İçindekiler: şeker, kakao, süt\nYağ içermez', 'milk',
           ResultStatus.danger);
-      expectStatus('İçindekiler: şeker, süt\nÜrünümüzde bulunmaz', 'lactose',
+      expectStatus('İçindekiler: şeker, süt\nÜrünümüzde bulunmaz', 'milk',
           ResultStatus.danger);
     });
 
     test('I3: yüklem ("ürünüdür") yürüyüşü durdurur', () {
       const text = 'İçindekiler: şeker, kakao. Süt ürünüdür, gluten içermez.';
-      expectStatus(text, 'lactose', ResultStatus.danger);
+      expectStatus(text, 'milk', ResultStatus.danger);
       expect(r(text, {}).freeClaims, ['gluten']);
     });
 
@@ -607,7 +609,7 @@ void main() {
     });
 
     test('"vit." kısaltması cümle bölmez', () {
-      expectStatus('İçindekiler: şeker, vit. süt, koruyucu içermez', 'lactose',
+      expectStatus('İçindekiler: şeker, vit. süt, koruyucu içermez', 'milk',
           ResultStatus.danger);
     });
   });
@@ -642,7 +644,7 @@ void main() {
 
     test('marka adındaki süt sayılmaz', () {
       final section = ingredientsSection('Sütlü Lezzet\nİçindekiler: şeker, kakao');
-      expect(r(section!, {'lactose'}).status, ResultStatus.safe);
+      expect(r(section!, {'milk'}).status, ResultStatus.safe);
     });
   });
 
@@ -665,7 +667,7 @@ void main() {
       }
       expectStatus(
           'This product is gluten free.', {'gluten'}, ResultStatus.safe);
-      expectStatus('Free from milk and egg.', {'lactose', 'egg'},
+      expectStatus('Free from milk and egg.', {'milk', 'egg'},
           ResultStatus.safe);
     });
 
@@ -681,12 +683,12 @@ void main() {
     });
 
     test('İngilizce alerjen adları bulunur ve çevirisiyle yazılır', () {
-      final res = r('Contains: milk, sugar, salt.', {'lactose'});
+      final res = r('Contains: milk, sugar, salt.', {'milk'});
       expect(res.status, ResultStatus.danger);
       expect(res.findings, [
-        const Finding('lactose', FindingKind.definite, 'milk (süt)'),
+        const Finding('milk', FindingKind.definite, 'milk (süt)'),
       ]);
-      expectStatus('MILK POWDER, SUGAR, SALT', {'lactose'}, ResultStatus.danger);
+      expectStatus('MILK POWDER, SUGAR, SALT', {'milk'}, ResultStatus.danger);
       expectStatus('Roasted peanuts, salt.', {'peanut'}, ResultStatus.danger);
       expectStatus('Wheat flour, salt, water.', {'gluten'}, ResultStatus.danger);
       expectStatus('Contains gelatin and sugar.', {'halal'},
@@ -695,32 +697,32 @@ void main() {
 
     test('emin olunamayan yerde beyan sayılmaz', () {
       expectStatus('Contains no preservatives, milk, sugar, wheat flour.',
-          {'lactose'}, ResultStatus.danger);
-      expectStatus('Contains no preservatives milk powder.', {'lactose'},
+          {'milk'}, ResultStatus.danger);
+      expectStatus('Contains no preservatives milk powder.', {'milk'},
           ResultStatus.danger);
-      expectStatus('Contains no alcohol\nmilk chocolate', {'lactose'},
+      expectStatus('Contains no alcohol\nmilk chocolate', {'milk'},
           ResultStatus.danger);
-      expectStatus('Does not contain pork. Contains milk.', {'lactose'},
+      expectStatus('Does not contain pork. Contains milk.', {'milk'},
           ResultStatus.danger);
       // İngilizce beyan Türkçe maddeyi silmez.
-      expectStatus('İçindekiler: contains no alcohol süt, şeker', {'lactose'},
+      expectStatus('İçindekiler: contains no alcohol süt, şeker', {'milk'},
           ResultStatus.danger);
-      expectStatus('Chocolate milk free range eggs', {'lactose'},
+      expectStatus('Chocolate milk free range eggs', {'milk'},
           ResultStatus.danger);
     });
 
     test('benzer görünen adlar alerjen sayılmaz', () {
-      expectStatus('Coconut milk, sugar, salt.', {'lactose'}, ResultStatus.safe);
-      expectStatus('Peanut butter, sugar, salt.', {'lactose'},
+      expectStatus('Coconut milk, sugar, salt.', {'milk'}, ResultStatus.safe);
+      expectStatus('Peanut butter, sugar, salt.', {'milk'},
           ResultStatus.safe);
       expectStatus('Nutmeg, salt, pepper.', {'tree_nuts'}, ResultStatus.safe);
       expectStatus(
-          'Sugar, cream of tartar, salt.', {'lactose'}, ResultStatus.safe);
+          'Sugar, cream of tartar, salt.', {'milk'}, ResultStatus.safe);
       expectStatus('Soyulmuş domates, tuz, su.', {'soy'}, ResultStatus.safe);
     });
 
     test('"may contain" sarı', () {
-      final res = r('Sugar, salt. May contain milk.', {'lactose'});
+      final res = r('Sugar, salt. May contain milk.', {'milk'});
       expect(res.status, ResultStatus.caution);
       expect(res.findings.single.kind, FindingKind.trace);
     });
@@ -732,21 +734,21 @@ void main() {
       'İçindekiler: yok yok',
       'İçindekiler: x y',
     ]) {
-      final res = r(text, {'lactose'});
+      final res = r(text, {'milk'});
       expect(res.status, ResultStatus.caution, reason: text);
       expect(res.unreadable, isTrue, reason: text);
     }
-    final res = r('İçindekiler: şeker, kakao, tuz.', {'lactose'});
+    final res = r('İçindekiler: şeker, kakao, tuz.', {'milk'});
     expect(res.status, ResultStatus.safe);
     expect(res.unreadable, isFalse);
   });
 
   group('eklenen İngilizce adlar', () {
     const cases = [
-      ('prawn', 'fish_shellfish', 'prawn (karides)'),
-      ('cod', 'fish_shellfish', 'cod (morina)'),
+      ('prawn', 'crustaceans', 'prawn (karides)'),
+      ('cod', 'fish', 'cod (morina)'),
       ('semolina', 'gluten', 'semolina (irmik)'),
-      ('buttermilk', 'lactose', 'buttermilk (yayık ayranı)'),
+      ('buttermilk', 'milk', 'buttermilk (yayık ayranı)'),
       ('buttermilk', 'vegan', 'buttermilk (yayık ayranı)'),
       ('metabisulphite', 'sulfite', 'metabisulphite (metabisülfit)'),
       // Türkçe "metabisülfit" kelimesi bunu zaten yakalar; etiket yalın kalır.

@@ -200,7 +200,7 @@ void main() {
     expect(find.textContaining(AppStrings.scanAgain), findsNothing);
 
     await _tap(tester, _tab(AppStrings.tabProfile));
-    await _tap(tester, find.text('Yumurta'));
+    await tapSensitivity(tester, 'Yumurta');
     await _tap(tester, find.text(AppStrings.save));
     await _tap(tester, _tab(AppStrings.tabHistory));
 

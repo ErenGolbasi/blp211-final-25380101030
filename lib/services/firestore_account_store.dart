@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
+import '../models/sensitivity.dart';
 import 'account_store.dart';
 import 'profile_store.dart';
 
@@ -95,7 +96,7 @@ class FirestoreAccountStore implements AccountStore, ProfileStore {
   Future<Set<String>> load(String userId) async {
     final data = await _read(userId);
     if (data == null) throw StateError('Hesap belgesi yok');
-    return Set<String>.from(data['sensitivities'] as List);
+    return expandLegacyIds((data['sensitivities'] as List).cast<String>());
   }
 
   @override

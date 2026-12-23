@@ -13,7 +13,7 @@
   "englishFillers": {"any": "", "the": "", "of": "", "kind": "", "other": "", "all": "", "added": "ilave", "artificial": "yapay", "animal": "hayvansal"},
   "commonIngredients": ["şeker", "tuz", "su", "suyu", "unu", "yağ", "yağı", "süt", "sütü", "nişasta", "nişastası", "asit", "bitkisel"],
   "englishCommonIngredients": ["sugar", "salt", "water", "oil", "flour", "milk", "starch", "vegetable", "emulsifier", "acid"],
-  "ocrLookalikes": ["kafein", "kaynak", "sülfat", "bulgu", "gönder", "tahıl", "malik", "küçük"],
+  "ocrLookalikes": ["kafein", "kaynak", "sülfat", "bulgu", "gönder", "tahıl", "malik", "küçük", "laktaz"],
   "sensitivities": [
     {
       "id": "gluten",
@@ -25,10 +25,10 @@
       "exceptions": ["maltodekstrin", "maltitol", "maltoz", "mısır nişasta", "patates nişasta", "pirinç nişasta", "arpacık", "mısır un", "pirinç un", "nohut un", "patates un", "karabuğday un"]
     },
     {
-      "id": "lactose",
+      "id": "milk",
       "english": {"milk": "süt", "lactose": "laktoz", "butter": "tereyağı", "cheese": "peynir", "cream": "krema", "whey": "peynir altı suyu", "casein": "kazein", "yogurt": "yoğurt", "yoghurt": "yoğurt", "buttermilk": "yayık ayranı"},
       "englishExceptions": ["coconut milk", "almond milk", "soy milk", "soya milk", "oat milk", "rice milk", "cocoa butter", "peanut butter", "shea butter", "cream of tartar"],
-      "description": "süt/laktoz kaynağıdır",
+      "description": "süt ürünüdür",
       "keywords": ["süt", "laktoz", "peynir altı suyu", "peynir", "yoğurt", "yoğurd", "krema", "tereyağ", "kaymak", "kaymağ", "kazein", "whey", "kefir", "ayran", "laktalbümin", "laktoglobülin", "süt protein", "süt yağ", "süt ürün"],
       "eCodes": [],
       "suspicious": [],
@@ -80,21 +80,57 @@
       "exceptions": []
     },
     {
-      "id": "fish_shellfish",
-      "english": {"fish": "balık", "shellfish": "kabuklu deniz ürünü", "crustacean": "kabuklu", "mollusc": "yumuşakça", "mollusk": "yumuşakça", "shrimp": "karides", "crab": "yengeç", "lobster": "ıstakoz", "mussel": "midye", "oyster": "istiridye", "squid": "kalamar", "anchovy": "hamsi", "tuna": "ton balığı", "salmon": "somon", "prawn": "karides", "cod": "morina"},
-      "description": "balık, kabuklu veya yumuşakça içerir",
-      "keywords": ["balık", "balığ", "ançüez", "hamsi", "somon", "sardalya", "uskumru", "morina", "levrek", "levreğ", "çipura", "karides", "yengeç", "yengec", "midye", "istiridye", "kalamar", "ahtapot", "ahtapod", "ıstakoz", "kerevit", "kerevid", "surimi", "kabuklu deniz", "kabuklular", "deniz ürün", "yumuşakça", "salyangoz", "deniz tarağ", "lobster"],
+      "id": "fish",
+      "english": {"fish": "balık", "anchovy": "hamsi", "tuna": "ton balığı", "salmon": "somon", "cod": "morina"},
+      "description": "balık içerir",
+      "keywords": ["balık", "balığ", "ançüez", "hamsi", "somon", "sardalya", "uskumru", "morina", "levrek", "levreğ", "çipura", "mezgit", "mezgid", "istavrit", "istavrid", "orkinos", "surimi", "deniz ürün"],
       "eCodes": [],
       "suspicious": ["worcester", "omega"],
+      "exceptions": ["mürekkep balık", "mürekkep balığ"]
+    },
+    {
+      "id": "crustaceans",
+      "english": {"shellfish": "kabuklu deniz ürünü", "crustacean": "kabuklu", "shrimp": "karides", "prawn": "karides", "crab": "yengeç", "lobster": "ıstakoz", "crayfish": "kerevit", "krill": "kril"},
+      "description": "kabuklu deniz ürünü içerir",
+      "keywords": ["karides", "yengeç", "yengec", "ıstakoz", "kerevit", "kerevid", "krill", "lobster", "kabuklu deniz", "kabuklular", "deniz ürün"],
+      "eCodes": [],
+      "suspicious": ["surimi"],
       "exceptions": ["sert kabuklu"]
     },
     {
-      "id": "mustard_celery",
-      "english": {"mustard": "hardal", "celery": "kereviz"},
-      "description": "hardal veya kereviz içerir",
-      "keywords": ["hardal", "kereviz"],
+      "id": "molluscs",
+      "english": {"shellfish": "kabuklu deniz ürünü", "mollusc": "yumuşakça", "mollusk": "yumuşakça", "mussel": "midye", "oyster": "istiridye", "squid": "kalamar", "octopus": "ahtapot", "clam": "midye", "scallop": "deniz tarağı"},
+      "description": "yumuşakça içerir",
+      "keywords": ["midye", "istiridye", "kalamar", "ahtapot", "ahtapod", "salyangoz", "deniz tarağ", "deniz tarak", "mürekkep balık", "mürekkep balığ", "yumuşakça", "kabuklu deniz", "deniz ürün"],
+      "eCodes": [],
+      "suspicious": [],
+      "exceptions": ["istiridye mantar"]
+    },
+    {
+      "id": "mustard",
+      "english": {"mustard": "hardal"},
+      "description": "hardal içerir",
+      "keywords": ["hardal"],
       "eCodes": [],
       "suspicious": ["köri", "worcester"],
+      "exceptions": []
+    },
+    {
+      "id": "celery",
+      "english": {"celery": "kereviz", "celeriac": "kereviz"},
+      "description": "kereviz içerir",
+      "keywords": ["kereviz"],
+      "eCodes": [],
+      "suspicious": ["köri", "worcester"],
+      "exceptions": []
+    },
+    {
+      "id": "lupin",
+      "english": {"lupin": "acı bakla", "lupine": "acı bakla"},
+      "description": "acı bakla (lupin) içerir",
+      "keywords": ["acı bakla", "acıbakla", "lupin", "lüpen", "termiye"],
+      "eCodes": [],
+      "suspicious": [],
       "exceptions": []
     },
     {
@@ -107,23 +143,46 @@
       "exceptions": []
     },
     {
+      "id": "lactose_intolerance",
+      "english": {"milk": "süt", "lactose": "laktoz", "butter": "tereyağı", "cheese": "peynir", "cream": "krema", "whey": "peynir altı suyu", "casein": "kazein", "yogurt": "yoğurt", "yoghurt": "yoğurt", "buttermilk": "yayık ayranı"},
+      "englishExceptions": ["coconut milk", "almond milk", "soy milk", "soya milk", "oat milk", "rice milk", "cocoa butter", "peanut butter", "shea butter", "cream of tartar"],
+      "freeWords": ["laktozsuz"],
+      "freeSignals": ["laktaz", "lactase"],
+      "coreWords": ["laktoz", "lactose"],
+      "description": "laktoz kaynağıdır",
+      "keywords": ["süt", "laktoz", "peynir altı suyu", "peynir", "yoğurt", "yoğurd", "krema", "tereyağ", "kaymak", "kaymağ", "kazein", "whey", "kefir", "ayran", "laktalbümin", "laktoglobülin", "süt protein", "süt yağ", "süt ürün"],
+      "eCodes": [],
+      "suspicious": [],
+      "exceptions": ["sütun", "hindistan cevizi süt", "kakao tereyağ"]
+    },
+    {
       "id": "vegan",
-      "english": {"milk": "süt", "lactose": "laktoz", "butter": "tereyağı", "cheese": "peynir", "cream": "krema", "whey": "peynir altı suyu", "casein": "kazein", "yogurt": "yoğurt", "yoghurt": "yoğurt", "buttermilk": "yayık ayranı", "gelatin": "jelatin", "gelatine": "jelatin", "meat": "et", "pork": "domuz", "beef": "sığır eti", "chicken": "tavuk", "fish": "balık", "lard": "domuz yağı", "carmine": "karmin", "egg": "yumurta", "honey": "bal", "shellac": "şellak"},
+      "english": {"milk": "süt", "lactose": "laktoz", "butter": "tereyağı", "cheese": "peynir", "cream": "krema", "whey": "peynir altı suyu", "casein": "kazein", "yogurt": "yoğurt", "yoghurt": "yoğurt", "buttermilk": "yayık ayranı", "gelatin": "jelatin", "gelatine": "jelatin", "meat": "et", "pork": "domuz", "beef": "sığır eti", "chicken": "tavuk", "fish": "balık", "lard": "domuz yağı", "carmine": "karmin", "egg": "yumurta", "honey": "bal", "shellac": "şellak", "anchovy": "hamsi", "tuna": "ton balığı", "salmon": "somon", "cod": "morina", "shellfish": "kabuklu deniz ürünü", "crustacean": "kabuklu", "shrimp": "karides", "prawn": "karides", "crab": "yengeç", "lobster": "ıstakoz", "crayfish": "kerevit", "krill": "kril", "mollusc": "yumuşakça", "mollusk": "yumuşakça", "mussel": "midye", "oyster": "istiridye", "squid": "kalamar", "octopus": "ahtapot", "clam": "midye", "scallop": "deniz tarağı"},
       "englishExceptions": ["coconut milk", "almond milk", "soy milk", "soya milk", "oat milk", "rice milk", "cocoa butter", "peanut butter", "shea butter", "cream of tartar"],
       "description": "hayvansal kaynaklıdır",
-      "keywords": ["süt", "yumurta", "bal", "peynir", "yoğurt", "yoğurd", "tereyağ", "krema", "kaymak", "kaymağ", "kazein", "whey", "laktoz", "jelatin", "kolajen", "karmin", "şellak", "şellağ", "lanolin", "balmumu", "arı sütü", "dana", "tavuk", "tavuğ", "sığır", "kuzu", "hindi", "domuz", "jambon", "sucuk", "sucuğ", "sosis", "salam", "pastırma", "balık", "balığ", "karides", "midye", "kalamar", "ahtapot", "ahtapod", "ançüez", "hamsi", "somon", "et suyu", "et özü", "et tozu", "domuz yağ", "domuz et", "domuz ürün", "süt protein", "süt yağ", "süt ürün"],
+      "keywords": ["süt", "yumurta", "bal", "peynir", "yoğurt", "yoğurd", "tereyağ", "krema", "kaymak", "kaymağ", "kazein", "whey", "laktoz", "jelatin", "kolajen", "karmin", "şellak", "şellağ", "lanolin", "balmumu", "arı sütü", "dana", "tavuk", "tavuğ", "sığır", "kuzu", "hindi", "domuz", "jambon", "sucuk", "sucuğ", "sosis", "salam", "pastırma", "balık", "balığ", "karides", "midye", "kalamar", "ahtapot", "ahtapod", "ançüez", "hamsi", "somon", "et suyu", "et özü", "et tozu", "domuz yağ", "domuz et", "domuz ürün", "süt protein", "süt yağ", "süt ürün", "sardalya", "uskumru", "morina", "levrek", "levreğ", "çipura", "mezgit", "mezgid", "istavrit", "istavrid", "orkinos", "surimi", "deniz ürün", "yengeç", "yengec", "ıstakoz", "kerevit", "kerevid", "krill", "lobster", "kabuklu deniz", "kabuklular", "istiridye", "salyangoz", "deniz tarağ", "deniz tarak", "mürekkep balık", "mürekkep balığ", "yumuşakça"],
       "eCodes": ["e120", "e441", "e542", "e901", "e904", "e913", "e966"],
       "suspicious": ["e471", "e472", "e422", "mono ve digliserit", "mono ve digliserid", "digliserit", "digliserid", "gliserin", "e570", "e631", "e627", "e635"],
-      "exceptions": ["sütun", "balsamik", "balon", "balkabağı", "hindistan", "salamura", "baldo", "balzamik", "hindiba", "hindistan cevizi süt", "kakao tereyağ"]
+      "exceptions": ["sütun", "balsamik", "balon", "balkabağı", "hindistan", "salamura", "baldo", "balzamik", "hindiba", "hindistan cevizi süt", "kakao tereyağ", "sert kabuklu", "istiridye mantar"]
     },
     {
       "id": "vegetarian",
-      "english": {"gelatin": "jelatin", "gelatine": "jelatin", "meat": "et", "pork": "domuz", "beef": "sığır eti", "chicken": "tavuk", "fish": "balık", "lard": "domuz yağı", "carmine": "karmin"},
+      "english": {"gelatin": "jelatin", "gelatine": "jelatin", "meat": "et", "pork": "domuz", "beef": "sığır eti", "chicken": "tavuk", "fish": "balık", "lard": "domuz yağı", "carmine": "karmin", "anchovy": "hamsi", "tuna": "ton balığı", "salmon": "somon", "cod": "morina", "shellfish": "kabuklu deniz ürünü", "crustacean": "kabuklu", "shrimp": "karides", "prawn": "karides", "crab": "yengeç", "lobster": "ıstakoz", "crayfish": "kerevit", "krill": "kril", "mollusc": "yumuşakça", "mollusk": "yumuşakça", "mussel": "midye", "oyster": "istiridye", "squid": "kalamar", "octopus": "ahtapot", "clam": "midye", "scallop": "deniz tarağı"},
       "description": "et veya balık kaynaklıdır",
-      "keywords": ["dana", "tavuk", "tavuğ", "sığır", "kuzu", "hindi", "domuz yağ", "domuz", "jambon", "sucuk", "sucuğ", "sosis", "salam", "pastırma", "balık", "balığ", "karides", "midye", "kalamar", "ahtapot", "ahtapod", "ançüez", "hamsi", "somon", "jelatin", "kolajen", "et suyu", "et özü", "et tozu", "domuz et", "domuz ürün"],
+      "keywords": ["dana", "tavuk", "tavuğ", "sığır", "kuzu", "hindi", "domuz yağ", "domuz", "jambon", "sucuk", "sucuğ", "sosis", "salam", "pastırma", "balık", "balığ", "karides", "midye", "kalamar", "ahtapot", "ahtapod", "ançüez", "hamsi", "somon", "jelatin", "kolajen", "et suyu", "et özü", "et tozu", "domuz et", "domuz ürün", "sardalya", "uskumru", "morina", "levrek", "levreğ", "çipura", "mezgit", "mezgid", "istavrit", "istavrid", "orkinos", "surimi", "deniz ürün", "yengeç", "yengec", "ıstakoz", "kerevit", "kerevid", "krill", "lobster", "kabuklu deniz", "kabuklular", "istiridye", "salyangoz", "deniz tarağ", "deniz tarak", "mürekkep balık", "mürekkep balığ", "yumuşakça", "karmin"],
       "eCodes": ["e120", "e441", "e542"],
       "suspicious": ["e471", "e472", "e422", "mono ve digliserit", "mono ve digliserid", "digliserit", "digliserid", "gliserin", "e570", "e631", "e627", "e635", "peynir mayası", "pepsin"],
-      "exceptions": ["hindistan", "salamura", "hindiba"]
+      "exceptions": ["hindistan", "salamura", "hindiba", "sert kabuklu", "istiridye mantar"]
+    },
+    {
+      "id": "pescatarian",
+      "english": {"meat": "et", "pork": "domuz", "beef": "sığır eti", "chicken": "tavuk", "lard": "domuz yağı", "carmine": "karmin"},
+      "englishSuspicious": {"gelatin": "jelatin", "gelatine": "jelatin"},
+      "description": "et kaynaklıdır",
+      "keywords": ["dana", "tavuk", "tavuğ", "sığır", "kuzu", "hindi", "domuz yağ", "domuz", "jambon", "sucuk", "sucuğ", "sosis", "salam", "pastırma", "et suyu", "et özü", "et tozu", "domuz et", "domuz ürün", "karmin"],
+      "eCodes": ["e120", "e542"],
+      "suspicious": ["jelatin", "e441", "kolajen", "e471", "e472", "e422", "mono ve digliserit", "mono ve digliserid", "digliserit", "digliserid", "gliserin", "e570", "e631", "e627", "e635", "peynir mayası", "pepsin"],
+      "exceptions": ["hindistan", "salamura", "hindiba", "balık jelatin"]
     },
     {
       "id": "halal",
@@ -150,6 +209,74 @@
       "eCodes": ["e620", "e621", "e622", "e623", "e624", "e625"],
       "suspicious": ["maya özü", "hidrolize protein", "hidrolize bitkisel", "e627", "e631", "e635"],
       "exceptions": []
+    },
+    {
+      "id": "nitrite",
+      "english": {"nitrite": "nitrit", "nitrate": "nitrat"},
+      "description": "nitrit/nitrat içerir",
+      "keywords": ["nitrit", "nitrat"],
+      "eCodes": ["e249", "e250", "e251", "e252"],
+      "suspicious": ["sucuk", "sucuğ", "salam", "sosis", "pastırma", "jambon"],
+      "exceptions": ["salamura"]
+    },
+    {
+      "id": "palm_oil",
+      "english": {"palm": "palm"},
+      "englishSuspicious": {"vegetable oil": "bitkisel yağ", "vegetable fat": "bitkisel yağ", "margarine": "margarin"},
+      "description": "palm yağı içerir",
+      "keywords": ["palm", "palmiye", "hurma yağ"],
+      "eCodes": [],
+      "suspicious": ["bitkisel yağ", "bitkisel sıvı yağ", "bitkisel katı yağ", "margarin"],
+      "exceptions": ["palmit", "palm yağsız", "bitkisel yağ ayçiçe", "bitkisel yağ kanola", "bitkisel yağ kolza", "bitkisel yağ mısır", "bitkisel yağ pamuk", "bitkisel yağ zeytin", "bitkisel yağ soya", "bitkisel yağ fındık", "bitkisel yağ aspir", "bitkisel sıvı yağ ayçiçe", "bitkisel sıvı yağ kanola", "bitkisel sıvı yağ kolza", "bitkisel sıvı yağ mısır", "bitkisel sıvı yağ pamuk", "bitkisel sıvı yağ zeytin", "bitkisel sıvı yağ soya", "bitkisel sıvı yağ fındık", "bitkisel sıvı yağ aspir", "bitkisel katı yağ ayçiçe", "bitkisel katı yağ kanola", "bitkisel katı yağ kolza", "bitkisel katı yağ mısır", "bitkisel katı yağ pamuk", "bitkisel katı yağ zeytin", "bitkisel katı yağ soya", "bitkisel katı yağ fındık", "bitkisel katı yağ aspir"]
+    },
+    {
+      "id": "corn_syrup",
+      "english": {"corn syrup": "mısır şurubu", "fructose syrup": "fruktoz şurubu", "isoglucose": "izoglikoz"},
+      "englishSuspicious": {"glucose syrup": "glikoz şurubu"},
+      "description": "mısır şurubudur",
+      "keywords": ["mısır şurub", "mısır şurup", "glikoz fruktoz", "fruktoz glikoz", "glukoz fruktoz", "fruktoz glukoz", "fruktoz şurub", "fruktoz şurup", "yüksek fruktoz", "izoglikoz", "nişasta bazlı şeker"],
+      "eCodes": [],
+      "suspicious": ["glikoz şurub", "glikoz şurup", "glukoz şurub", "glukoz şurup"],
+      "exceptions": []
+    },
+    {
+      "id": "caffeine",
+      "english": {"caffeine": "kafein", "coffee": "kahve", "guarana": "guarana", "green tea": "yeşil çay", "black tea": "siyah çay"},
+      "englishSuspicious": {"tea": "çay", "cocoa": "kakao", "chocolate": "çikolata"},
+      "englishExceptions": ["cocoa butter", "decaffeinated coffee"],
+      "description": "kafein kaynağıdır",
+      "keywords": ["kafein", "kahve", "guarana", "yerba mate", "matcha", "kola cevizi", "kola aroma", "kola özü", "siyah çay", "yeşil çay"],
+      "eCodes": [],
+      "suspicious": ["çay", "kakao", "çikolata"],
+      "exceptions": ["kahverengi", "kafeinsiz kahve", "kafeinsiz çay", "kafeinsiz siyah çay", "kafeinsiz yeşil çay", "çayır", "kakao yağ", "kakao tereyağ", "papatya çay", "ıhlamur çay", "ada çay", "adaçay", "kuşburnu çay", "rezene çay", "nane çay", "bitki çay", "meyve çay"]
+    },
+    {
+      "id": "cocoa",
+      "english": {"cocoa": "kakao", "cacao": "kakao", "chocolate": "çikolata"},
+      "description": "kakao içerir",
+      "keywords": ["kakao", "çikolata"],
+      "eCodes": [],
+      "suspicious": [],
+      "exceptions": []
+    },
+    {
+      "id": "mushroom",
+      "english": {"mushroom": "mantar", "shiitake": "shiitake mantarı"},
+      "englishSuspicious": {"truffle": "trüf"},
+      "description": "mantar içerir",
+      "keywords": ["mantar", "şampinyon", "shiitake", "porçini"],
+      "eCodes": [],
+      "suspicious": ["trüf"],
+      "exceptions": []
+    },
+    {
+      "id": "yeast",
+      "english": {"yeast": "maya"},
+      "description": "maya içerir",
+      "keywords": ["maya"],
+      "eCodes": [],
+      "suspicious": ["ekşi hamur"],
+      "exceptions": ["peynir maya", "yoğurt maya"]
     }
   ]
 }

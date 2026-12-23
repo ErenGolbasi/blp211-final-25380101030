@@ -4,6 +4,7 @@ import '../app_strings.dart';
 import '../models/analysis.dart';
 import '../models/dictionary.dart';
 import '../models/result_status.dart';
+import 'own_items.dart';
 
 /// Sonucun "neden" satırları: önce okuma uyarıları, sonra her bulgu.
 List<String> reasonLines(AnalysisResult result, Dictionary dictionary) {
@@ -16,7 +17,10 @@ List<String> reasonLines(AnalysisResult result, Dictionary dictionary) {
   if (result.unverified) lines.add(AppStrings.unverifiedLabelLine);
   for (final f in result.findings) {
     lines.add(
-      AppStrings.describeFinding(f, descriptions[f.sensitivityId] ?? ''),
+      AppStrings.describeFinding(
+        f,
+        _description(f.sensitivityId, descriptions),
+      ),
     );
   }
   if (result.findings.isEmpty && result.noSensitivitiesSelected) {
@@ -24,6 +28,9 @@ List<String> reasonLines(AnalysisResult result, Dictionary dictionary) {
   }
   return lines;
 }
+
+String _description(String id, Map<String, String> descriptions) =>
+    descriptions[id] ?? (isOwnItem(id) ? ownItemRule(id).description : '');
 
 /// Duruma göre kartın başlığı.
 String statusTitle(ResultStatus status) {

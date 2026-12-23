@@ -72,8 +72,7 @@ void main() {
     expect(find.text('Merhaba, test1'), findsOneWidget);
 
     await goTab(tester, AppStrings.tabProfile);
-    await tester.tap(find.text('Gluten'));
-    await tester.pump();
+    await tapSensitivity(tester, 'Gluten');
     expect(
       tester
           .widget<CheckboxListTile>(find.byType(CheckboxListTile).first)

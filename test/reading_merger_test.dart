@@ -50,7 +50,7 @@ void main() {
     final res = analyzeReadings(a, [
       'İçindekiler: şeker, tuz. Süt içermez.',
       'İçindekiler: şeker, süt tozu, tuz',
-    ], {'lactose'})!;
+    ], {'milk'})!;
     expect(res.status, ResultStatus.danger);
     expect(res.freeClaims, isEmpty);
   });
@@ -61,10 +61,10 @@ void main() {
     final res = analyzeReadings(a, [
       'İçindekiler: şeker, bitkisel yağ, tuz',
       'şeker, bitkisel yağ, süt tozu, tuz',
-    ], {'lactose'})!;
+    ], {'milk'})!;
     expect(res.status, ResultStatus.caution);
     expect(res.findings, [
-      const Finding('lactose', FindingKind.unclear, 'süt'),
+      const Finding('milk', FindingKind.unclear, 'süt'),
     ]);
   });
 
@@ -72,7 +72,7 @@ void main() {
     final res = analyzeReadings(a, [
       'İçindekiler: şeker, kakao, tuz',
       'Eser miktarda süt içerebilir',
-    ], {'lactose'})!;
+    ], {'milk'})!;
     expect(res.status, ResultStatus.caution);
     expect(res.findings.single.kind, FindingKind.unclear);
   });
@@ -90,7 +90,7 @@ void main() {
     final res = analyzeReadings(a, [
       'İçindekiler: şeker, tuz. Süt içermez.',
       'şeker, süt tozu, tuz',
-    ], {'lactose'})!;
+    ], {'milk'})!;
     expect(res.status, ResultStatus.caution);
     expect(res.freeClaims, isEmpty);
   });
@@ -98,7 +98,7 @@ void main() {
   // ---- yeşil için olumlu kanıt ----
 
   const unverified = 'İçindekiler metni doğrulanamadı; etiketi yeniden çekin.';
-  final both = {'lactose', 'gluten'};
+  final both = {'milk', 'gluten'};
 
   test('sık içindekiler kelimesi okunmadıysa yeşil olmaz', () {
     for (final texts in [

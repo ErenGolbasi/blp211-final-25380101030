@@ -54,8 +54,8 @@ void main() {
 
   test('benzeyen ama alerjen olmayan kelimeler işaretlenmez', () {
     for (final (text, id) in [
-      ('İçindekiler: su, şeker, kafein, tuz', 'lactose'), // kazein değil
-      ('İçindekiler: bitkisel kaynaklı aroma, tuz, su', 'lactose'), // kaymak
+      ('İçindekiler: su, şeker, kafein, tuz', 'milk'), // kazein değil
+      ('İçindekiler: bitkisel kaynaklı aroma, tuz, su', 'milk'), // kaymak
       ('İçindekiler: demir sülfat, tuz, şeker', 'sulfite'), // sülfit değil
     ]) {
       expect(scan(text, id).status, ResultStatus.safe, reason: text);
@@ -84,7 +84,7 @@ void main() {
       'tahıl', 'tam tahıllı', 'malik asit', 'küçük',
     ]) {
       final res = a.analyze(
-        'İçindekiler: su, $word, kakao',
+        'İçindekiler: su, $word, limon',
         all,
         fuzzy: true,
       );

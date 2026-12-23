@@ -11,22 +11,23 @@ import 'translator.dart';
 // Open Food Facts alerjen etiketi → Okibi hassasiyet kimlikleri.
 const Map<String, List<String>> _tagSensitivities = {
   'en:gluten': ['gluten'],
-  'en:milk': ['lactose', 'vegan'],
+  'en:milk': ['milk', 'lactose_intolerance', 'vegan'],
   'en:eggs': ['egg', 'vegan'],
   'en:peanuts': ['peanut'],
   'en:nuts': ['tree_nuts'],
   'en:soybeans': ['soy'],
   'en:sesame-seeds': ['sesame'],
-  'en:fish': ['fish_shellfish', 'vegan', 'vegetarian'],
-  'en:crustaceans': ['fish_shellfish', 'vegan', 'vegetarian'],
-  'en:molluscs': ['fish_shellfish', 'vegan', 'vegetarian'],
-  'en:mustard': ['mustard_celery'],
-  'en:celery': ['mustard_celery'],
+  'en:fish': ['fish', 'vegan', 'vegetarian'],
+  'en:crustaceans': ['crustaceans', 'vegan', 'vegetarian'],
+  'en:molluscs': ['molluscs', 'vegan', 'vegetarian'],
+  'en:mustard': ['mustard'],
+  'en:celery': ['celery'],
+  'en:lupin': ['lupin'],
   'en:sulphur-dioxide-and-sulphites': ['sulfite'],
 };
 
 // Okibi'de karşılığı olmadığı bilinen etiketler; uyarı gerektirmez.
-const Set<String> _ignoredTags = {'en:lupin', 'en:none'};
+const Set<String> _ignoredTags = {'en:none'};
 
 /// Bir ürünün değerlendirme sonucu.
 class ProductEvaluation {
@@ -110,17 +111,28 @@ class ProductEvaluator {
       }
     }
 
+    // Laktozsuz sütte de "süt" alerjen etiketi bulunur; metin laktozsuz
+    // diyorsa laktoz için etikete değil metne bakılır.
+    const lactose = 'lactose_intolerance';
+    final lactoseFree = [
+      ?turkish,
+      ?english,
+    ].any((text) => analyzer.saysFree(text, lactose));
+    final tagIds = lactoseFree
+        ? selectedIds.difference(const {lactose})
+        : selectedIds;
+
     // Aynı madde etikette kesin olarak geçiyorsa "iz" etiketi ayrıca yazılmaz.
     final definiteTags = _tagFindings(
       product.allergenTags,
       FindingKind.definite,
-      selectedIds,
+      tagIds,
     );
     final definiteIds = {for (final f in definiteTags) f.sensitivityId};
     final traceTags = _tagFindings(
       product.traceTags,
       FindingKind.trace,
-      selectedIds,
+      tagIds,
     ).where((f) => !definiteIds.contains(f.sensitivityId));
 
     // Bulgular ve beyanlar birleştirilir; küme aynı olanı ikinci kez eklemez,
@@ -130,7 +142,7 @@ class ProductEvaluator {
       ...definiteTags,
       ...traceTags,
     }.toList();
-    final freeClaims = _freeClaims(originals, findings);
+    final freeClaims = _freeClaims(originals, findings, selectedIds);
 
     // En az bir metin analiz edildi ve hiçbiri okunamadı.
     final unreadable =
@@ -183,12 +195,16 @@ class ProductEvaluator {
   List<String> _freeClaims(
     List<AnalysisResult> originals,
     List<Finding> findings,
+    Set<String> selectedIds,
   ) {
     final foundIds = {
       for (final f in findings)
         if (f.kind != FindingKind.suspicious) f.sensitivityId,
     };
-    final allIds = {for (final s in analyzer.dictionary.sensitivities) s.id};
+    final allIds = {
+      for (final s in analyzer.dictionary.sensitivities) s.id,
+      ...selectedIds, // kullanıcının kendi maddeleri
+    };
     final claims = <String>{for (final a in originals) ...a.freeClaims};
     return claims.where((claim) {
       final claimed = analyzer.analyze('İçindekiler: $claim', allIds).findings;

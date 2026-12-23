@@ -8,6 +8,7 @@ import '../app_theme.dart';
 import '../models/scan_record.dart';
 import '../services/auth_service.dart';
 import '../services/history_store.dart';
+import '../services/own_items.dart';
 import '../services/profile_store.dart';
 import '../services/record_check.dart';
 import '../services/result_text.dart';
@@ -76,6 +77,8 @@ class _HomeTabState extends State<HomeTab> {
       _sensitivities = [
         for (final item in AppStrings.sensitivities)
           if (selected.contains(item.id)) item.name,
+        for (final id in selected)
+          if (isOwnItem(id)) ownItemName(id),
       ];
     });
   }

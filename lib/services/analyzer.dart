@@ -4,6 +4,7 @@
 import '../models/analysis.dart';
 import '../models/dictionary.dart';
 import '../models/result_status.dart';
+import 'own_items.dart';
 
 /// Türkçe küçük harfe çevirir (İ→i, I→ı, sonra toLowerCase).
 String turkishLower(String s) {
@@ -113,6 +114,9 @@ const _englishConnectors = {'and', 'or', 'nor'};
 const _contrastWords = {'ama', 'ancak', 'fakat'};
 // "ürünüdür", "maddesidir" gibi yüklemler (harfsiz kelimede).
 final RegExp _predicateEnding = RegExp(r'(dir|tir|dur|tur)$');
+// Kısa kelimelerin alabildiği ekler (harfsiz): -lar, -lı, -sı, -nın, -dan, -la...
+final RegExp _shortWordSuffix = RegExp(
+    r'^(l[ae]r)?(l[iu]|s[iu]|[iu]|y[iu])?(n?[iu]n|n?[dt][ae]n?|y?l[ae]|k[iu])?$');
 final RegExp _eCodeShape = RegExp(r'^e\d{3,4}[a-z]?$');
 
 /// Metindeki tek bir kelime ve konumu.
@@ -143,11 +147,13 @@ enum _Step {
 
 /// Sözlükten gelen aranacak bir ifade.
 class _Phrase {
-  const _Phrase(this.words, this.kind, this.isCode, [this.translation]);
+  const _Phrase(this.words, this.kind, this.isCode,
+      {this.translation, this.strictShortWords = false});
   final List<String> words; // harfsiz kelimeler
   final FindingKind kind; // definite veya suspicious
   final bool isCode; // E kodu mu (tam kod eşleşmesi)
   final String? translation; // yalnız İngilizce adlarda: Türkçe karşılığı
+  final bool strictShortWords; // bkz. SensitivityRule
   bool get isEnglish => translation != null;
 
   /// Bulguda görünen İngilizce ad: "milk (süt)".
@@ -209,6 +215,18 @@ class Analyzer {
     Set<String> selectedIds, {
     bool fuzzy = false,
   }) {
+    // Kullanıcının kendi maddeleri sözlüğe burada katılır; böylece hiçbir
+    // çağıran onları unutup yanlışlıkla yeşil veremez.
+    final known = {for (final rule in dictionary.sensitivities) rule.id};
+    final ownRules = [
+      for (final id in selectedIds)
+        if (isOwnItem(id) && !known.contains(id)) ownItemRule(id),
+    ];
+    if (ownRules.isNotEmpty) {
+      return Analyzer(dictionary.withRules(ownRules))
+          .analyze(text, selectedIds, fuzzy: fuzzy);
+    }
+
     final listSentences = <int>{}; // içindekiler listesi olan cümleler
     final words = _splitIntoWords(_prepare(text), listSentences);
     final unreadable = _isUnreadable(words);
@@ -726,17 +744,107 @@ class Analyzer {
 
     matches.sort((x, y) => x.start.compareTo(y.start));
     final findings = <Finding>[];
+    final freeKinds = _freeKinds(rule, words, matches, negated);
     for (final m in matches) {
+      // "laktozsuz süt": bulgu değil.
+      if (freeKinds.containsKey(m) && freeKinds[m] == null) continue;
       final written =
           words.sublist(m.start, m.start + m.length).map((w) => w.original);
       final finding = Finding(
         rule.id,
-        _kindOf(m, words, traceStart),
+        freeKinds[m] ?? _kindOf(m, words, traceStart),
         m.phrase.isEnglish ? m.phrase.englishLabel : written.join(' '),
       );
       if (!findings.contains(finding)) findings.add(finding);
     }
     return findings;
+  }
+
+  // ---- "laktozsuz" ürünler ----
+
+  /// i. kelimede başlayan "laktozsuz" / "lactose free" ibaresinin uzunluğu; yoksa 0.
+  int _freeLengthAt(SensitivityRule rule, List<_Word> words, int i) {
+    final word = words[i].folded;
+    if (rule.freeWords.any((w) => word.startsWith(foldTurkish(w)))) return 1;
+    final english = rule.coreWords.contains(word) &&
+        i + 1 < words.length &&
+        words[i + 1].folded == 'free' &&
+        words[i + 1].sentence == words[i].sentence;
+    return english ? 2 : 0;
+  }
+
+  /// Arındırma ibaresinin etkilediği eşleşmeler. null: bulgu değil ("laktozsuz
+  /// süt"); suspicious: ürünün bütünü arındırılmış görünüyor, sarı kalır.
+  Map<_Match, FindingKind?> _freeKinds(SensitivityRule rule, List<_Word> words,
+      List<_Match> matches, List<bool> negated) {
+    if (rule.freeWords.isEmpty) return const {};
+    bool isCore(int i) =>
+        rule.coreWords.any((w) => words[i].folded.startsWith(foldTurkish(w)));
+    bool together(int i, int j) =>
+        words[i].sentence == words[j].sentence &&
+        words[i].segment == words[j].segment;
+
+    final result = <_Match, FindingKind?>{};
+    var wholeProduct = false;
+    for (var i = 0; i < words.length; i++) {
+      final word = words[i].folded;
+      if (rule.freeSignals.any(word.startsWith)) wholeProduct = true;
+      final length = _freeLengthAt(rule, words, i);
+      if (length == 0) {
+        if (negated[i] && isCore(i)) wholeProduct = true; // "laktoz içermez"
+        continue;
+      }
+      final covered = _coveredByFree(words, matches, i, length, together);
+      if (covered != null && !isCore(covered.start)) {
+        result[covered] = null;
+      } else {
+        wholeProduct = true;
+      }
+    }
+    if (wholeProduct) {
+      for (final m in matches) {
+        if (!isCore(m.start)) {
+          result.putIfAbsent(m, () => FindingKind.suspicious);
+        }
+      }
+    }
+    return result;
+  }
+
+  /// İbarenin nitelediği tek madde: hemen ardından gelen ("laktozsuz yarım yağlı
+  /// süt") ya da hemen önceki ("süt (laktozsuz)"). Virgülü ve bağlacı geçmez.
+  _Match? _coveredByFree(List<_Word> words, List<_Match> matches, int start,
+      int length, bool Function(int, int) together) {
+    final last = start + length - 1;
+    for (var i = last + 1; i < words.length; i++) {
+      if (!together(last, i) || words[i - 1].closesBracket) break;
+      if (_connectors.contains(words[i].folded)) break;
+      for (final m in matches) {
+        if (m.start == i) return m;
+      }
+    }
+    for (final m in matches) {
+      if (m.start + m.length == start && together(m.start, start)) return m;
+    }
+    return null;
+  }
+
+  /// Metin, kuralın maddesinden arındırıldığını söylüyor mu ("laktozsuz", laktaz)?
+  bool saysFree(String text, String sensitivityId) {
+    final rule =
+        dictionary.sensitivities.firstWhere((r) => r.id == sensitivityId);
+    final listSentences = <int>{};
+    final words = _splitIntoWords(_prepare(text), listSentences);
+    final negated = List<bool>.filled(words.length, false);
+    _readNegations(words, listSentences, negated, []);
+    for (var i = 0; i < words.length; i++) {
+      if (_freeLengthAt(rule, words, i) > 0) return true;
+      if (rule.freeSignals.any(words[i].folded.startsWith)) return true;
+      if (negated[i] && rule.coreWords.any(words[i].folded.startsWith)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   // ---- bozuk okunan kelimeler (yalnız OCR metni) ----
@@ -800,15 +908,18 @@ class Analyzer {
   List<_Phrase> _phrasesOf(SensitivityRule rule) {
     final phrases = <_Phrase>[
       for (final k in rule.keywords)
-        _Phrase(_splitFolded(k), FindingKind.definite, false),
+        _Phrase(_splitFolded(k), FindingKind.definite, false,
+            strictShortWords: rule.strictShortWords),
       for (final c in rule.eCodes)
         _Phrase(_splitFolded(c), FindingKind.definite, true),
       for (final s in rule.suspicious)
         _Phrase(_splitFolded(s), FindingKind.suspicious, _eCodeShape.hasMatch(s)),
       for (final e in rule.english.entries)
-        _Phrase(_splitFolded(e.key), FindingKind.definite, false, e.value),
+        _Phrase(_splitFolded(e.key), FindingKind.definite, false,
+            translation: e.value),
       for (final e in rule.englishSuspicious.entries)
-        _Phrase(_splitFolded(e.key), FindingKind.suspicious, false, e.value),
+        _Phrase(_splitFolded(e.key), FindingKind.suspicious, false,
+            translation: e.value),
     ].where((p) => p.words.isNotEmpty).toList();
     // List.sort kararlı olmayabilir; sırayı açıkça belirtiyoruz.
     final indexed = phrases.asMap().entries.toList()
@@ -838,7 +949,14 @@ class Analyzer {
   bool _phraseFits(_Phrase phrase, List<_Word> words, int i) {
     if (phrase.isCode) return RegExp('^${phrase.words.first}[a-z]*\$').hasMatch(words[i].folded);
     if (phrase.isEnglish) return _englishAt(phrase.words, words, i);
-    return _phraseMatchesAt(phrase.words, words, i);
+    if (!_phraseMatchesAt(phrase.words, words, i)) return false;
+    if (!phrase.strictShortWords) return true;
+    for (var j = 0; j < phrase.words.length; j++) {
+      final stem = phrase.words[j];
+      final rest = words[i + j].folded.substring(stem.length);
+      if (stem.length <= 4 && !_shortWordSuffix.hasMatch(rest)) return false;
+    }
+    return true;
   }
 
   /// Her ifade kelimesi, ilgili metin kelimesinin başındaysa (aynı cümlede) doğru.
