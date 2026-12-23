@@ -40,6 +40,10 @@ class AuthService {
   /// Yalnız hesap tamamen hazırsa dolu.
   User? get currentUser => _currentUser;
 
+  /// Son doğrulama e-postası gönderilemediyse nedeni; gönderildiyse null.
+  AuthError? get verificationError => _verificationError;
+  AuthError? _verificationError;
+
   /// Açık oturumun e-postası ve türü; oturum yoksa null.
   Future<AuthAccount?> account() => _backend.current();
 
@@ -72,9 +76,10 @@ class AuthService {
     }
     await _backend.register(address, password);
     try {
-      await _backend.sendVerification();
-    } on AuthFailure {
-      // Hesap açıldı; sonraki ekranda "Tekrar gönder" var.
+      await resendVerification();
+    } on AuthFailure catch (e) {
+      // Hesap açıldı; sonraki ekran nedeni ve "Tekrar gönder"i gösterir.
+      _verificationError = e.error;
     }
     return step();
   }
@@ -93,7 +98,10 @@ class AuthService {
     return step();
   }
 
-  Future<void> resendVerification() => _backend.sendVerification();
+  Future<void> resendVerification() async {
+    await _backend.sendVerification();
+    _verificationError = null;
+  }
 
   /// "Doğruladım" düğmesi: sunucuya yeniden sorar.
   Future<AuthStep> confirmVerified() async {
@@ -123,6 +131,7 @@ class AuthService {
 
   Future<void> logout() async {
     _currentUser = null;
+    _verificationError = null;
     await _closeStores();
     await _backend.logout();
   }

@@ -88,6 +88,23 @@ void main() {
     expect(find.byType(MainShell), findsOneWidget);
   });
 
+  testWidgets('doğrulama e-postası gitmezse "gönderdik" denmez', (
+    tester,
+  ) async {
+    await openApp(tester);
+    testBackend.failVerification = true;
+    await register(tester);
+    final email = testEmail('test1');
+    expect(find.text(AppStrings.verifyBody(email)), findsNothing);
+    expect(find.text(AppStrings.verifyNotSent(email)), findsOneWidget);
+    expect(find.text(AppStrings.tooManyRequests), findsOneWidget);
+
+    testBackend.failVerification = false;
+    await tap(tester, AppStrings.resend);
+    expect(find.text(AppStrings.verifyBody(email)), findsOneWidget);
+    expect(find.text(AppStrings.tooManyRequests), findsNothing);
+  });
+
   testWidgets('kayıt → doğrulama → onay → kabuk (K1)', (tester) async {
     await openApp(tester);
     await register(tester);

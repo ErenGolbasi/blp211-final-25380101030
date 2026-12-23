@@ -31,7 +31,10 @@ class AppStrings {
   static const String verifyTitle = 'E-postanızı doğrulayın';
   static String verifyBody(String email) =>
       '$email adresine bir bağlantı gönderdik. Bağlantıya dokunun, sonra '
-      'buraya dönüp "Doğruladım"a basın. Gelmediyse gereksiz klasörüne bakın.';
+      'buraya dönüp "Doğruladım"a basın. Gelmediyse spam klasörüne bakın.';
+  static String verifyNotSent(String email) =>
+      '$email adresine doğrulama bağlantısı gönderilemedi. '
+      '"Tekrar gönder"e basın.';
   static const String verified = 'Doğruladım';
   static const String resend = 'Tekrar gönder';
   static const String verificationSent = 'Doğrulama bağlantısı gönderildi';
@@ -62,8 +65,7 @@ class AppStrings {
   static const String loginError = 'E-posta veya şifre hatalı';
   static const String unexpectedError =
       'Bir sorun oluştu, lütfen tekrar deneyin';
-  static const String usernameLength =
-      'Kullanıcı adı 3-30 karakter olmalı';
+  static const String usernameLength = 'Kullanıcı adı 3-30 karakter olmalı';
   static const String passwordTooShort = 'Şifre en az 6 karakter olmalı';
   static const String passwordsDoNotMatch = 'Şifreler uyuşmuyor';
   static const String emailInUse = 'Bu e-postayla açılmış bir hesap var';

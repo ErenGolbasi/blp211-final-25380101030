@@ -126,6 +126,12 @@ void main() {
       await auth.register(email, password, password),
       AuthStep.verifyEmail,
     );
+    // Ekran "gönderdik" demesin diye hata saklanır; gönderilince silinir.
+    expect(auth.verificationError, AuthError.tooManyRequests);
+
+    backend.failVerification = false;
+    await auth.resendVerification();
+    expect(auth.verificationError, isNull);
   });
 
   test('Google ile ilk giriş kullanıcı adı ve onay ister', () async {

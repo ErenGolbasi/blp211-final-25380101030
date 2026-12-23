@@ -22,6 +22,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
   @override
   void initState() {
     super.initState();
+    final failure = AuthService.instance.verificationError;
+    if (failure != null) error = AppStrings.authError(failure);
     _loadEmail();
   }
 
@@ -65,7 +67,9 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
             ),
             const SizedBox(height: 16),
             Text(
-              AppStrings.verifyBody(_email),
+              AuthService.instance.verificationError == null
+                  ? AppStrings.verifyBody(_email)
+                  : AppStrings.verifyNotSent(_email),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyLarge,
             ),

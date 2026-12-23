@@ -45,7 +45,7 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 
 | Giriş | E-posta ve şifre kutuları, "Giriş yap", "Google ile devam et", "Şifremi unuttum", "Hesap oluştur" düğmeleri, "Aydınlatma metni" bağlantısı | Ana kabuk; e-posta doğrulanmadıysa E-posta doğrulama; kullanıcı adı ve onay yoksa Hesabı tamamla; Hesap oluştur |
 | Hesap oluştur | E-posta, şifre, şifre tekrar kutuları, "Hesap oluştur" düğmesi, "Aydınlatma metni" bağlantısı | E-posta doğrulama |
-| E-posta doğrulama | Gönderilen bağlantıya dokunmasını söyleyen yazı, "Doğruladım", "Tekrar gönder" ve "Çıkış" düğmeleri | Hesabı tamamla; Giriş (Çıkış) |
+| E-posta doğrulama | Gönderilen bağlantıya dokunmasını söyleyen yazı (gönderilemediyse nedeni), "Doğruladım", "Tekrar gönder" ve "Çıkış" düğmeleri | Hesabı tamamla; Giriş (Çıkış) |
 | Hesabı tamamla | Kullanıcı adı kutusu, "Aydınlatma metni" bağlantısı, boş gelen açık rıza kutusu, "Devam et" (kutu işaretlenmeden kapalı) ve "Çıkış" düğmeleri; e-posta ve Google hesabında ilk girişte bir kez açılır | Ana kabuk; Giriş (Çıkış) |
 | Aydınlatma metni | Hangi verinin neden, nerede tutulduğu ve kullanıcının hakları | Geri ile önceki ekran |
 | Ana kabuk | Alt sekme çubuğu (Ana sayfa, Geçmiş, Profil); üst şeritte solda "Çıkış" | Sekmeler arası geçiş, Giriş (Çıkış) |
