@@ -11,16 +11,19 @@ class NoticeDialog extends StatelessWidget {
     required this.title,
     required this.messages,
     required this.actions,
+    this.extra,
   });
 
   final IconData icon;
   final String title;
   final List<String> messages; // her biri ayrı satır
   final List<Widget> actions; // üstteki asıl düğme
+  final Widget? extra; // yazıların altında, ör. şifre kutusu
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true, // klavye açılınca taşmasın
       icon: CircleAvatar(
         radius: 32,
         backgroundColor: AppColors.accentSoft,
@@ -38,6 +41,7 @@ class NoticeDialog extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
+          ?extra,
         ],
       ),
       actions: [

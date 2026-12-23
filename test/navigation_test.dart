@@ -20,7 +20,8 @@ import 'package:okibi/services/dictionary_loader.dart';
 import 'package:okibi/services/label_reader.dart';
 import 'package:okibi/services/off_client.dart';
 import 'package:okibi/services/profile_store.dart';
-import 'package:okibi/services/user_store.dart';
+
+import 'helpers.dart';
 
 // Kamera yerine sabit barkod döndüren sahte okuyucu.
 class _FakeBarcodeReader implements BarcodeReader {
@@ -43,11 +44,10 @@ class _FakeReader implements LabelReader {
 void main() {
   setUp(() async {
     // Bellekte çalışan servis; test1 kaydolur ve giriş yapar.
-    AuthService.instance = AuthService(InMemoryUserStore());
     ProfileStore.instance = InMemoryProfileStore();
     HistoryStore.instance = InMemoryHistoryStore();
-    await AuthService.instance.register('test1', 'Test1234', 'Test1234');
-    await AuthService.instance.login('test1', 'Test1234');
+    AuthService.instance = newAuthService();
+    await signIn('test1');
   });
 
   Future<void> openShell(WidgetTester tester) async {

@@ -4,8 +4,13 @@
 import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
+import '../app_theme.dart';
 import '../services/auth_service.dart';
+import '../services/auth_backend.dart';
 import '../services/profile_store.dart';
+import '../widgets/delete_account_dialog.dart';
+import 'auth_flow.dart';
+import 'privacy_screen.dart';
 
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
@@ -23,7 +28,7 @@ class _ProfileTabState extends State<ProfileTab> {
   bool _loadFailed = false; // Okuma hata verdiyse true.
   bool _saving = false; // Kaydetme sürerken düğme kapalı.
 
-  int get _userId => AuthService.instance.currentUser!.id;
+  String get _userId => AuthService.instance.currentUser!.id;
 
   @override
   void initState() {
@@ -56,6 +61,27 @@ class _ProfileTabState extends State<ProfileTab> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  // Hesap silme penceresi; silindiyse Giriş ekranına döner.
+  Future<void> _deleteAccount() async {
+    final AuthAccount? account;
+    try {
+      account = await AuthService.instance.account();
+    } catch (_) {
+      return;
+    }
+    if (account == null || !mounted) return;
+    final hasPassword = account.hasPassword;
+    final deleted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => DeleteAccountDialog(hasPassword: hasPassword),
+    );
+    if (deleted != true || !mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text(AppStrings.accountDeleted)));
+    goToStep(context, AuthStep.signedOut);
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) {
@@ -83,6 +109,13 @@ class _ProfileTabState extends State<ProfileTab> {
                     }
                   }),
                 ),
+              const Divider(height: 32),
+              const PrivacyLink(),
+              TextButton(
+                onPressed: _deleteAccount,
+                style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+                child: const Text(AppStrings.deleteAccount),
+              ),
             ],
           ),
         ),

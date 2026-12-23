@@ -37,7 +37,7 @@ class _HomeTabState extends State<HomeTab> {
   List<ScanRecord> _recent = []; // son iki tarama
 
   final HistoryStore _history = HistoryStore.instance;
-  final int? _userId = AuthService.instance.currentUser?.id;
+  final String? _userId = AuthService.instance.currentUser?.id;
 
   @override
   void initState() {

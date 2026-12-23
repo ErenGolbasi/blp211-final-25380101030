@@ -1,8 +1,6 @@
 // Geçmişteki tek tarama kaydı: ekranda görülen sonucun kopyası.
 // Saf Dart; Flutter'a bağlı değil.
 
-import 'dart:convert';
-
 import 'result_status.dart';
 
 /// Tarama nereden geldi: etiket fotoğrafı ya da barkod.
@@ -20,8 +18,8 @@ class ScanRecord {
     this.footnotes = const [],
   });
 
-  /// Veritabanının verdiği numara; henüz kaydedilmemişse null.
-  final int? id;
+  /// Hesaptaki kayıt numarası; henüz kaydedilmemişse null.
+  final String? id;
 
   final DateTime createdAt;
   final ScanSource source;
@@ -41,7 +39,7 @@ class ScanRecord {
   final List<String> footnotes;
 
   /// Numarası ya da adı değiştirilmiş kopya.
-  ScanRecord copyWith({int? id, String? productName}) => ScanRecord(
+  ScanRecord copyWith({String? id, String? productName}) => ScanRecord(
     id: id ?? this.id,
     createdAt: createdAt,
     source: source,
@@ -52,31 +50,36 @@ class ScanRecord {
     footnotes: footnotes,
   );
 
-  /// Üç listeyi `findings` sütununa yazılacak JSON metnine çevirir.
-  String toSnapshot() => jsonEncode({
+  /// Hesaba yazılacak alanlar. Okunan ham metin saklanmaz (KVKK).
+  Map<String, Object?> toMap() => {
+    // Milisaniye: saat dilimi değişse de sıralama ve saat doğru kalır.
+    'createdAt': createdAt.millisecondsSinceEpoch,
+    'source': source.name,
+    'productName': productName,
+    'status': status.name,
     'reasons': reasons,
     'claims': claims,
     'footnotes': footnotes,
-  });
+  };
 
-  /// `scans` tablosunun bir satırından kayıt üretir; satır bozuksa null.
-  static ScanRecord? fromRow(Map<String, Object?> row) {
+  /// Hesaptaki bir belgeden kayıt üretir; belge bozuksa null.
+  static ScanRecord? fromMap(String id, Map<String, Object?> data) {
     try {
-      final snapshot =
-          jsonDecode(row['findings'] as String) as Map<String, dynamic>;
       // List<String>.from: listede yazı olmayan bir öğe varsa hata verir.
       return ScanRecord(
-        id: row['id'] as int?,
-        createdAt: DateTime.parse(row['created_at'] as String),
-        source: ScanSource.values.byName(row['source'] as String),
-        productName: row['product_name'] as String?,
-        status: ResultStatus.values.byName(row['status'] as String),
-        reasons: List<String>.from(snapshot['reasons'] as List),
-        claims: List<String>.from(snapshot['claims'] as List),
-        footnotes: List<String>.from(snapshot['footnotes'] as List),
+        id: id,
+        createdAt: DateTime.fromMillisecondsSinceEpoch(
+          data['createdAt'] as int,
+        ),
+        source: ScanSource.values.byName(data['source'] as String),
+        productName: data['productName'] as String?,
+        status: ResultStatus.values.byName(data['status'] as String),
+        reasons: List<String>.from(data['reasons'] as List),
+        claims: List<String>.from(data['claims'] as List),
+        footnotes: List<String>.from(data['footnotes'] as List),
       );
     } catch (_) {
-      // Bozuk satır listeyi bozmasın; o satır atlanır.
+      // Bozuk belge listeyi bozmasın; o kayıt atlanır.
       return null;
     }
   }

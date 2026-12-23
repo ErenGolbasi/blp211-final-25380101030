@@ -12,7 +12,8 @@ import 'package:okibi/services/auth_service.dart';
 import 'package:okibi/services/history_store.dart';
 import 'package:okibi/services/label_reader.dart';
 import 'package:okibi/services/profile_store.dart';
-import 'package:okibi/services/user_store.dart';
+
+import 'helpers.dart';
 
 // Kamera ve OCR yerine sabit metin döndüren sahte okuyucu.
 class _FakeReader implements LabelReader {
@@ -29,7 +30,7 @@ class _FakeReader implements LabelReader {
 // Okuma hep hata verir.
 class _BrokenListStore extends InMemoryHistoryStore {
   @override
-  Future<List<ScanRecord>> list(int userId) async =>
+  Future<List<ScanRecord>> list(String userId) async =>
       throw Exception('veritabanı');
 }
 
@@ -38,18 +39,18 @@ class _FailingReloadStore extends InMemoryHistoryStore {
   bool fail = false;
 
   @override
-  Future<List<ScanRecord>> list(int userId) =>
+  Future<List<ScanRecord>> list(String userId) =>
       fail ? Future.error(Exception('veritabanı')) : super.list(userId);
 }
 
 // Silme ve tümünü silme hep hata verir.
 class _BrokenDeleteStore extends InMemoryHistoryStore {
   @override
-  Future<void> delete(int userId, int id) async =>
+  Future<void> delete(String userId, String id) async =>
       throw Exception('veritabanı');
 
   @override
-  Future<void> clear(int userId) async => throw Exception('veritabanı');
+  Future<void> clear(String userId) async => throw Exception('veritabanı');
 }
 
 final _label = ScanRecord(
@@ -69,7 +70,7 @@ final _barcode = ScanRecord(
   footnotes: const [AppStrings.offSource, AppStrings.offVolunteers],
 );
 
-int get _userId => AuthService.instance.currentUser!.id;
+String get _userId => AuthService.instance.currentUser!.id;
 
 Future<List<ScanRecord>> _history() => HistoryStore.instance.list(_userId);
 
@@ -107,11 +108,10 @@ Future<void> _tapText(WidgetTester tester, String text) async {
 
 void main() {
   setUp(() async {
-    AuthService.instance = AuthService(InMemoryUserStore());
     ProfileStore.instance = InMemoryProfileStore();
     HistoryStore.instance = InMemoryHistoryStore();
-    await AuthService.instance.register('test1', 'Test1234', 'Test1234');
-    await AuthService.instance.login('test1', 'Test1234');
+    AuthService.instance = newAuthService();
+    await signIn('test1');
   });
 
   test('dateTime Türkçe ay adıyla ve iki haneli saatle yazar', () {
@@ -201,8 +201,7 @@ void main() {
   testWidgets('başka hesap bu geçmişi görmez', (tester) async {
     await _add(_barcode);
     await AuthService.instance.logout();
-    await AuthService.instance.register('test2', 'Test1234', 'Test1234');
-    await AuthService.instance.login('test2', 'Test1234');
+    await signIn('test2');
     await _openHistory(tester);
 
     expect(find.text(AppStrings.historyEmpty), findsOneWidget);

@@ -1,0 +1,93 @@
+// E-posta doğrulama ekranı: gönderilen bağlantıya dokunulması beklenir.
+
+import 'package:flutter/material.dart';
+
+import '../app_strings.dart';
+import '../app_theme.dart';
+import '../services/auth_service.dart';
+import '../widgets/night_background.dart';
+import 'auth_flow.dart';
+
+class VerifyEmailScreen extends StatefulWidget {
+  const VerifyEmailScreen({super.key});
+
+  @override
+  State<VerifyEmailScreen> createState() => _VerifyEmailScreenState();
+}
+
+class _VerifyEmailScreenState extends State<VerifyEmailScreen>
+    with AuthActions {
+  String _email = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadEmail();
+  }
+
+  Future<void> _loadEmail() async {
+    final account = await AuthService.instance.account();
+    if (mounted && account != null) setState(() => _email = account.email);
+  }
+
+  Future<void> _confirm() async {
+    late AuthStep step;
+    final ok = await run(
+      () async => step = await AuthService.instance.confirmVerified(),
+    );
+    if (!ok || !mounted) return;
+    if (step == AuthStep.verifyEmail) {
+      setState(() => error = AppStrings.notVerifiedYet);
+    } else {
+      goToStep(context, step);
+    }
+  }
+
+  Future<void> _resend() async {
+    if (!await run(AuthService.instance.resendVerification) || !mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text(AppStrings.verificationSent)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return NightBackground(
+      child: Scaffold(
+        appBar: AppBar(title: const Text(AppStrings.verifyTitle)),
+        body: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            const Icon(
+              Icons.mark_email_unread_outlined,
+              size: 72,
+              color: AppColors.accent,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              AppStrings.verifyBody(_email),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            errorText(),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: busy ? null : _confirm,
+              child: const Text(AppStrings.verified),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: busy ? null : _resend,
+              child: const Text(AppStrings.resend),
+            ),
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: busy ? null : signOut,
+              child: const Text(AppStrings.logout),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

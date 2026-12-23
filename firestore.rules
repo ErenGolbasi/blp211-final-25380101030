@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// Herkes yalnız kendi bölümüne (users/{uid}) erişir; geri kalan her şey kapalıdır.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Giriş yapmış, e-postası doğrulanmış ve bölümün sahibi.
+    function isOwner(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email_verified == true;
+    }
+
+    // Kullanıcı adı, açık rıza ve hassasiyetler; başka alan yazılamaz.
+    function isValidAccount(data) {
+      return data.keys().hasOnly(
+            ['username', 'consentVersion', 'consentAt', 'sensitivities'])
+        && data.keys().hasAll(
+            ['username', 'consentVersion', 'consentAt', 'sensitivities'])
+        && data.username is string
+        && data.username.size() >= 3 && data.username.size() <= 30
+        && data.consentVersion is int
+        && data.consentAt is timestamp
+        && data.sensitivities is list && data.sensitivities.size() <= 100;
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidAccount(request.resource.data);
+
+      // Hesap belgesi (yani açık rıza) yokken tarama yazılamaz.
+      function hasAccount() {
+        return exists(/databases/$(database)/documents/users/$(uid));
+      }
+
+      match /scans/{scanId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && hasAccount();
+      }
+
+      match /deleted_scans/{scanId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && hasAccount();
+      }
+    }
+  }
+}

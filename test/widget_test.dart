@@ -1,46 +1,26 @@
+// Giriş yolu ekranları: giriş, kayıt, doğrulama, onay ve hesap silme.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:okibi/app_strings.dart';
 import 'package:okibi/main.dart';
-import 'package:okibi/models/user.dart';
+import 'package:okibi/screens/account_setup_screen.dart';
+import 'package:okibi/screens/login_screen.dart';
 import 'package:okibi/screens/main_shell.dart';
+import 'package:okibi/screens/privacy_screen.dart';
+import 'package:okibi/screens/verify_email_screen.dart';
+import 'package:okibi/services/auth_backend.dart';
 import 'package:okibi/services/auth_service.dart';
+import 'package:okibi/services/firebase_auth_backend.dart';
 import 'package:okibi/services/history_store.dart';
 import 'package:okibi/services/profile_store.dart';
-import 'package:okibi/services/user_store.dart';
 
-// Her işlemde hata fırlatan sahte depo (veritabanı bozulmasını taklit eder).
-class ThrowingUserStore implements UserStore {
-  @override
-  Future<void> saveSession(int? userId) async {
-    throw Exception('veritabanı hatası');
-  }
-
-  @override
-  Future<StoredUser?> findSessionUser() async {
-    throw Exception('veritabanı hatası');
-  }
-
-  @override
-  Future<StoredUser?> findByUsername(String normalizedUsername) async {
-    throw Exception('veritabanı hatası');
-  }
-
-  @override
-  Future<int?> insert({
-    required String username,
-    required String passwordHash,
-    required String salt,
-  }) async {
-    throw Exception('veritabanı hatası');
-  }
-}
+import 'helpers.dart';
 
 void main() {
-  // Her testte boş, bellekte çalışan bir kullanıcı deposu kullanılır.
+  // Her testte boş, bellekte çalışan bir hesap servisi kullanılır.
   setUp(() {
-    AuthService.instance = AuthService(InMemoryUserStore());
+    AuthService.instance = newAuthService();
     ProfileStore.instance = InMemoryProfileStore();
     HistoryStore.instance = InMemoryHistoryStore();
   });
@@ -48,104 +28,185 @@ void main() {
   // Etiketi verilen yazı kutusunu bulur.
   Finder field(String label) => find.widgetWithText(TextField, label);
 
-  testWidgets('uygulama Giriş ekranıyla açılır', (tester) async {
+  Future<void> openApp(WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+  }
 
-    expect(find.text(AppStrings.login), findsOneWidget);
-    expect(find.text('Okibi · Tema demosu'), findsNothing);
+  Future<void> tap(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text).last);
+    await tester.tap(find.text(text).last);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> login(WidgetTester tester, String password) async {
+    await tester.enterText(field(AppStrings.email), testEmail('test1'));
+    await tester.enterText(field(AppStrings.password), password);
+    await tap(tester, AppStrings.login);
+  }
+
+  Future<void> register(
+    WidgetTester tester, {
+    String repeat = testPassword,
+  }) async {
+    await tap(tester, AppStrings.createAccount);
+    await tester.enterText(field(AppStrings.email), testEmail('test1'));
+    await tester.enterText(field(AppStrings.password), testPassword);
+    await tester.enterText(field(AppStrings.passwordRepeat), repeat);
+    await tester.tap(
+      find.widgetWithText(FilledButton, AppStrings.createAccount),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  bool enabled(WidgetTester tester, String label) =>
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, label))
+          .onPressed !=
+      null;
+
+  testWidgets('oturum yoksa Giriş, varsa ana kabuk açılır', (tester) async {
+    await openApp(tester);
+    expect(find.byType(LoginScreen), findsOneWidget);
+
+    await signIn('test1');
+    await tester.pumpWidget(const SizedBox());
+    await openApp(tester);
+    expect(find.byType(MainShell), findsOneWidget);
+    expect(find.byType(LoginScreen), findsNothing);
   });
 
-  testWidgets('oturum açıksa Giriş ekranı atlanır', (tester) async {
-    await AuthService.instance.register('test1', 'Test1234', 'Test1234');
-    await AuthService.instance.login('test1', 'Test1234');
+  testWidgets('hesap okunamazsa Tekrar dene çıkar ve çalışır', (tester) async {
+    await signIn('test1');
+    testAccounts.fail = true;
+    await openApp(tester);
+    expect(find.text(AppStrings.accountLoadFailed), findsOneWidget);
+    expect(find.byType(AccountSetupScreen), findsNothing);
 
-    await tester.pumpWidget(const MyApp(startLoggedIn: true));
-
+    testAccounts.fail = false;
+    await tap(tester, AppStrings.retry);
     expect(find.byType(MainShell), findsOneWidget);
-    expect(find.text(AppStrings.login), findsNothing);
+  });
+
+  testWidgets('kayıt → doğrulama → onay → kabuk (K1)', (tester) async {
+    await openApp(tester);
+    await register(tester);
+    expect(find.byType(VerifyEmailScreen), findsOneWidget);
+    expect(find.textContaining(testEmail('test1')), findsOneWidget);
+
+    await tap(tester, AppStrings.verified);
+    expect(find.text(AppStrings.notVerifiedYet), findsOneWidget);
+
+    await tap(tester, AppStrings.resend);
+    expect(testBackend.verificationsSent, 2);
+
+    testBackend.verifyEmail(testEmail('test1'));
+    await tap(tester, AppStrings.verified);
+    expect(find.byType(AccountSetupScreen), findsOneWidget);
+
+    // Onay kutusu boş gelir; işaretlenmeden devam edilemez.
+    await tester.enterText(field(AppStrings.username), 'Ayşe');
+    await tester.pump();
+    expect(enabled(tester, AppStrings.continueLabel), isFalse);
+    await tap(tester, AppStrings.consentText);
+    expect(enabled(tester, AppStrings.continueLabel), isTrue);
+
+    await tap(tester, AppStrings.continueLabel);
+    expect(find.byType(MainShell), findsOneWidget);
+    expect(find.text('Merhaba, Ayşe'), findsOneWidget);
+  });
+
+  testWidgets('yanlış şifre uyarır, doğrusu girer (K1)', (tester) async {
+    await signIn('test1');
+    await AuthService.instance.logout();
+    await openApp(tester);
+
+    await login(tester, 'yanlis123');
+    expect(find.text(AppStrings.loginError), findsOneWidget);
+    expect(enabled(tester, AppStrings.login), isTrue);
+
+    await login(tester, testPassword);
+    expect(find.byType(MainShell), findsOneWidget);
   });
 
   testWidgets('boş giriş hata gösterir', (tester) async {
-    await tester.pumpWidget(const MyApp());
-
-    await tester.tap(find.text(AppStrings.login));
-    await tester.pumpAndSettle();
-
+    await openApp(tester);
+    await tap(tester, AppStrings.login);
     expect(find.text(AppStrings.loginError), findsOneWidget);
   });
 
-  testWidgets('giriş sırasında hata olursa mesaj çıkar, düğme açılır', (
-    tester,
-  ) async {
-    AuthService.instance = AuthService(ThrowingUserStore());
-    await tester.pumpWidget(const MyApp());
-    await tester.enterText(field(AppStrings.username), 'test1');
-    await tester.enterText(field(AppStrings.password), 'Test1234');
-
-    await tester.tap(find.text(AppStrings.login));
-    await tester.pumpAndSettle();
-
-    expect(find.text(AppStrings.unexpectedError), findsOneWidget);
-    expect(
-      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
-      isNotNull,
-    );
+  testWidgets('internet yoksa giriş nedeni yazar', (tester) async {
+    testBackend.failWith = AuthError.offline;
+    await openApp(tester);
+    await login(tester, testPassword);
+    expect(find.text(AppStrings.authOffline), findsOneWidget);
+    expect(enabled(tester, AppStrings.login), isTrue);
   });
 
-  testWidgets('kayıt sırasında hata olursa mesaj çıkar, düğme açılır', (
-    tester,
-  ) async {
-    AuthService.instance = AuthService(ThrowingUserStore());
-    await tester.pumpWidget(const MyApp());
-    await tester.tap(find.text(AppStrings.createAccount));
-    await tester.pumpAndSettle();
-    await tester.enterText(field(AppStrings.username), 'test1');
-    await tester.enterText(field(AppStrings.password), 'Test1234');
-    await tester.enterText(field(AppStrings.passwordRepeat), 'Test1234');
-
-    await tester.tap(find.text(AppStrings.save));
-    await tester.pumpAndSettle();
-
-    expect(find.text(AppStrings.unexpectedError), findsOneWidget);
-    expect(
-      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
-      isNotNull,
-    );
+  testWidgets('Google ile ilk giriş onay ekranına gider', (tester) async {
+    await openApp(tester);
+    await tap(tester, AppStrings.continueWithGoogle);
+    expect(find.byType(AccountSetupScreen), findsOneWidget);
   });
 
-  testWidgets('kayıt → giriş → kabuk', (tester) async {
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Google penceresi kapatılırsa hata yazmaz', (tester) async {
+    testBackend.failWith = AuthError.cancelled;
+    await openApp(tester);
+    await tap(tester, AppStrings.continueWithGoogle);
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.text(AppStrings.unexpectedError), findsNothing);
+  });
 
-    await tester.tap(find.text(AppStrings.createAccount));
-    await tester.pumpAndSettle();
-    await tester.enterText(field(AppStrings.username), 'test1');
-    await tester.enterText(field(AppStrings.password), 'Test1234');
-    await tester.enterText(field(AppStrings.passwordRepeat), 'Test1234');
-    await tester.tap(find.text(AppStrings.save));
-    await tester.pumpAndSettle();
+  testWidgets('şifre sıfırlama adres ister, sonra gönderir', (tester) async {
+    await openApp(tester);
+    await tap(tester, AppStrings.forgotPassword);
+    expect(find.text(AppStrings.invalidEmail), findsOneWidget);
 
-    // Giriş ekranına dönüldü ve bilgi mesajı görünüyor.
-    expect(find.text(AppStrings.accountCreated), findsOneWidget);
-
-    await tester.enterText(field(AppStrings.username), 'test1');
-    await tester.enterText(field(AppStrings.password), 'Test1234');
-    await tester.tap(find.text(AppStrings.login));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(MainShell), findsOneWidget);
+    await tester.enterText(field(AppStrings.email), testEmail('test1'));
+    await tap(tester, AppStrings.forgotPassword);
+    expect(find.text(AppStrings.resetSent), findsOneWidget);
+    expect(testBackend.resetsSent, [testEmail('test1')]);
   });
 
   testWidgets('şifreler uyuşmuyorsa uyarı', (tester) async {
-    await tester.pumpWidget(const MyApp());
-
-    await tester.tap(find.text(AppStrings.createAccount));
-    await tester.pumpAndSettle();
-    await tester.enterText(field(AppStrings.username), 'test1');
-    await tester.enterText(field(AppStrings.password), 'Test1234');
-    await tester.enterText(field(AppStrings.passwordRepeat), 'Baska1234');
-    await tester.tap(find.text(AppStrings.save));
-    await tester.pumpAndSettle();
-
+    await openApp(tester);
+    await register(tester, repeat: 'Baska1234');
     expect(find.text(AppStrings.passwordsDoNotMatch), findsOneWidget);
+  });
+
+  testWidgets('aydınlatma metni giriş ekranından açılır', (tester) async {
+    await openApp(tester);
+    await tap(tester, AppStrings.privacyNotice);
+    expect(find.byType(PrivacyScreen), findsOneWidget);
+    expect(find.text('Veri sorumlusu'), findsOneWidget);
+  });
+
+  testWidgets('Profil: hesap silme şifre ister ve Girişe döner (K8)', (
+    tester,
+  ) async {
+    await signIn('test1');
+    await openApp(tester);
+    await tap(tester, AppStrings.tabProfile);
+    await tester.scrollUntilVisible(find.text(AppStrings.deleteAccount), 200);
+    await tap(tester, AppStrings.deleteAccount);
+    expect(find.text(AppStrings.deleteAccountTitle), findsOneWidget);
+
+    await tester.enterText(field(AppStrings.password), 'yanlis123');
+    await tap(tester, AppStrings.deleteAccount);
+    expect(find.text(AppStrings.loginError), findsOneWidget);
+    expect(testAccounts.count, 1);
+
+    await tester.enterText(field(AppStrings.password), testPassword);
+    await tap(tester, AppStrings.deleteAccount);
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.text(AppStrings.accountDeleted), findsOneWidget);
+    expect(testAccounts.count, 0);
+  });
+
+  test('Firebase hata kodları çevrilir', () {
+    expect(authErrorFromCode('invalid-credential'), AuthError.wrongCredentials);
+    expect(authErrorFromCode('email-already-in-use'), AuthError.emailInUse);
+    expect(authErrorFromCode('network-request-failed'), AuthError.offline);
+    expect(authErrorFromCode('bilinmeyen'), AuthError.unknown);
   });
 }

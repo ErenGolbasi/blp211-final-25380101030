@@ -50,7 +50,7 @@ class ResultScreen extends StatefulWidget {
 
   /// Yeni kaydedilen ve adı olmayan taramanın geçmiş numarası.
   /// Doluysa sayfa açılınca ürün adı sorulur.
-  final int? unnamedRecordId;
+  final String? unnamedRecordId;
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();

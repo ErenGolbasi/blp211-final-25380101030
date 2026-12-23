@@ -1,28 +1,28 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'app_strings.dart';
 import 'app_theme.dart';
-import 'screens/login_screen.dart';
-import 'screens/main_shell.dart';
-import 'services/auth_service.dart';
+import 'firebase_options.dart';
+import 'screens/auth_flow.dart';
 
 Future<void> main() async {
-  // Veritabanı okunmadan önce Flutter'ın hazır olması gerekir.
+  // Firebase başlamadan önce Flutter'ın hazır olması gerekir.
   WidgetsFlutterBinding.ensureInitialized();
-  var loggedIn = false;
   try {
-    loggedIn = await AuthService.instance.restoreSession() != null;
-  } catch (_) {
-    // Oturum okunamazsa uygulama kapanmasın; Giriş ekranı açılır.
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (e) {
+    // Uygulama kapanmasın; AuthGate "Tekrar dene" ekranını gösterir.
+    if (kDebugMode) debugPrint('Firebase başlatılamadı: $e');
   }
-  runApp(MyApp(startLoggedIn: loggedIn));
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, this.startLoggedIn = false});
-
-  /// Önceki oturum açık kaldıysa true: Giriş ekranı atlanır.
-  final bool startLoggedIn;
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +30,8 @@ class MyApp extends StatelessWidget {
       title: AppStrings.appName,
       // Renkler ve görünüm ayarları lib/app_theme.dart dosyasında.
       theme: AppTheme.night(),
-      // Oturum açıksa doğrudan ana kabuk, değilse Giriş ekranı.
-      home: startLoggedIn ? const MainShell() : const LoginScreen(),
+      // Açık oturuma bakar; Giriş ya da ana kabuğu gösterir.
+      home: const AuthGate(),
     );
   }
 }

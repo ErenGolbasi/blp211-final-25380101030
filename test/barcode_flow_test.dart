@@ -25,7 +25,8 @@ import 'package:okibi/services/label_reader.dart';
 import 'package:okibi/services/off_client.dart';
 import 'package:okibi/services/profile_store.dart';
 import 'package:okibi/services/translator.dart';
-import 'package:okibi/services/user_store.dart';
+
+import 'helpers.dart';
 
 class FakeBarcodeReader implements BarcodeReader {
   FakeBarcodeReader({this.code = '8690504158912', this.error});
@@ -88,12 +89,12 @@ class FakeLabelReader implements LabelReader {
 
 class BrokenProfileStore extends InMemoryProfileStore {
   @override
-  Future<Set<String>> load(int userId) async => throw Exception('veritabanı');
+  Future<Set<String>> load(String userId) async => throw Exception('veritabanı');
 }
 
 class BrokenHistoryStore extends InMemoryHistoryStore {
   @override
-  Future<int> add(int userId, ScanRecord record) async =>
+  Future<String> add(String userId, ScanRecord record) async =>
       throw Exception('veritabanı');
 }
 
@@ -123,11 +124,10 @@ const englishProduct = {
 
 void main() {
   setUp(() async {
-    AuthService.instance = AuthService(InMemoryUserStore());
     ProfileStore.instance = InMemoryProfileStore();
     HistoryStore.instance = InMemoryHistoryStore();
-    await AuthService.instance.register('ayse', 'Test1234', 'Test1234');
-    await AuthService.instance.login('ayse', 'Test1234');
+    AuthService.instance = newAuthService();
+    await signIn('ayse');
     await ProfileStore.instance.save(AuthService.instance.currentUser!.id, {
       'gluten',
     });

@@ -39,7 +39,7 @@ Okibi, kullanıcının seçtiği 15 alerji/diyet hassasiyetine göre paketli gı
 - **Çalışma şekli:** Kodu ben yazarım, her adımı yeni başlayan seviyesinde Türkçe açıklarım; siz çalıştırıp anladığınızı onaylarsınız.
 - **Teslim:** GitHub deposu + APK + canlı demo ve sunum (üçü de hazırlanacak)
 - **OCR:** Devam ediyoruz. Hocaya sorulmadı; SPEC 8. bölümde açık soru olarak duruyor.
-- **Open Food Facts kimliği (User-Agent):** `Okibi/1.0 (golbasieren09@gmail.com)`
+- **Open Food Facts kimliği (User-Agent):** `Okibi/1.0`
 
 ---
 
@@ -49,7 +49,7 @@ Okibi, kullanıcının seçtiği 15 alerji/diyet hassasiyetine göre paketli gı
 
 ```
 [Kamera] → [ML Kit OCR, cihazda] ─┐
-                                  ├→ [Metin temizleme] → [Kural motoru + sözlük] → [Sonuç] → [sqflite: geçmiş]
+                                  ├→ [Metin temizleme] → [Kural motoru + sözlük] → [Sonuç] → [Firestore: geçmiş]
 [Barkod] → [Open Food Facts API] ─┘                            ↑
                                                        [Kullanıcının profili]
 ```
@@ -60,12 +60,12 @@ Okibi, kullanıcının seçtiği 15 alerji/diyet hassasiyetine göre paketli gı
 
 | Paket | Ne için |
 |---|---|
-| `sqflite`, `path` | Hesap, profil ve geçmişi telefonda kalıcı tutmak |
+| `firebase_core`, `firebase_auth`, `google_sign_in` | E-posta ve Google ile giriş (SPEC 1.12) |
+| `cloud_firestore` | Profil ve geçmişi hesapta tutmak, telefonda çevrimdışı kopya |
 | `image_picker` | Kamerayla etiket fotoğrafı çekmek (ileride galeri de) |
 | `google_mlkit_text_recognition` | Fotoğraftaki yazıyı okumak (cihazda) |
 | `mobile_scanner` | Barkod okumak |
 | `http` | Open Food Facts sorgusu |
-| `crypto` | Şifreyi özet (hash) olarak saklamak |
 | `flutter_tts` | Sadece "vakit kalırsa" adımında |
 
 **Bilinçli karar:** Durum yönetimi için `provider` paketi kullanmıyoruz, çünkü SPEC'in paket listesinde yok. Bunun yerine Flutter'ın kendi `StatefulWidget` + `setState` yapısını ve basit servis sınıflarını kullanacağız. Bu, yeni başlayan biri için anlaması da en kolay yol. Provider'ı istersek önce SPEC'i güncelleriz.
@@ -98,13 +98,15 @@ okibi/
 
 ### 4.4 Veritabanı (SPEC 5. madde)
 
-| Tablo | Sütunlar |
-|---|---|
-| `users` | id, username (benzersiz), password_hash, salt, created_at |
-| `profile_selections` | user_id, sensitivity_id |
-| `scans` | id, user_id, created_at, source (etiket/barkod), product_name, status (green/yellow/red), findings (JSON metin), analyzed_text |
+SPEC 1.12'den beri veriler Cloud Firestore'da, hesaba bağlı durur (önceki sürüm telefondaki SQLite idi):
 
-Şifre düz yazı olarak asla saklanmaz: her kullanıcıya rastgele bir "tuz" (salt) üretilir, `şifre + tuz` SHA-256 ile özetlenir.
+| Bölüm | Alanlar |
+|---|---|
+| `users/{uid}` | username, consentVersion, consentAt, sensitivities (liste) |
+| `users/{uid}/scans/{id}` | createdAt, source (label/barcode), productName, status, reasons, claims, footnotes |
+| `users/{uid}/deleted_scans/{id}` | aynı alanlar + deletedAt; ekranda gösterilmez |
+
+E-posta ve şifre Firestore'da değil, Firebase Authentication'dadır; uygulama şifreyi görmez, saklamaz. `firestore.rules` her kullanıcıyı yalnız kendi bölümüne sokar.
 
 ### 4.5 Kural motoru (renk kuralı, SPEC 6. madde)
 
@@ -209,10 +211,10 @@ Her adımın sonunda: uygulama çalışır, siz denersiniz, bir Git kaydı (comm
 **Adım 10 – Vakit kalırsa** (sırayla, süre yetmezse atlanır, puan kaybı yok)
 1. Galeriden fotoğraf seçerek tarama (en kolayı, `image_picker` zaten var)
 2. Sonucun sesli okunması (`flutter_tts`)
-3. Sunucuya/buluta yedekleme: 3 haftalık sürede gerçekçi değil; **önerim bu sürümde yapmamak**, SPEC'te "vakit kalırsa" olarak kalabilir
+3. Hesapların ve verilerin Firebase'e taşınması (SPEC 1.12, dal `adim10-firebase`)
 
 **Adım 11 – Test ve cilalama**
-- K1–K6'nın tek tek elle denenmesi ve sonuçların bir tabloya yazılması
+- K1–K8'in tek tek elle denenmesi ve sonuçların bir tabloya yazılması
 - 10–15 gerçek Türk ürünüyle deneme (bisküvi, çikolata, çorba, sos vb.); yanlış sonuç verenlere göre sözlüğün iyileştirilmesi
 - K4 için gerçekten Open Food Facts'te bulunan bir barkodun seçilmesi ve SPEC'te güncellenmesi
 - Geliştirme deneme alanının kaldırılması, uygulama ikonu ve adı
@@ -220,7 +222,10 @@ Her adımın sonunda: uygulama çalışır, siz denersiniz, bir Git kaydı (comm
 **Adım 12 – Teslim paketi**
 - **APK:** imzalı sürüm (`flutter build apk --release`), imza anahtarı Git'e konmaz
   - ML Kit için R8 kuralları: `android/app/proguard-rules.pro` içine `-dontwarn com.google.mlkit.vision.text.chinese.**` (ve `.devanagari.**`, `.japanese.**`, `.korean.**`), `buildTypes.release`'te `proguardFiles(...)`. Demo haftasından önce bir deneme release derlemesi yapılır.
-- **KVKK:** gizlilik metni, geçmişten silinen taramaların telefonda `deleted_scans` tablosunda saklandığını söyler; hesap silme bu tabloyu da siler (ON DELETE CASCADE)
+- **KVKK:** aydınlatma metni, açık rıza ve hesap silme uygulamada hazır (SPEC 1.12). Gerçek kullanıcılara açmadan önce uygulama dışında: Google ile standart sözleşme + 5 iş günü içinde KVKK Kurumu'na bildirim, metnin bir hukukçuya okutulması
+  - Derlerken iletişim adresi verilir: `--dart-define=PRIVACY_CONTACT=…`; adres depoya yazılmaz
+  - Google Play "Veri güvenliği" formu ve uygulama dışından hesap silme isteği için bir web adresi gerekir
+- **Google ile giriş:** yayın imzasının SHA-1 ve SHA-256 değerleri Firebase'e eklenir, yoksa yalnız geliştirme sürümünde çalışır
 - **GitHub:** README (ne yapar, nasıl çalıştırılır, ekran görüntüleri, kullanılan kaynaklar), SPEC değişiklik günlüğü güncel, son kayıt gönderilmiş
 - **Sunum:** Okibi'ye göre yeni slaytlar (önceki "EtiketAI" sunumu yapay zekalı sürümdü, uyarlanacak), canlı demo senaryosu, yedek olarak demo videosu
 - **Demo provası:** Hocanın sorabileceği sorular ve cevapları (OCR yapay zeka mı? Şifre nasıl saklanıyor? Barkod bulunmazsa ne oluyor? Sözlüğü nereden aldınız?)

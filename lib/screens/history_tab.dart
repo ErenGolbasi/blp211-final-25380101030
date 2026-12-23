@@ -21,7 +21,7 @@ class HistoryTab extends StatefulWidget {
 class _HistoryTabState extends State<HistoryTab> {
   final HistoryStore _store = HistoryStore.instance;
   // Bir kez okunur: çıkış yapılırken currentUser boşalır.
-  final int _userId = AuthService.instance.currentUser!.id;
+  final String _userId = AuthService.instance.currentUser!.id;
 
   List<ScanRecord>? _records; // null: henüz okunmadı
   bool _loadFailed = false; // Okuma hata verdiyse true.

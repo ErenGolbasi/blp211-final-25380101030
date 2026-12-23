@@ -1,27 +1,28 @@
 // Profil seçimleri deposu arayüzü ve test için bellekte çalışan sürümü.
-import 'sqflite_profile_store.dart';
+import 'firestore_account_store.dart';
 
 abstract class ProfileStore {
   // Final değil: testlerde sahte depoyla değiştirilebilir.
-  static ProfileStore instance = SqfliteProfileStore();
+  static ProfileStore instance = FirestoreAccountStore.instance;
 
-  /// Kullanıcının kayıtlı hassasiyet kimliklerini döndürür (yoksa boş küme).
-  Future<Set<String>> load(int userId);
+  /// Hesapta kayıtlı hassasiyet kimlikleri (seçim yoksa boş küme).
+  /// Okunamazsa hata verir: boş küme dönseydi tarama yanlışlıkla yeşil olurdu.
+  Future<Set<String>> load(String userId);
 
-  /// Kullanıcının seçimlerini verilen kimliklerle değiştirir.
-  Future<void> save(int userId, Set<String> sensitivityIds);
+  /// Hesabın seçimlerini verilen kimliklerle değiştirir.
+  Future<void> save(String userId, Set<String> sensitivityIds);
 }
 
 /// Testlerde kullanılan, veritabanı gerektirmeyen depo.
 class InMemoryProfileStore implements ProfileStore {
-  final Map<int, Set<String>> _selections = {};
+  final Map<String, Set<String>> _selections = {};
 
   @override
-  Future<Set<String>> load(int userId) async =>
+  Future<Set<String>> load(String userId) async =>
       Set.of(_selections[userId] ?? const <String>{});
 
   @override
-  Future<void> save(int userId, Set<String> sensitivityIds) async {
+  Future<void> save(String userId, Set<String> sensitivityIds) async {
     // Kopya saklanır; ekrandaki küme sonradan değişse de kayıt değişmez.
     _selections[userId] = Set.of(sensitivityIds);
   }

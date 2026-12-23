@@ -53,3 +53,7 @@ key.properties
 *.keystore
 *.apk
 *.aab
+
+# Firebase: destek e-postası içeren giriş ayarı ve günlükler depoya girmez
+/firebase.auth.json
+*-debug.log

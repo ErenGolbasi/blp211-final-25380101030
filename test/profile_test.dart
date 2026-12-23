@@ -8,27 +8,26 @@ import 'package:okibi/screens/main_shell.dart';
 import 'package:okibi/services/auth_service.dart';
 import 'package:okibi/services/history_store.dart';
 import 'package:okibi/services/profile_store.dart';
-import 'package:okibi/services/user_store.dart';
+
+import 'helpers.dart';
 
 // Kaydederken hata fırlatan sahte depo.
 class ThrowingProfileStore implements ProfileStore {
   @override
-  Future<Set<String>> load(int userId) async => {};
+  Future<Set<String>> load(String userId) async => {};
 
   @override
-  Future<void> save(int userId, Set<String> sensitivityIds) async {
+  Future<void> save(String userId, Set<String> sensitivityIds) async {
     throw Exception('veritabanı hatası');
   }
 }
 
 void main() {
   setUp(() async {
-    AuthService.instance = AuthService(InMemoryUserStore());
+    AuthService.instance = newAuthService();
     ProfileStore.instance = InMemoryProfileStore();
     HistoryStore.instance = InMemoryHistoryStore();
-    await AuthService.instance.register('ayse', 'Test1234', 'Test1234');
-    await AuthService.instance.register('mehmet', 'Test1234', 'Test1234');
-    await AuthService.instance.login('ayse', 'Test1234');
+    await signIn('ayse');
   });
 
   // Kabuğu sıfırdan açar ve Profil sekmesine geçer.
@@ -79,8 +78,8 @@ void main() {
     expect(find.text(AppStrings.saved), findsOneWidget);
 
     // Çıkış yapıp yeniden giriş: uygulamayı kapatıp açmaya benzer.
-    AuthService.instance.logout();
-    await AuthService.instance.login('ayse', 'Test1234');
+    await AuthService.instance.logout();
+    await signIn('ayse');
     await openProfile(tester);
 
     expect(isChecked(tester, 'Gluten'), isTrue);
@@ -98,8 +97,8 @@ void main() {
     await check(tester, 'Gluten');
     await save(tester);
 
-    AuthService.instance.logout();
-    await AuthService.instance.login('mehmet', 'Test1234');
+    await AuthService.instance.logout();
+    await signIn('mehmet');
     await openProfile(tester);
 
     expect(isChecked(tester, 'Gluten'), isFalse);

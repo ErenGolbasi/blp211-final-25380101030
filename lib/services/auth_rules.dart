@@ -1,53 +1,18 @@
-// Kullanıcı adı ve şifre kuralları: tuz üretme, şifre özeti, doğrulama.
-// Ekrandan ve veritabanından bağımsız, saf Dart kodu.
-import 'dart:convert';
-import 'dart:math';
-
-import 'package:crypto/crypto.dart';
+// Kayıt kuralları: e-posta biçimi, kullanıcı adı, şifre uzunluğu.
+// Ekrandan ve Firebase'den bağımsız, saf Dart kodu.
 
 const int minUsernameLength = 3;
+const int maxUsernameLength = 30;
 const int minPasswordLength = 6;
 
-enum RegistrationError {
-  usernameTooShort,
-  passwordTooShort,
-  passwordsDoNotMatch,
-}
+/// Yazım hatasını yakalar: bir "@", ardından noktalı bir adres, boşluk yok.
+/// Adresin gerçekten var olduğunu doğrulama e-postası gösterir.
+bool looksLikeEmail(String email) =>
+    RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email);
 
-/// 16 rastgele bayttan 32 karakterlik hex tuz üretir.
-String generateSalt() {
-  final random = Random.secure();
-  final bytes = List<int>.generate(16, (_) => random.nextInt(256));
-  // Her bayt 2 hex karaktere çevrilir (örn. 10 -> "0a").
-  return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
-}
+/// Baştaki ve sondaki boşlukları atar, aradakileri teke indirir.
+String cleanUsername(String raw) => raw.trim().replaceAll(RegExp(r'\s+'), ' ');
 
-/// Şifreyi tuzla birleştirip SHA-256 özetini (64 hex karakter) döndürür.
-String hashPassword(String password, String salt) {
-  return sha256.convert(utf8.encode(salt + password)).toString();
-}
-
-/// Baştaki/sondaki boşlukları atar, Türkçe kurallarıyla küçük harfe çevirir.
-String normalizeUsername(String raw) {
-  // Dart'ın toLowerCase'i İ ve I'yı Türkçe yapmaz; önce elle çeviriyoruz.
-  final turkish = raw.replaceAll('İ', 'i').replaceAll('I', 'ı');
-  return turkish.toLowerCase().trim();
-}
-
-/// İlk bulunan hatayı döndürür; sorun yoksa null.
-RegistrationError? validateRegistration(
-  String username,
-  String password,
-  String confirm,
-) {
-  if (normalizeUsername(username).length < minUsernameLength) {
-    return RegistrationError.usernameTooShort;
-  }
-  if (password.length < minPasswordLength) {
-    return RegistrationError.passwordTooShort;
-  }
-  if (password != confirm) {
-    return RegistrationError.passwordsDoNotMatch;
-  }
-  return null;
-}
+bool isValidUsername(String username) =>
+    username.length >= minUsernameLength &&
+    username.length <= maxUsernameLength;

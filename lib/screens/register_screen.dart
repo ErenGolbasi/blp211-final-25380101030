@@ -1,11 +1,13 @@
-// Hesap oluşturma ekranı: kullanıcı adı, şifre ve şifre tekrarı alır.
+// Hesap oluşturma ekranı: e-posta, şifre ve şifre tekrarı alır.
+// Kullanıcı adı, e-posta doğrulandıktan sonra sorulur.
 
 import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
-import '../app_theme.dart';
 import '../services/auth_service.dart';
 import '../widgets/night_background.dart';
+import 'auth_flow.dart';
+import 'privacy_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -14,72 +16,26 @@ class RegisterScreen extends StatefulWidget {
   State<RegisterScreen> createState() => _RegisterScreenState();
 }
 
-class _RegisterScreenState extends State<RegisterScreen> {
-  final _usernameController = TextEditingController();
+class _RegisterScreenState extends State<RegisterScreen> with AuthActions {
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
-  String? _error;
-  bool _busy = false;
 
   @override
   void dispose() {
-    _usernameController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
     super.dispose();
   }
 
-  // Servisin verdiği sonucu ekranda gösterilecek yazıya çevirir.
-  String? _messageFor(RegisterResult result) {
-    switch (result) {
-      case RegisterResult.success:
-        return null;
-      case RegisterResult.usernameTaken:
-        return AppStrings.usernameTaken;
-      case RegisterResult.usernameTooShort:
-        return AppStrings.usernameTooShort;
-      case RegisterResult.passwordTooShort:
-        return AppStrings.passwordTooShort;
-      case RegisterResult.passwordsDoNotMatch:
-        return AppStrings.passwordsDoNotMatch;
-    }
-  }
-
-  Future<void> _save() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    final RegisterResult result;
-    try {
-      result = await AuthService.instance.register(
-        _usernameController.text,
-        _passwordController.text,
-        _confirmController.text,
-      );
-    } catch (_) {
-      // Veritabanı hatası gibi beklenmedik durumlarda düğme kilitli kalmasın.
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _error = AppStrings.unexpectedError;
-      });
-      return;
-    }
-    if (!mounted) return;
-    if (result != RegisterResult.success) {
-      setState(() {
-        _busy = false;
-        _error = _messageFor(result);
-      });
-      return;
-    }
-    // Mesajı geri dönmeden önce Giriş ekranının Scaffold'una gösteriyoruz;
-    // messenger, ekran kapansa da yaşamaya devam eder.
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text(AppStrings.accountCreated)));
-    Navigator.of(context).pop();
-  }
+  void _register() => runStep(
+    () => AuthService.instance.register(
+      _emailController.text,
+      _passwordController.text,
+      _confirmController.text,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -90,13 +46,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             TextField(
-              controller: _usernameController,
-              decoration: const InputDecoration(labelText: AppStrings.username),
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              autocorrect: false,
+              autofillHints: const [AutofillHints.email],
+              decoration: const InputDecoration(labelText: AppStrings.email),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _passwordController,
               obscureText: true,
+              autofillHints: const [AutofillHints.newPassword],
               decoration: const InputDecoration(labelText: AppStrings.password),
             ),
             const SizedBox(height: 12),
@@ -107,15 +67,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 labelText: AppStrings.passwordRepeat,
               ),
             ),
-            if (_error != null) ...[
-              const SizedBox(height: 8),
-              Text(_error!, style: const TextStyle(color: AppColors.danger)),
-            ],
+            errorText(),
             const SizedBox(height: 16),
             FilledButton(
-              onPressed: _busy ? null : _save,
-              child: const Text(AppStrings.save),
+              onPressed: busy ? null : _register,
+              child: const Text(AppStrings.createAccount),
             ),
+            const PrivacyLink(),
           ],
         ),
       ),

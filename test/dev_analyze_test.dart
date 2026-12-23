@@ -7,14 +7,14 @@ import 'package:okibi/app_theme.dart';
 import 'package:okibi/screens/dev_analyze_screen.dart';
 import 'package:okibi/services/auth_service.dart';
 import 'package:okibi/services/profile_store.dart';
-import 'package:okibi/services/user_store.dart';
+
+import 'helpers.dart';
 
 void main() {
   setUp(() async {
-    AuthService.instance = AuthService(InMemoryUserStore());
     ProfileStore.instance = InMemoryProfileStore();
-    await AuthService.instance.register('test1', 'Test1234', 'Test1234');
-    await AuthService.instance.login('test1', 'Test1234');
+    AuthService.instance = newAuthService();
+    await signIn('test1');
     await ProfileStore.instance
         .save(AuthService.instance.currentUser!.id, {'gluten'});
   });

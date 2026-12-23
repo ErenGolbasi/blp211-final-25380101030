@@ -10,12 +10,13 @@ import 'package:okibi/screens/result_screen.dart';
 import 'package:okibi/services/auth_service.dart';
 import 'package:okibi/services/history_store.dart';
 import 'package:okibi/services/profile_store.dart';
-import 'package:okibi/services/user_store.dart';
 import 'package:okibi/widgets/motion.dart';
 import 'package:okibi/widgets/night_background.dart';
 import 'package:okibi/widgets/result_card.dart';
 
-int get _userId => AuthService.instance.currentUser!.id;
+import 'helpers.dart';
+
+String get _userId => AuthService.instance.currentUser!.id;
 
 Future<void> _addRecord(String name, ResultStatus status) =>
     HistoryStore.instance.add(
@@ -45,11 +46,10 @@ Future<void> _goTab(WidgetTester tester, String label) async {
 
 void main() {
   setUp(() async {
-    AuthService.instance = AuthService(InMemoryUserStore());
     ProfileStore.instance = InMemoryProfileStore();
     HistoryStore.instance = InMemoryHistoryStore();
-    await AuthService.instance.register('test1', 'Test1234', 'Test1234');
-    await AuthService.instance.login('test1', 'Test1234');
+    AuthService.instance = newAuthService();
+    await signIn('test1');
   });
 
   group('hareketli arka plan', () {

@@ -16,7 +16,8 @@ import 'package:okibi/services/dictionary_loader.dart';
 import 'package:okibi/services/history_store.dart';
 import 'package:okibi/services/label_reader.dart';
 import 'package:okibi/services/profile_store.dart';
-import 'package:okibi/services/user_store.dart';
+
+import 'helpers.dart';
 
 class FakeLabelReader implements LabelReader {
   FakeLabelReader({
@@ -64,7 +65,7 @@ class FakeLabelReader implements LabelReader {
 // Kaydetme hep hata verir.
 class BrokenHistoryStore extends InMemoryHistoryStore {
   @override
-  Future<int> add(int userId, ScanRecord record) async =>
+  Future<String> add(String userId, ScanRecord record) async =>
       throw Exception('veritabanı');
 }
 
@@ -73,7 +74,7 @@ class SlowHistoryStore extends InMemoryHistoryStore {
   final Completer<void> gate = Completer<void>();
 
   @override
-  Future<int> add(int userId, ScanRecord record) async {
+  Future<String> add(String userId, ScanRecord record) async {
     await gate.future;
     return super.add(userId, record);
   }
@@ -85,11 +86,10 @@ Future<List<ScanRecord>> history() =>
 
 void main() {
   setUp(() async {
-    AuthService.instance = AuthService(InMemoryUserStore());
     ProfileStore.instance = InMemoryProfileStore();
     HistoryStore.instance = InMemoryHistoryStore();
-    await AuthService.instance.register('ayse', 'Test1234', 'Test1234');
-    await AuthService.instance.login('ayse', 'Test1234');
+    AuthService.instance = newAuthService();
+    await signIn('ayse');
     await ProfileStore.instance.save(AuthService.instance.currentUser!.id, {
       'gluten',
     });

@@ -1,5 +1,6 @@
 import 'models/analysis.dart';
 import 'models/sensitivity.dart';
+import 'services/auth_backend.dart';
 
 // Uygulamadaki bütün Türkçe yazılar burada durur; ekranlar buradan okur.
 // Böylece bir yazıyı değiştirmek için tek yere bakmak yeterli olur.
@@ -9,25 +10,82 @@ class AppStrings {
   static const String appName = 'Okibi';
 
   // Giriş / hesap oluşturma.
+  static const String email = 'E-posta';
   static const String username = 'Kullanıcı adı';
+  static const String usernameHint = 'Uygulamada görünecek ad';
   static const String password = 'Şifre';
   static const String passwordRepeat = 'Şifre tekrar';
   static const String login = 'Giriş yap';
   static const String createAccount = 'Hesap oluştur';
   static const String save = 'Kaydet';
   static const String logout = 'Çıkış';
+  static const String continueWithGoogle = 'Google ile devam et';
+  static const String forgotPassword = 'Şifremi unuttum';
+  static const String resetSent =
+      'Bu adrese ait bir hesap varsa şifre sıfırlama bağlantısı gönderildi. '
+      'Gereksiz klasörüne de bakın.';
+  static const String accountLoadFailed =
+      'Hesap bilgileri alınamadı. İnternet bağlantınızı kontrol edin.';
+
+  // E-posta doğrulama.
+  static const String verifyTitle = 'E-postanızı doğrulayın';
+  static String verifyBody(String email) =>
+      '$email adresine bir bağlantı gönderdik. Bağlantıya dokunun, sonra '
+      'buraya dönüp "Doğruladım"a basın. Gelmediyse gereksiz klasörüne bakın.';
+  static const String verified = 'Doğruladım';
+  static const String resend = 'Tekrar gönder';
+  static const String verificationSent = 'Doğrulama bağlantısı gönderildi';
+  static const String notVerifiedYet =
+      'Henüz doğrulanmamış görünüyor. E-postadaki bağlantıya dokunun.';
+
+  // Hesabı tamamlama ve açık rıza.
+  static const String setupTitle = 'Hesabınızı tamamlayın';
+  static const String privacyNotice = 'Aydınlatma metni';
+  static const String consentText =
+      'Hassasiyet seçimlerimin ve tarama geçmişimin (sağlık ve inanç bilgisi '
+      'sayılabilir) hesabımda saklanmasına ve Google\'ın yurt dışındaki '
+      'sunucularına aktarılmasına açık rıza veriyorum.';
+  static const String continueLabel = 'Devam et';
+
+  // Hesap silme.
+  static const String deleteAccount = 'Hesabımı sil';
+  static const String deleteAccountTitle = 'Hesabınız silinsin mi?';
+  static const String deleteAccountBody =
+      'Hassasiyetleriniz, geçmişiniz ve hesabınız kalıcı olarak silinir. '
+      'Bu işlem geri alınamaz.';
+  static const String deleteWithPassword = 'Onaylamak için şifrenizi yazın.';
+  static const String deleteWithGoogle =
+      'Onaylamak için Google hesabınızı seçmeniz istenecek.';
+  static const String accountDeleted = 'Hesabınız silindi';
 
   // Hata ve bilgi mesajları.
-  static const String loginError = 'Kullanıcı adı veya şifre hatalı';
+  static const String loginError = 'E-posta veya şifre hatalı';
   static const String unexpectedError =
       'Bir sorun oluştu, lütfen tekrar deneyin';
-  static const String usernameTooShort =
-      'Kullanıcı adı en az 3 karakter olmalı';
+  static const String usernameLength =
+      'Kullanıcı adı 3-30 karakter olmalı';
   static const String passwordTooShort = 'Şifre en az 6 karakter olmalı';
   static const String passwordsDoNotMatch = 'Şifreler uyuşmuyor';
-  static const String usernameTaken = 'Bu kullanıcı adı alınmış';
-  static const String accountCreated =
-      'Hesap oluşturuldu, giriş yapabilirsiniz';
+  static const String emailInUse = 'Bu e-postayla açılmış bir hesap var';
+  static const String invalidEmail = 'Geçerli bir e-posta adresi yazın';
+  static const String authOffline = 'Bunun için internet bağlantısı gerekli';
+  static const String tooManyRequests =
+      'Çok fazla deneme yapıldı, biraz sonra tekrar deneyin';
+
+  // Giriş hatasının yazısı; null: gösterilecek bir şey yok.
+  static String? authError(AuthError error) => switch (error) {
+    AuthError.wrongCredentials => loginError,
+    AuthError.emailInUse => emailInUse,
+    AuthError.invalidEmail => invalidEmail,
+    AuthError.weakPassword => passwordTooShort,
+    AuthError.passwordsDoNotMatch => passwordsDoNotMatch,
+    AuthError.usernameLength => usernameLength,
+    AuthError.offline => authOffline,
+    AuthError.tooManyRequests => tooManyRequests,
+    AuthError.cancelled => null,
+    AuthError.unknown => unexpectedError,
+  };
+
   static const String saved = 'Kaydedildi';
   static const String checkPackage = 'Ambalajı kendiniz de kontrol edin';
 

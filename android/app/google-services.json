@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "980610518520",
+    "project_id": "okibi-mobil",
+    "storage_bucket": "okibi-mobil.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:980610518520:android:2ab2f637b1fcc929cc9a0d",
+        "android_client_info": {
+          "package_name": "com.erengolbasi.okibi"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "980610518520-lg5hlq2m9od65t0nsj8ouulmraqitfdo.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.erengolbasi.okibi",
+            "certificate_hash": "8a60d7ca85728e2e35523b3b6a74f425e44a3e2a"
+          }
+        },
+        {
+          "client_id": "980610518520-2v6punt8at2au0m1n5ujo1l8m2e417p3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAjmzbCoWKiCyx-XIMN-eiY1GXXU4g1V7Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "980610518520-2v6punt8at2au0m1n5ujo1l8m2e417p3.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "980610518520-9oe8lrfvpr2od6ncou130ccph86tpr1a.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.erengolbasi.okibi"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
