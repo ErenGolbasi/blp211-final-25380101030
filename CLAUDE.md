@@ -26,7 +26,7 @@ flutter run -d <device-id>
 flutter build apk --release                       # Adım 12; signing keys are gitignored
 ```
 
-Devices: Android emulator `Pixel_6a` (start it in the user's terminal with `emulator.exe -avd Pixel_6a -camera-back webcam0` so labels can be shown to the PC's USB camera; Google sign-in needs a Google account added on the emulator), and the user's phone (TECNO POVA Neo 2, Android 12, arm64) over USB or wireless ADB. Wireless reconnect helper: `C:\projeler\telefon-bagla.cmd` (port changes after reboot/toggle; mDNS discovery doesn't work on this network, so it asks for ip:port). No Mac/iPhone: iOS code and Info.plist permission strings are written but never built or tested.
+Devices: Android emulator `Pixel_6a` (start it in the user's terminal with `emulator.exe -avd Pixel_6a -camera-back webcam0 -no-snapshot` (loading the saved snapshot hung once) so labels can be shown to the PC's USB camera; Google sign-in needs a Google account added on the emulator), and the user's phone (TECNO POVA Neo 2, Android 12, arm64) over USB or wireless ADB. Wireless reconnect helper: `C:\projeler\telefon-bagla.cmd` (port changes after reboot/toggle; mDNS discovery doesn't work on this network, so it asks for ip:port). No Mac/iPhone: iOS code and Info.plist permission strings are written but never built or tested.
 
 ## Environment gotchas (this machine)
 
