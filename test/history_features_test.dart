@@ -212,6 +212,7 @@ void main() {
     expect(find.text(AppStrings.staleProfile), findsOneWidget);
     // Kayıtlı sonuç değişmez; favoriden çıkarılabilir.
     expect(find.text(AppStrings.resultSafe), findsOneWidget);
+    await scrollToText(tester, AppStrings.inSafeProducts);
     await _tap(tester, find.text(AppStrings.inSafeProducts));
     expect(find.text(AppStrings.addSafeProduct), findsNothing);
   });

@@ -14,6 +14,7 @@ import '../services/off_client.dart';
 import '../services/product_evaluator.dart';
 import '../services/profile_store.dart';
 import '../services/result_text.dart';
+import '../services/speech_script.dart';
 import '../services/translator.dart';
 import '../widgets/night_background.dart';
 import 'result_screen.dart';
@@ -98,6 +99,16 @@ class _ProductLookupScreenState extends State<ProductLookupScreen> {
         footnotes: footnotes,
         checkedFor: selected.toList(),
         foundFor: result.foundIds,
+        speech: speechLines(
+          result,
+          // Metin, çeviri ya da alerjen bilgisi eksikse sesli de söylenir.
+          incomplete:
+              evaluation.translationFailed ||
+              evaluation.otherLanguageOnly ||
+              evaluation.unknownAllergen ||
+              (product.turkishText == null && product.englishText == null),
+          unverified: evaluation.unverifiedText,
+        ),
         barcode: widget.barcode,
       );
       final recordId = await addToHistory(userId, record);

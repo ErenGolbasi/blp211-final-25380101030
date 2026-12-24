@@ -190,6 +190,7 @@ void main() {
     expect(find.text(AppStrings.resultDanger), findsOneWidget);
     expect(find.text('Buğday unu: gluten içerir.'), findsOneWidget);
     expect(find.text('• Domuz içermez'), findsOneWidget);
+    await scrollToText(tester, AppStrings.offVolunteers);
     expect(find.text(AppStrings.offSource), findsOneWidget);
     expect(find.text(AppStrings.offVolunteers), findsOneWidget);
 

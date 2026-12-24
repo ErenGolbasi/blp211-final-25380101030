@@ -44,6 +44,8 @@ dependencies:
   cloud_firestore: ^7.3.0
   google_sign_in: ^7.2.0
   image_picker: ^1.2.4
+  audioplayers: ^6.8.1
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
@@ -70,6 +72,14 @@ flutter:
   # Alerjen/katkı sözlüğü (Adım 5).
   assets:
     - assets/dictionary/
+    # Sesli okuma: ses listesi ve her sesin kendi klasörü.
+    - assets/voices/
+    - assets/voices/tr_ada/
+    - assets/voices/tr_kaan/
+    - assets/voices/en_emma/
+    - assets/voices/en_george/
+    - assets/voices/de_lena/
+    - assets/voices/de_jonas/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

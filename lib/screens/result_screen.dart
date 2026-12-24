@@ -10,12 +10,14 @@ import '../services/auth_service.dart';
 import '../services/history_store.dart';
 import '../services/record_check.dart';
 import '../services/result_text.dart';
+import '../services/speech_script.dart';
 import '../widgets/free_claims.dart';
 import '../widgets/haptics.dart';
 import '../widgets/night_background.dart';
 import '../widgets/product_name_dialog.dart';
 import '../widgets/record_style.dart';
 import '../widgets/result_card.dart';
+import '../widgets/speech_button.dart';
 
 class ResultScreen extends StatefulWidget {
   /// Yeni taramanın sonucu. Adı yoksa sayfa açılınca ürün adı sorulur.
@@ -187,6 +189,14 @@ class _ResultScreenState extends State<ResultScreen> {
               detail: reasons.isEmpty
                   ? AppStrings.noRiskFound
                   : reasons.join('\n'),
+              action: SpeechButton(
+                lines: recordSpeech(
+                  result.status,
+                  record?.speech,
+                  stale: stale != null,
+                ),
+                fresh: widget.fresh,
+              ),
             ),
             FreeClaimsList(claims: result.freeClaims),
             // Favoriden çıkarmak her zaman mümkün.

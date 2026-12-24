@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:okibi/app_strings.dart';
 import 'package:okibi/app_theme.dart';
 import 'package:okibi/screens/main_shell.dart';
+import 'package:okibi/screens/speech_screen.dart';
 import 'package:okibi/services/auth_service.dart';
 import 'package:okibi/services/history_store.dart';
 import 'package:okibi/services/profile_store.dart';
@@ -200,6 +201,15 @@ void main() {
     await save(tester);
     expect(find.text(AppStrings.ownItemInvalid), findsOneWidget);
     expect(await saved(), {'own:tarçın'});
+  });
+
+  testWidgets('"Sesli okuma" satırı ses seçme ekranını açar', (tester) async {
+    await openProfile(tester);
+    await tester.ensureVisible(find.text(AppStrings.speechTitle));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.speechTitle));
+    await tester.pumpAndSettle();
+    expect(find.byType(SpeechScreen), findsOneWidget);
   });
 
   testWidgets('kendi maddesi ana sayfadaki seçimlerde görünür', (tester) async {

@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.17 |
+| Sürüm | 1.18 |
 | Tarih | 23.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -25,7 +25,7 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 
 ### 2.2 Vakit kalırsa
 
-- Sonuç açıklamasının sesli okunması
+- Sonuç açıklamasının sesli okunması (1.18'de eklendi)
 
 ### 2.3 Kapsam dışı
 
@@ -51,9 +51,10 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 | Ana sayfa (sekme) | Karşılama, seçili hassasiyetler (en çok dört tanesi ve kalan sayısı), büyük yuvarlak "Etiket tara" düğmesi, "Barkod okut" düğmesi, "Tarama sonuçlarınız" kutusu (kaç tarama uygun, dikkat ve uygun değil çıktı; üç sütun; dokununca İstatistik; hiç tarama yoksa görünmez), son iki tarama ("Son taramalar"; dokununca Sonuç) | Etiket kamerası, Barkod okuma |
 | Etiket kamerası | Sekmelerin üstünde tam ekran açılır; uygulama içi canlı kamera görüntüsü, yol gösteren çerçeve, "Yalnızca \"İçindekiler\" yazan bölümü çerçeveye alın" uyarısı, deklanşör düğmesi (tek dokunuşla arka arkaya 3 kare), fener, dokunarak odaklama, iki parmakla yakınlaştırma, "Yuvarlak paket" seçeneği (kenar çizgileri; kare ayrıca düzleştirilip okunur), "Galeri" düğmesi (kamera izni verilmediyse ya da kamera açılamadıysa da görünür) | Fotoğraf kırpma (Galeri'den fotoğraf seçilince); Sonuç; "İçindekiler" bulunamazsa uyarı ("Tekrar çek" / "Kapat"); geri ile Ana sayfa |
 | Fotoğraf kırpma | Galeriden seçilen fotoğraf ve üstünde bütün fotoğrafı saran çerçeve; köşesinden ya da kenarından sürüklenince küçülür, içinden sürüklenince yer değiştirir; "Köşeleri sürükleyin, yalnız \"İçindekiler\" bölümü kalsın" yazısı; "Etiketi oku" düğmesi (çerçeve değiştirilmezse fotoğrafın tamamı okunur) | Sonuç; "İçindekiler" bulunamazsa aynı uyarı; geri ile Etiket kamerası |
-| Profil (sekme) | Dört kategoride (Alerjiler, Beslenme, Katkılar, Diğer) 28 hassasiyetin işaretlenebilir listesi; kategoriler açılıp kapanır, başlıkta seçili sayısı yazar; "Kendi yasaklı maddelerim" bölümü (madde yazıp ekleme, çarpıyla silme, "yalnız yazdığınız kelime aranır" notu); "Kaydet" düğmesi; Kaydet'e dokununca "Kaydedildi" bildirimi çıkar ve kullanıcı sekmede kalır; en altta "Aydınlatma metni" ve "Hesabımı sil" (e-posta hesabında şifre, Google hesabında Google ile yeniden doğrulama ister) | Diğer sekmeler; Giriş (hesap silinince) |
+| Profil (sekme) | Dört kategoride (Alerjiler, Beslenme, Katkılar, Diğer) 28 hassasiyetin işaretlenebilir listesi; kategoriler açılıp kapanır, başlıkta seçili sayısı yazar; "Kendi yasaklı maddelerim" bölümü (madde yazıp ekleme, çarpıyla silme, "yalnız yazdığınız kelime aranır" notu); "Kaydet" düğmesi; Kaydet'e dokununca "Kaydedildi" bildirimi çıkar ve kullanıcı sekmede kalır; "Sesli okuma" satırı; en altta "Aydınlatma metni" ve "Hesabımı sil" (e-posta hesabında şifre, Google hesabında Google ile yeniden doğrulama ister) | Diğer sekmeler; Sesli okuma; Giriş (hesap silinince) |
+| Sesli okuma | "Yeni sonuçları otomatik oku" anahtarı (kapalı gelir); "Size kim okusun?" başlığı altında dile göre gruplanmış altı kişi (Türkçe Ada ve Kaan, İngilizce Emma ve George, Almanca Lena ve Jonas): çizim portre, ad ve kısa tanıtım; kişiye dokununca seçilir ve kendini tanıtır, konuşurken portrenin ağzı oynar, yeniden dokununca susar; kişilerin gerçek olmadığını, seslerin yapay zekayla üretildiğini söyleyen not; seçimler hemen kaydedilir | Geri ile Profil |
 | Barkod okuma | Sekmelerin üstünde tam ekran açılır; kamera görüntüsü, barkod çerçevesi, "Barkodu çerçeveye alın" yazısı; barkod okununca "Ürün aranıyor…" bekleme ekranı (dil paketi inerken bunu da yazar) | Sonuç; ürün bulunamazsa Ana kabuk ve "Ürün bulunamadı, etiketi fotoğraflayın" penceresi ("Kapat" / "Etiketi çek"); geri ile Ana sayfa |
-| Sonuç | Sekmelerin üstünde tam ekran açılır; renkli durum, riskli maddeler ve nedenleri, etiketin "içermez" dediği maddeler ("Etikete göre içermiyor" başlığı altında), "Ambalajı kendiniz de kontrol edin" uyarısı; barkod sonucunda ayrıca kaynak notları ve çeviri kullanıldıysa çeviri notu; adı olmayan yeni taramada (etiket ya da adsız barkod) "Ürünün adı ne?" penceresi açılır (Kaydet / Atla), ürün adı üstte yazar ve yanındaki kalemle değiştirilir; yeşil sonuçta "Güvenli ürünlerime ekle" düğmesi (profilde hiç hassasiyet seçili değilse çıkmaz); geçmişten açılan yeşil kayıt güncelliğini yitirdiyse kartın üstünde "yeniden tarayın" uyarısı; yeni sonuçta titreşim (kırmızıda daha güçlü) | Geri ile önceki ekran (Ana sayfa veya Geçmiş) |
+| Sonuç | Sekmelerin üstünde tam ekran açılır; renkli durum, riskli maddeler ve nedenleri, etiketin "içermez" dediği maddeler ("Etikete göre içermiyor" başlığı altında), "Ambalajı kendiniz de kontrol edin" uyarısı; durum başlığının hemen altında, riskli maddelerden önce "Sesli oku" düğmesi (okurken "Durdur" olur ve seçilen kişinin portresi konuşur; sayfadan çıkınca ya da uygulama arka plana geçince ses kesilir); barkod sonucunda ayrıca kaynak notları ve çeviri kullanıldıysa çeviri notu; adı olmayan yeni taramada (etiket ya da adsız barkod) "Ürünün adı ne?" penceresi açılır (Kaydet / Atla), ürün adı üstte yazar ve yanındaki kalemle değiştirilir; yeşil sonuçta "Güvenli ürünlerime ekle" düğmesi (profilde hiç hassasiyet seçili değilse çıkmaz); geçmişten açılan yeşil kayıt güncelliğini yitirdiyse kartın üstünde "yeniden tarayın" uyarısı; yeni sonuçta titreşim (kırmızıda daha güçlü) | Geri ile önceki ekran (Ana sayfa veya Geçmiş) |
 | Geçmiş (sekme) | Tarama satırları (renk, ürün adı; ad yoksa barkodda "Barkodlu ürün", etikette "Etiket fotoğrafı", tarih-saat, barkod/etiket simgesi), en yeni üstte; üstte ürün adına göre arama ve filtre (Tümü, Güvenli ürünlerim, Uygun, Dikkat, Uygun değil); satıra basılı tutunca ad düzenlenir; favoriler yıldızlıdır; güncelliğini yitiren yeşil kayıt sarı noktalıdır ve "Yeniden tarayın" yazar; satır yana kaydırılınca o kayıt silinir (favoride önce onay sorulur); "Tümünü sil" (onay penceresiyle) favoriler dışındaki kayıtları siler; silinen kayıt listeden kalkar, hesabın veritabanında ayrı bir "silinenler" bölümünde saklanır; kayıt yoksa "Henüz tarama yok" | Sonuç |
 | İstatistik (sekme) | Süre seçimi (Tümü, Son 30 gün); toplam tarama ve renk dağılımı (Uygun, Dikkat, Uygun değil); "En çok karşınıza çıkanlar": en çok uyarı veren beş hassasiyet ya da kendi yasaklı maddeniz; etiket, barkod ve güvenli ürün sayısı; tarama yoksa bunu söyleyen yazı | Diğer sekmeler |
 
@@ -81,8 +82,10 @@ Akış: Giriş ↔ Hesap oluştur → E-posta doğrulama → Hesabı tamamla →
 
 | Kullanıcı | e-posta ve şifre (yalnız Firebase Authentication'da; uygulama şifreyi görmez, saklamaz), kullanıcı adı, onay sürümü ve zamanı |
 | Profil | hesap, seçili hassasiyetler, kullanıcının yazdığı yasaklı maddeler |
-| Tarama kaydı | hesap, tarih, kaynak (etiket/barkod), ürün adı (barkoddan ya da kullanıcıdan), durum (yeşil/sarı/kırmızı), riskli maddeler ve nedenleri, etiketin "içermiyor" beyanları, kaynak ve çeviri notları, tarama anındaki hassasiyetler, uyarı veren hassasiyetler, barkod numarası (barkodlu taramada), Güvenli ürünlerim işareti |
+| Tarama kaydı | hesap, tarih, kaynak (etiket/barkod), ürün adı (barkoddan ya da kullanıcıdan), durum (yeşil/sarı/kırmızı), riskli maddeler ve nedenleri, etiketin "içermiyor" beyanları, kaynak ve çeviri notları, tarama anındaki hassasiyetler, uyarı veren hassasiyetler, barkod numarası (barkodlu taramada), Güvenli ürünlerim işareti, sesli okunacak cümlelerin kimlikleri |
 | Silinen tarama | tarama kaydının alanları, silinme zamanı; ekranda gösterilmez, hesapta durur; hesap silinince silinir |
+| Sesli okuma ayarı | seçilen ses, otomatik okuma açık mı; yalnız telefonda durur, hesaba yazılmaz |
+| Sesler (uygulamayla gelir) | ses adı, dili, kadın/erkek, kısa tanıtım, çizim portreler, hazır cümle kayıtları |
 | Sözlük (uygulamayla gelir) | hassasiyet adı, anahtar kelimeler ve E kodları, açıklama |
 
 Veri nerede durur? Hesapta: giriş bilgileri Firebase Authentication'da, kullanıcı adı, profil ve geçmiş Cloud Firestore'da kullanıcının kendi bölümünde tutulur. Her kullanıcı yalnız kendi bölümünü okuyup yazabilir (Firestore güvenlik kuralları). Firestore telefonda bir kopya tutar; internet yokken bu kopyayla çalışılır, bağlanınca eşitlenir. Barkod sonucu internetten anlık gelir, kaydedilen sadece tarama sonucudur.
@@ -103,10 +106,14 @@ Eski yeşil sonuç kuralı: profile sonradan, kaydın bakmadığı bir hassasiye
 
 İstatistik kuralları: sayılar geçmişteki kayıtlardan telefonda hesaplanır, ayrıca saklanmaz ve gönderilmez. Her tarama bir sayılır (aynı ürün iki kez taranırsa iki); silinen kayıt sayılmaz. Renk, tarama anındaki sonuçtur. Bir taramada aynı hassasiyet birden çok maddede geçse de bir sayılır; kırmızı ve sarı uyarıların ikisi de sayılır. 1.16 öncesi kayıtlarda uyarı veren hassasiyet bilgisi yoktur; bunlar yalnız toplamlara girer.
 
+Sesli okuma kuralları: sesler önceden yapay zekayla üretilmiş hazır kayıtlardır ve uygulamayla birlikte gelir; okuma internet istemez, telefonun kendi sesi kullanılmaz. Sırasıyla sonucun durumu, her hassasiyet için bir uyarı, varsa okuma notları ve "Ambalajı kendiniz de kontrol edin" okunur. Cümleler bir insan konuşuyormuş gibi, canlı ve tam cümle olarak yazılır. Bir hassasiyet hem kesin hem eser miktarda geçiyorsa yalnız kesin olan okunur. Ürün adı, etiketteki kelime ve kullanıcının yazdığı madde adı okunmaz; bunun yerine "kendi yasaklı listenize yazdığınız bir madde var" denir. Güncelliğini yitiren sonuçta önce uyarı okunur. Seçilen seste karşılığı olmayan cümle atlanmaz, yerine ayrıntıların ekranda olduğu söylenir; 1.18 öncesi kayıtlarda da böyledir. Ses hangi dildeyse o dilde okunur, ekran Türkçe kalır. Otomatik okuma yalnız yeni taramada çalışır.
+
+Yeni ses ekleme: sesler uygulama paketindeki listeden gelir; yeni sesi yalnız geliştirici ve proje deposuna yetki verdiği kişiler ekler, kullanıcı yalnız listeden seçer. Gerçek bir kişinin ya da karakterin sesi, yazılı izin olmadan eklenmez.
+
 ## 6. Kısıtlar ve kurallar
 
 - Flutter ile tek kod tabanı olarak yazılacak; hem Android hem iOS telefonlarda çalışacak. Test Android emülatör ve gerçek Android telefonda yapılacak; iOS testi Mac ve iPhone/simülatör imkânı olursa yapılacak.
-- Kullanılacak ek paketler: firebase_core, firebase_auth ve google_sign_in (e-posta ve Google ile giriş), cloud_firestore (profil ve geçmişi hesapta tutmak, telefonda çevrimdışı kopya), camera (uygulama içi etiket kamerası), image_picker (galeriden fotoğraf seçmek), google_mlkit_text_recognition (fotoğraftaki yazıyı okumak; cihaz içinde çalışır), mobile_scanner (barkod okumak), http (Open Food Facts sorgusu), google_mlkit_translation (barkodla gelen İngilizce metni cihaz içinde Türkçeye çevirmek). Vakit kalırsa flutter_tts (sesli okuma).
+- Kullanılacak ek paketler: firebase_core, firebase_auth ve google_sign_in (e-posta ve Google ile giriş), cloud_firestore (profil ve geçmişi hesapta tutmak, telefonda çevrimdışı kopya), camera (uygulama içi etiket kamerası), image_picker (galeriden fotoğraf seçmek), google_mlkit_text_recognition (fotoğraftaki yazıyı okumak; cihaz içinde çalışır), mobile_scanner (barkod okumak), http (Open Food Facts sorgusu), google_mlkit_translation (barkodla gelen İngilizce metni cihaz içinde Türkçeye çevirmek). audioplayers (hazır ses kayıtlarını çalmak), shared_preferences (ses ayarını telefonda tutmak).
 - Bu belgede yazmayan özellik eklenmeyecek.
 - Değişken ve sınıf adlarının dili: İngilizce.
 - Renk kuralı: kırmızı = hassasiyetle kesin eşleşme; sarı = "içerebilir" ifadesi, şüpheli madde ya da okunamayan metin; yeşil = eşleşme yok. Aynı metin her zaman aynı sonucu verir.
@@ -145,6 +152,7 @@ Eski yeşil sonuç kuralı: profile sonradan, kaydın bakmadığı bir hassasiye
 | K11 | Süt ve laktoz | Yalnız "Laktoz" seçiliyken içindekilerinde "laktozsuz süt" yazan bir ürünü tara; sonra "Süt"ü de seçip yeniden tara | İlkinde süt kırmızı yapmaz; ikincisinde sonuç kırmızı olur |
 | K12 | İstatistik | "Gluten" seçiliyken içinde buğday unu olan bir ürün ve uygun çıkan bir ürün tara; Ana sayfaya, sonra İstatistik sekmesine bak; Geçmiş'ten bir kaydı sil | Ana sayfadaki kutuda ve İstatistik'te Uygun ve Uygun değil sayıları birer artar, listede Gluten görünür; kayıt silinince sayı bir azalır |
 | K13 | Galeriden seçme | "Etiket tara"da "Galeri"ye dokun, içinde "İçindekiler" bölümü olan bir fotoğraf seç, çerçeveyi o bölüme küçült, "Etiketi oku"ya dokun; galeriye dönüp fotoğrafa bak | Sonuç rengi ve nedeni görünür, kayıt Geçmiş'e yazılır; asıl fotoğraf galeride değişmeden durur |
+| K14 | Sesli okuma | Profil > "Sesli okuma"da Kaan'ın portresine dokun ve kendini tanıtmasını dinle; "Gluten" seçiliyken buğday unu geçen bir ürünün sonucunda "Sesli oku"ya dokun, sonra "Durdur"a dokun; otomatik okumayı açıp yeni bir ürün tara | Seçilen ses sonucu ve içinde gluten olduğunu söyler; "Durdur" sesi keser; yeni sonuç kendiliğinden okunur; ayar uygulama kapatılıp açılınca durur |
 
 ## 8. Açık sorular ve varsayımlar
 
@@ -181,3 +189,4 @@ Eski yeşil sonuç kuralı: profile sonradan, kaydın bakmadığı bir hassasiye
 | 1.15 | 23.12.2026 | Hassasiyetler 28'e çıktı ve kategorilere ayrıldı; süt ile laktoz, balık ile kabuklular ve yumuşakçalar, hardal ile kereviz ayrıldı; "Kendi yasaklı maddelerim" eklendi; koşer listeden çıkarıldı | Kullanıcı daha geniş liste ve kendi maddelerini istedi; laktozsuz süt yanlışlıkla kırmızı çıkıyordu |
 | 1.16 | 23.12.2026 | İstatistik sekmesi ve Ana sayfada sonuç sayıları kutusu eklendi; tarama kaydına uyarı veren hassasiyetler yazılır | Kullanıcı kaç ürünün yeşil, sarı ve kırmızı çıktığını ve en çok neyin uyardığını görmek istedi |
 | 1.17 | 23.12.2026 | Etiket kamerasına "Galeri" düğmesi ve fotoğraf kırpma ekranı eklendi (image_picker paketi) | Kullanıcı elindeki fotoğrafı da taramak ve fotoğrafta etiket küçük kaldığında yalnız o bölümü seçmek istedi |
+| 1.18 | 23.12.2026 | Sonuç sesli okunur: altı hazır ses (Türkçe, İngilizce, Almanca; kadın ve erkek), portreli "Sesli okuma" ekranı ve otomatik okuma ayarı (audioplayers ve shared_preferences paketleri; flutter_tts'den vazgeçildi) | Kullanıcı sonucu dinleyebilmek ve hazır gelen, farklı dillerde kadın ve erkek sesler arasından seçebilmek istedi |

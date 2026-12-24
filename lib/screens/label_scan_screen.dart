@@ -12,6 +12,7 @@ import '../services/label_reader.dart';
 import '../services/profile_store.dart';
 import '../services/reading_merger.dart';
 import '../services/result_text.dart';
+import '../services/speech_script.dart';
 import '../widgets/night_background.dart';
 import 'result_screen.dart';
 
@@ -62,6 +63,7 @@ class _LabelScanScreenState extends State<LabelScanScreen> {
         claims: result.freeClaims,
         checkedFor: selected.toList(),
         foundFor: result.foundIds,
+        speech: speechLines(result),
       );
       final recordId = await addToHistory(userId, record);
       if (!mounted || !_isCurrent) return;

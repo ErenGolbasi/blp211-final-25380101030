@@ -57,3 +57,4 @@ key.properties
 # Firebase: destek e-postası içeren giriş ayarı ve günlükler depoya girmez
 /firebase.auth.json
 *-debug.log
+__pycache__/

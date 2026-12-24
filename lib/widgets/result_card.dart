@@ -17,11 +17,15 @@ class ResultCard extends StatelessWidget {
     required this.status,
     required this.title,
     required this.detail,
+    this.action,
   });
 
   final ResultStatus status;
   final String title;
   final String detail;
+
+  /// Başlığın hemen altında, nedenlerden önce duran düğme (Sesli oku).
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +66,7 @@ class ResultCard extends StatelessWidget {
               fontWeight: FontWeight.w800,
             ),
           ),
+          ?action,
           const SizedBox(height: 14),
           for (final line in detail.split('\n'))
             Container(

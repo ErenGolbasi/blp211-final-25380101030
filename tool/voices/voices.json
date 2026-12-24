@@ -1,0 +1,8 @@
+[
+ {"id": "tr_ada", "name": "Ada", "lang": "tr", "gender": "female", "about": "Sıcak ve neşeli", "tone": "af_heart"},
+ {"id": "tr_kaan", "name": "Kaan", "lang": "tr", "gender": "male", "about": "Enerjik ve net", "tone": "am_michael"},
+ {"id": "en_emma", "name": "Emma", "lang": "en", "gender": "female", "about": "Canlı ve nazik", "tone": "bf_emma"},
+ {"id": "en_george", "name": "George", "lang": "en", "gender": "male", "about": "Bilge ve sakin", "tone": "bm_george"},
+ {"id": "de_lena", "name": "Lena", "lang": "de", "gender": "female", "about": "Güler yüzlü", "tone": "af_bella"},
+ {"id": "de_jonas", "name": "Jonas", "lang": "de", "gender": "male", "about": "Güven veren", "tone": "am_fenrir"}
+]

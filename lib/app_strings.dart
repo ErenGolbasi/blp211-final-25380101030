@@ -97,6 +97,27 @@ class AppStrings {
   static const String saved = 'Kaydedildi';
   static const String checkPackage = 'Ambalajı kendiniz de kontrol edin';
 
+  // Sesli okuma. Okunan cümlelerin metni burada değil, tool/voices içindedir.
+  static const String readAloud = 'Sesli oku';
+  static const String stopReading = 'Durdur';
+  static const String readAloudFailed = 'Ses çalınamadı.';
+  static const String speechTitle = 'Sesli okuma';
+  static const String speechRowHint = 'Sonucu okuyacak sesi seçin';
+  static const String autoRead = 'Yeni sonuçları otomatik oku';
+  static const String autoReadHint = 'Tarama bitince sonuç kendiliğinden okunur.';
+  static const String voicesTitle = 'Size kim okusun?';
+  static const String voiceNote =
+      'Birine dokunun, kendini tanıtsın. Sonuç onun dilinde okunur; ekran '
+      'Türkçe kalır.';
+  static const String voiceAiNote =
+      'Bu kişiler gerçek değildir: portreler çizim, sesler yapay zeka '
+      'üretimidir. İnternet gerekmez.';
+  static const Map<String, String> languageNames = {
+    'tr': 'Türkçe',
+    'en': 'İngilizce',
+    'de': 'Almanca',
+  };
+
   // Alt sekmeler.
   static const String tabHome = 'Ana sayfa';
   static const String tabHistory = 'Geçmiş';

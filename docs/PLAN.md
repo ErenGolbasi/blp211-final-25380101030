@@ -66,7 +66,7 @@ Okibi, kullanıcının seçtiği 15 alerji/diyet hassasiyetine göre paketli gı
 | `google_mlkit_text_recognition` | Fotoğraftaki yazıyı okumak (cihazda) |
 | `mobile_scanner` | Barkod okumak |
 | `http` | Open Food Facts sorgusu |
-| `flutter_tts` | Sadece "vakit kalırsa" adımında |
+| `audioplayers`, `shared_preferences` | Sesli okuma: hazır ses kayıtlarını çalmak, ses ayarını telefonda tutmak (SPEC 1.18) |
 
 **Bilinçli karar:** Durum yönetimi için `provider` paketi kullanmıyoruz, çünkü SPEC'in paket listesinde yok. Bunun yerine Flutter'ın kendi `StatefulWidget` + `setState` yapısını ve basit servis sınıflarını kullanacağız. Bu, yeni başlayan biri için anlaması da en kolay yol. Provider'ı istersek önce SPEC'i güncelleriz.
 
@@ -210,7 +210,7 @@ Her adımın sonunda: uygulama çalışır, siz denersiniz, bir Git kaydı (comm
 
 **Adım 10 – Vakit kalırsa** (sırayla, süre yetmezse atlanır, puan kaybı yok)
 1. Galeriden fotoğraf seçip kırparak tarama (SPEC 1.17) ✔
-2. Sonucun sesli okunması (`flutter_tts`)
+2. Sonucun hazır yapay zeka sesleriyle okunması (SPEC 1.18)
 3. Hesapların ve verilerin Firebase'e taşınması (SPEC 1.12) ✔
 4. Geçmiş: arama, filtre, ad düzenleme, Güvenli ürünlerim (SPEC 1.14) ✔
 5. Kategorili 28 hassasiyet ve Kendi yasaklı maddelerim (SPEC 1.15) ✔

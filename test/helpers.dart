@@ -1,4 +1,5 @@
 // Testlerin ortak yardımcıları: Firebase'siz hesap ve hızlı giriş.
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:okibi/app_strings.dart';
@@ -33,6 +34,16 @@ Future<void> tapSensitivity(WidgetTester tester, String name) async {
   await tester.ensureVisible(find.text(name));
   await tester.pumpAndSettle();
   await tester.tap(find.text(name));
+  await tester.pumpAndSettle();
+}
+
+/// En üstteki sayfayı [text] görünene kadar aşağı kaydırır.
+Future<void> scrollToText(WidgetTester tester, String text) async {
+  await tester.scrollUntilVisible(
+    find.text(text),
+    100,
+    scrollable: find.byType(Scrollable).last,
+  );
   await tester.pumpAndSettle();
 }
 

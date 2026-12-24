@@ -21,6 +21,7 @@ class ScanRecord {
     this.foundFor,
     this.barcode,
     this.favorite = false,
+    this.speech,
   });
 
   /// Hesaptaki kayıt numarası; henüz kaydedilmemişse null.
@@ -55,6 +56,9 @@ class ScanRecord {
   /// Güvenli ürünlerim'de mi?
   final bool favorite;
 
+  /// Sesli okunacak cümlelerin kimlikleri; SPEC 1.18 öncesi kayıtta null.
+  final List<String>? speech;
+
   /// Numarası, adı ya da favori işareti değiştirilmiş kopya.
   ScanRecord copyWith({String? id, String? productName, bool? favorite}) =>
       ScanRecord(
@@ -70,6 +74,7 @@ class ScanRecord {
         foundFor: foundFor,
         barcode: barcode,
         favorite: favorite ?? this.favorite,
+        speech: speech,
       );
 
   /// Hesaba yazılacak alanlar. Okunan ham metin saklanmaz (KVKK).
@@ -86,6 +91,7 @@ class ScanRecord {
     'foundFor': foundFor,
     'barcode': barcode,
     'favorite': favorite,
+    'speech': speech,
   };
 
   /// Hesaptaki bir belgeden kayıt üretir; belge bozuksa null.
@@ -93,6 +99,7 @@ class ScanRecord {
     try {
       final checkedFor = data['checkedFor'] as List?;
       final foundFor = data['foundFor'] as List?;
+      final speech = data['speech'] as List?;
       // List<String>.from: listede yazı olmayan bir öğe varsa hata verir.
       return ScanRecord(
         id: id,
@@ -111,6 +118,7 @@ class ScanRecord {
         foundFor: foundFor == null ? null : List<String>.from(foundFor),
         barcode: data['barcode'] as String?,
         favorite: data['favorite'] as bool? ?? false,
+        speech: speech == null ? null : List<String>.from(speech),
       );
     } catch (_) {
       // Bozuk belge listeyi bozmasın; o kayıt atlanır.

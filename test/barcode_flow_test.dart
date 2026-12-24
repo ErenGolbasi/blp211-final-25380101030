@@ -205,6 +205,7 @@ void main() {
     expect(record.productName, 'Deneme Bisküvi');
     expect(record.status, ResultStatus.danger);
     expect(record.foundFor, ['gluten']); // İstatistik bunu sayar
+    expect(record.speech, contains('found.gluten')); // Sesli okuma
     expect(record.reasons, ['Buğday unu: gluten içerir.']);
     expect(record.footnotes, [AppStrings.offSource, AppStrings.offVolunteers]);
   });
@@ -240,6 +241,7 @@ void main() {
     await scan(tester);
 
     expect(find.text(AppStrings.resultSafe), findsOneWidget);
+    await scrollToText(tester, AppStrings.translationNote);
     expect(find.text(AppStrings.translationNote), findsOneWidget);
   });
 
