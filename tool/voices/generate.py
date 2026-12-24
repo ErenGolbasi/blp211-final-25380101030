@@ -24,8 +24,8 @@ from common import load_voices, phrases_for
 # Seçilen ton: duygu yüksek (neşeli), cfg düşük (kelimelerin üstüne basar).
 EXAGGERATION = 1.0
 CFG = 0.3
-# Aynı anda üretilen cümle sayısı; 12 cümle 8 GB ekran kartını taşırdı.
-BATCH = 8
+# Aynı anda üretilen cümle sayısı; 8 cümlede bellek sınıra dayandı.
+BATCH = 6
 # Tonu bu örnek belirler: neşeli ve vurgulu okunan bir metin sesi canlandırır.
 TONE_TEXT = (
     "Oh, hello there! I am so happy to see you today! Guess what? "
