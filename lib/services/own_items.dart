@@ -2,6 +2,7 @@
 // Hassasiyet seçimlerinin içinde "own:tarçın" biçiminde bir kimlikle durur;
 // böylece saklama, tarama ve eski sonuç uyarısı onlar için de aynen çalışır.
 
+import '../app_strings.dart';
 import '../models/dictionary.dart';
 import 'analyzer.dart';
 
@@ -47,7 +48,7 @@ SensitivityRule ownItemRule(String id) {
   final isCode = _eCode.hasMatch(item);
   return SensitivityRule(
     id: id,
-    description: 'yasaklı listenizde',
+    description: AppStrings.ownItemReason,
     keywords: isCode ? const [] : [item, ?_softened(item)],
     eCodes: isCode ? [item] : const [],
     suspicious: const [],

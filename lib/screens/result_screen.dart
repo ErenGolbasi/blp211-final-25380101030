@@ -9,6 +9,7 @@ import '../models/scan_record.dart';
 import '../services/auth_service.dart';
 import '../services/history_store.dart';
 import '../services/record_check.dart';
+import '../services/result_sharer.dart';
 import '../services/result_text.dart';
 import '../services/speech_script.dart';
 import '../widgets/free_claims.dart';
@@ -17,6 +18,7 @@ import '../widgets/night_background.dart';
 import '../widgets/product_name_dialog.dart';
 import '../widgets/record_style.dart';
 import '../widgets/result_card.dart';
+import '../widgets/share_card.dart';
 import '../widgets/speech_button.dart';
 
 class ResultScreen extends StatefulWidget {
@@ -125,6 +127,21 @@ class _ResultScreenState extends State<ResultScreen> {
     );
   }
 
+  Future<void> _share(ScanRecord record) async {
+    final sent = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: AppColors.card,
+      builder: (_) => ShareSheet(record: record),
+    );
+    // null: göndermeden kapatıldı.
+    if (sent != false || !mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text(AppStrings.shareFailed)));
+  }
+
   // Ürün adı ve düzenleme kalemi.
   Widget _nameRow(ScanRecord record) {
     return Row(
@@ -171,7 +188,17 @@ class _ResultScreenState extends State<ResultScreen> {
     final stale = widget.stale;
     return NightBackground(
       child: Scaffold(
-        appBar: AppBar(title: const Text(AppStrings.resultTitle)),
+        appBar: AppBar(
+          title: const Text(AppStrings.resultTitle),
+          actions: [
+            if (record != null && canShare(record, stale))
+              IconButton(
+                icon: const Icon(Icons.share_outlined),
+                tooltip: AppStrings.share,
+                onPressed: () => _share(record),
+              ),
+          ],
+        ),
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [

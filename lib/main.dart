@@ -27,6 +27,8 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      // Geliştirme şeridi üst köşedeki Paylaş simgesini örtmesin.
+      debugShowCheckedModeBanner: false,
       title: AppStrings.appName,
       // Renkler ve görünüm ayarları lib/app_theme.dart dosyasında.
       theme: AppTheme.night(),

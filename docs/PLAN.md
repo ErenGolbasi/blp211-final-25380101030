@@ -67,6 +67,7 @@ Okibi, kullanıcının seçtiği 15 alerji/diyet hassasiyetine göre paketli gı
 | `mobile_scanner` | Barkod okumak |
 | `http` | Open Food Facts sorgusu |
 | `audioplayers`, `shared_preferences` | Sesli okuma: hazır ses kayıtlarını çalmak, ses ayarını telefonda tutmak (SPEC 1.18) |
+| `share_plus` | Sonuç kartını telefonun paylaşma penceresine vermek (SPEC 1.19) |
 
 **Bilinçli karar:** Durum yönetimi için `provider` paketi kullanmıyoruz, çünkü SPEC'in paket listesinde yok. Bunun yerine Flutter'ın kendi `StatefulWidget` + `setState` yapısını ve basit servis sınıflarını kullanacağız. Bu, yeni başlayan biri için anlaması da en kolay yol. Provider'ı istersek önce SPEC'i güncelleriz.
 

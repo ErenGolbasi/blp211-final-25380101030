@@ -97,6 +97,26 @@ class AppStrings {
   static const String saved = 'Kaydedildi';
   static const String checkPackage = 'Ambalajı kendiniz de kontrol edin';
 
+  // Paylaşma: kart ürünü anlatır, "size uygun değil" demez.
+  static const String share = 'Paylaş';
+  static const String shareTitle = 'Bu kart gönderilecek';
+  static const String sharePrivacy =
+      'Karttaki maddelerden neye dikkat ettiğiniz anlaşılabilir. Yalnız '
+      'güvendiğiniz kişilerle paylaşın.';
+  static const String shareFailed = 'Kart paylaşılamadı.';
+  static const String shareDanger = 'Aranan madde var';
+  static const String shareCaution = 'Kontrol edilmeli';
+  static const String shareSafe = 'Aranan maddelere rastlanmadı';
+  static const String ownItemReason = 'yasaklı listenizde';
+  static const String shareOwnItem = 'istenmeyen madde';
+  static const String shareNote =
+      'Bu sonuç, paylaşan kişinin seçtiği maddelere göredir. Sizin '
+      'hassasiyetleriniz için farklı olabilir.';
+  static const String shareCheck = 'Ambalajı kendiniz de kontrol edin.';
+  static String shareMore(int count) => 've $count madde daha';
+  static String shareMessage(String? product, String status) =>
+      'Okibi: ${product == null ? '' : '$product – '}$status. $shareCheck';
+
   // Sesli okuma. Okunan cümlelerin metni burada değil, tool/voices içindedir.
   static const String readAloud = 'Sesli oku';
   static const String stopReading = 'Durdur';

@@ -60,7 +60,9 @@ const List<PrivacySection> privacyNotice = [
         'yurt dışına aktarılması demektir.\n'
         'Barkod okuttuğunuzda yalnız barkod numarası Open Food Facts '
         'sitesine sorulur. Yazı okuma ve çeviri telefonda yapılır; bu '
-        'araçlar Google\'a teknik kullanım bilgisi gönderebilir.',
+        'araçlar Google\'a teknik kullanım bilgisi gönderebilir.\n'
+        'Bir sonucu "Paylaş" ile gönderirseniz kart yalnız sizin seçtiğiniz '
+        'uygulamaya verilir.',
   ),
   (
     title: 'Ne kadar tutulur?',
