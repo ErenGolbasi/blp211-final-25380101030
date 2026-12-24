@@ -11,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 RULES = json.loads((ROOT / "assets/dictionary/tr.json").read_text("utf-8"))["sensitivities"]
 
+# Almancada Krebstiere, Maissirup ve pescetarisch her denemede bozuk söylendi;
+# aynı anlamda, düzgün söylenen karşılıkları kullanılır.
 # Hassasiyet: (Türkçe, İngilizce, Almanca -i hali, Almanca "von/zu" hali)
 NOUNS = {
     "gluten": ("gluten", "gluten", "Gluten", "Gluten"),
@@ -21,7 +23,7 @@ NOUNS = {
     "soy": ("soya", "soy", "Soja", "Soja"),
     "sesame": ("susam", "sesame", "Sesam", "Sesam"),
     "fish": ("balık", "fish", "Fisch", "Fisch"),
-    "crustaceans": ("kabuklu deniz ürünü", "crustaceans", "Krebstiere", "Krebstieren"),
+    "crustaceans": ("kabuklu deniz ürünü", "crustaceans", "Krustentiere", "Krustentieren"),
     "molluscs": ("yumuşakça", "molluscs", "Weichtiere", "Weichtieren"),
     "mustard": ("hardal", "mustard", "Senf", "Senf"),
     "celery": ("kereviz", "celery", "Sellerie", "Sellerie"),
@@ -32,7 +34,7 @@ NOUNS = {
     "msg": ("glutamat", "glutamate", "Glutamat", "Glutamat"),
     "nitrite": ("nitrit veya nitrat", "nitrite or nitrate", "Nitrit oder Nitrat", "Nitrit oder Nitrat"),
     "palm_oil": ("palm yağı", "palm oil", "Palmöl", "Palmöl"),
-    "corn_syrup": ("mısır şurubu", "corn syrup", "Maissirup", "Maissirup"),
+    "corn_syrup": ("mısır şurubu", "corn syrup", "Sirup aus Mais", "Sirup aus Mais"),
     "caffeine": ("kafein", "caffeine", "Koffein", "Koffein"),
     "cocoa": ("kakao", "cocoa", "Kakao", "Kakao"),
     "mushroom": ("mantar", "mushrooms", "Pilze", "Pilzen"),
@@ -55,7 +57,7 @@ DIETS = {
     "pescatarian": {
         "tr": ("pesketaryen", "et"),
         "en": ("a pescatarian diet", "meat"),
-        "de": ("eine pescetarische Ernährung", "Fleisch"),
+        "de": ("eine pesketarische Ernährung", "Fleisch"),
     },
     "halal": {
         "tr": ("helal", "helal olmayan madde"),
@@ -78,6 +80,8 @@ COMMON = {
         "trace.own": "Küçük bir uyarı! Kendi yasaklı listenizdeki bir madde, bu üründe eser miktarda bulunabilir.",
         "unclear.own": "Yasaklı listenizdeki bir maddeyle ilgili yazıyı net okuyamadım. Lütfen ambalaja bir de siz bakın.",
         "suspicious.lactose_intolerance": "Bu ürünün laktozsuz olduğu belirtilmiş. Yine de lütfen ambalajın üzerinden doğrulayın.",
+        # "Azo" cümlenin başında "asıl" gibi duyuldu.
+        "unclear.azo_dyes": "Etikette azo boya ile ilgili olabilecek bir yazı var, ama net okuyamadım. Lütfen ambalaja bir de siz bakın.",
         "note.unreadable": "Yazıyı okuyamadım ya da çok kısa kaldı. Etiketin fotoğrafını yeniden çeker misiniz?",
         "note.unverified": "Okuduğum yazının içindekiler listesi olduğundan emin olamadım.",
         "note.incomplete": "Bu ürünle ilgili içindekiler bilgisi eksik olabilir, bunu da bilmenizi isterim.",
@@ -113,6 +117,10 @@ COMMON = {
         "found.own": "Dieses Produkt enthält eine Zutat, die Sie auf Ihre eigene Verbotsliste geschrieben haben!",
         "trace.own": "Ein kleiner Hinweis! Dieses Produkt kann Spuren einer Zutat von Ihrer eigenen Verbotsliste enthalten.",
         "unclear.own": "Den Text zu einer Zutat von Ihrer Verbotsliste konnte ich nicht klar lesen. Bitte schauen Sie selbst auf die Verpackung.",
+        # "enthält Sellerie" her denemede "c'est la vie" gibi duyuldu.
+        "found.celery": "Dieses Produkt wurde mit Sellerie gemacht, und genau das möchten Sie vermeiden!",
+        # "Mais enthalten" bitişik söylenip anlaşılmadı.
+        "trace.corn_syrup": "Ein kleiner Hinweis! Dieses Produkt kann Spuren von einem Sirup enthalten, der aus Mais gemacht wird.",
         "trace.halal": "Ein kleiner Hinweis! Dieses Produkt kann Spuren von Zutaten enthalten, die nicht halal sind.",
         "suspicious.lactose_intolerance": "Dieses Produkt ist als laktosefrei gekennzeichnet. Bitte prüfen Sie das trotzdem auf der Verpackung.",
         "note.unreadable": "Ich konnte den Text nicht lesen, oder er war zu kurz. Können Sie das Etikett bitte noch einmal fotografieren?",

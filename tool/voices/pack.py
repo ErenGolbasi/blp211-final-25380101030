@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from common import HERE, load_voices, phrases_for
+from common import HERE, load_scores, load_voices, phrases_for
 
 ASSETS = HERE.parents[1] / "assets/voices"
 # Vurgulu ton Türkçeyi biraz yavaşlatıyor; perde değişmeden normal hıza çekilir.
@@ -57,11 +57,11 @@ def main() -> None:
     args = parser.parse_args()
 
     voices = load_voices()
-    scores = json.loads((args.out / "scores.json").read_text("utf-8"))
     jobs, problems = [], []
     for voice in voices:
+        scores = load_scores(args.out, voice)
         for key, text in phrases_for(voice).items():
-            takes = scores.get(voice["id"], {}).get(key, {})
+            takes = scores.get(key, {})
             takes = {seed: t for seed, t in takes.items() if t["text"] == text}
             seed = max(takes, key=lambda s: takes[s]["score"], default=None)
             name = f"{voice['id']}/{key}"

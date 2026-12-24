@@ -32,6 +32,12 @@ Kullanıcı gerçekten bir insan okuyormuş gibi hissetmek istedi:
   çalarken dönüşümlü gösterilir (`VoiceAvatar`). Dokunmak hem seçer hem dinletir.
 - Yanıltıcı olmasın diye ekranda kişilerin gerçek olmadığı yazar.
 
+## Bozuk çıkan kayıtlar
+732 kaydın hepsi yazıya dökülünce birebir doğru. Yeniden denemekle düzelmeyenlerde kelime değişti
+(`make_phrases.py`): Krebstiere → Krustentiere, Maissirup → Sirup aus Mais, pescetarisch → pesketarisch,
+"azo" cümle başından içine. Yalnız yazımı farklı olanlar (sulphites / sulfites) `check.py`'de eşit sayılır.
+Puanlar her sesin klasöründe durur ve önce yan dosyaya yazılır; iş yarıda kesilirse bozulmaz.
+
 ## Kararlar
 - Ayar telefonda durur: hesap belgesinin güvenlik kuralları değişmez, hesapta fazladan veri tutulmaz.
 - Çalma hata verirse sonuç ekranı bozulmaz, kısa bir uyarı çıkar.

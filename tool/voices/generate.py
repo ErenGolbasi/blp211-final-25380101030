@@ -11,7 +11,6 @@ atlanır; yalnız kalanlar için yeni --seeds ile yeniden çalıştırmak yeter.
 """
 
 import argparse
-import json
 import time
 from pathlib import Path
 
@@ -19,7 +18,7 @@ import numpy as np
 import soundfile as sf
 import torch
 
-from common import load_voices, phrases_for
+from common import load_scores, load_voices, phrases_for
 
 # Seçilen ton: duygu yüksek (neşeli), cfg düşük (kelimelerin üstüne basar).
 EXAGGERATION = 1.0
@@ -138,8 +137,6 @@ def main() -> None:
     voices = load_voices()
     if args.voices:
         voices = [v for v in voices if v["id"] in args.voices]
-    score_file = args.out / "scores.json"
-    scores = json.loads(score_file.read_text("utf-8")) if score_file.exists() else {}
     tones = args.out / "tones"
     make_tones(args.models, tones, voices)
 
@@ -155,9 +152,10 @@ def main() -> None:
         folder.mkdir(parents=True, exist_ok=True)
         model.prepare_conditionals(str(tones / f"{voice['tone']}.wav"), exaggeration=EXAGGERATION)
         phrases = phrases_for(voice)
+        scores = load_scores(args.out, voice)
         jobs = []
         for key in args.only or phrases:
-            takes = scores.get(voice["id"], {}).get(key, {}).values()
+            takes = scores.get(key, {}).values()
             if any(t["score"] == 1 and t["text"] == phrases[key] for t in takes):
                 continue
             jobs += [

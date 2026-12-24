@@ -1,14 +1,14 @@
 """Üretilen sesleri yazıya döküp beklenen cümleyle karşılaştırır.
 
 Çalıştırma (Whisper kurulu Python ile): python check.py <çıktı klasörü> [ses ...]
-Her cümlenin en iyi denemesi yazdırılır, bütün puanlar scores.json'a yazılır.
+Her cümlenin en iyi denemesi yazdırılır, puanlar sesin klasöründeki scores.json'a
+yazılır. Doğru denemesi bulunan cümlenin öteki denemelerine bakılmaz.
 En iyi deneme bile birebir anlaşılmadıysa satır "BAK" ile işaretlenir: yeniden
 üretilmeli ya da dinlenmelidir. Yanlış söylenen bir uyarı yanlış bilgi demektir.
 """
 
 import difflib
 import glob
-import json
 import os
 import re
 import site
@@ -25,35 +25,52 @@ for folder in site.getsitepackages():
 
 from faster_whisper import WhisperModel
 
-from common import load_voices, phrases_for
+from common import load_scores, load_voices, phrases_for, save_scores
+
+
+SPELLINGS = {
+    "glüten": "gluten",
+    "ph": "f",
+    "mollusk": "mollusc",
+    "labeled": "labelled",
+    "pescetarian": "pescatarian",
+    "cocoa": "coco",
+}
 
 
 def plain(text: str) -> str:
     text = text.replace("İ", "i").replace("I", "ı" if "ı" in text else "i").lower()
-    # Yazım farkı söyleyiş hatası değildir.
-    text = text.replace("glüten", "gluten")
+    # Aynı söylenen farklı yazımlar hata değildir (İngiliz / Amerikan yazımı gibi).
+    for heard, written in SPELLINGS.items():
+        text = text.replace(heard, written)
     return re.sub(r"[^\w]+", "", text)
 
 
 def main() -> None:
     out = Path(sys.argv[1])
     model = WhisperModel("large-v3", device="cuda", compute_type="int8_float16")
-    score_file = out / "scores.json"
-    scores = json.loads(score_file.read_text("utf-8")) if score_file.exists() else {}
     bad = 0
     for voice in load_voices():
         if len(sys.argv) > 2 and voice["id"] not in sys.argv[2:]:
             continue
         phrases = phrases_for(voice)
-        best = scores.setdefault(voice["id"], {})
+        best = load_scores(out, voice)
         for path in sorted((out / voice["id"]).glob("*.wav")):
             key, seed = path.stem.rsplit(".", 1)
             want = phrases[key]
             takes = best.setdefault(key, {})
-            if takes.get(seed, {}).get("text") == want:
+            if any(t["score"] == 1 and t["text"] == want for t in takes.values()):
                 continue
-            segments, _ = model.transcribe(str(path), language=voice["lang"], beam_size=5)
-            heard = " ".join(s.text.strip() for s in segments)
+            heard = takes[seed]["heard"] if takes.get(seed, {}).get("text") == want else None
+            if heard is None:
+                # Önce hızlı dinleme; birebir duyulmadıysa ayrıntılısı.
+                for beam in (1, 5):
+                    segments, _ = model.transcribe(
+                        str(path), language=voice["lang"], beam_size=beam, without_timestamps=True
+                    )
+                    heard = " ".join(s.text.strip() for s in segments)
+                    if plain(heard) == plain(want):
+                        break
             score = difflib.SequenceMatcher(None, plain(want), plain(heard)).ratio()
             length = sf.info(path).duration
             # Harf başına çok uzun ses, metin dışı konuşma ya da takılma demektir.
@@ -61,7 +78,7 @@ def main() -> None:
                 score = min(score, 0.5)
             takes[seed] = {"score": score, "sec": length, "heard": heard, "text": want}
             # Yarıda kesilirse kaldığı yerden sürsün.
-            score_file.write_text(json.dumps(scores, ensure_ascii=False, indent=1), "utf-8")
+            save_scores(out, voice, best)
         for key, takes in best.items():
             seed, take = max(takes.items(), key=lambda item: item[1]["score"])
             flag = "    " if take["score"] == 1 else "BAK "
