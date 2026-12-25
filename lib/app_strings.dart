@@ -56,6 +56,44 @@ class AppStrings {
       'sunucularına aktarılmasına açık rıza veriyorum.';
   static const String continueLabel = 'Devam et';
 
+  // Tanıtım.
+  static const String introSkip = 'Geç';
+  static const String introStart = 'Başla';
+  static String introPage(int page, int count) => 'Sayfa $page / $count';
+  static String introWelcomeTitle(String username) =>
+      'Hoş geldiniz, $username';
+  static const String introWelcomeBody =
+      'Okibi, paketli ürünün içindekiler listesini sizin yerinize okur ve '
+      'size uygun olup olmadığını nedeniyle söyler.';
+  // Karşılama sayfasındaki örnek etiket: kırmızı bölüm ayrı yazılır.
+  static const String introLabelStart = 'İçindekiler: şeker, ';
+  static const String introLabelFound = 'buğday unu';
+  static const String introLabelEnd = ', kakao yağı, tuz, vanilin';
+  static const String introLabelReason = 'Buğday unu: gluten içerir';
+  static const String introPickTitle = 'Nelere dikkat edelim?';
+  static const String introPickBody =
+      'Seçtiklerinizi her üründe ararız. Sonra Profil\'den '
+      'değiştirebilirsiniz.';
+  static const String introShowAll = 'Tümünü göster';
+  static const String introPickFailed =
+      'Seçimleriniz şu an okunamadı. Hassasiyetlerinizi Profil\'den seçin.';
+  static String introContinueWith(int count) =>
+      count == 0 ? 'Seçmeden devam et' : '$count seçimle devam et';
+  static const String introScanTitle = 'Nasıl taratılır?';
+  static const String introBarcodeBody =
+      'Ambalajdaki çizgili kodu okutun. En hızlı yol budur, internet gerekir.';
+  static const String introLabelBody =
+      'Barkod bulunamazsa "İçindekiler" yazan bölümü çekin. İnternetsiz de '
+      'çalışır.';
+  static const String introColorsTitle = 'Renkler ne demek?';
+  static const String introSafeBody = 'Seçtiğiniz maddelere rastlanmadı.';
+  static const String introCautionBody =
+      'Eser miktarda olabilir ya da emin olunamadı.';
+  static const String introDangerBody =
+      'Seçtiğiniz bir madde var; hangisi olduğu yazar.';
+  static const String introReplay = 'Tanıtımı yeniden izle';
+  static const String introReplayHint = 'Seçim, tarama ve renkler';
+
   // Hesap silme.
   static const String deleteAccount = 'Hesabımı sil';
   static const String deleteAccountTitle = 'Hesabınız silinsin mi?';
@@ -444,6 +482,12 @@ class AppStrings {
   // Bütün hassasiyetler tek listede.
   static final List<Sensitivity> sensitivities = [
     for (final group in sensitivityGroups) ...group.items,
+  ];
+
+  // Tanıtımda hazır duran, sık seçilen hassasiyetler.
+  static const List<String> commonSensitivityIds = [
+    'gluten', 'milk', 'lactose_intolerance', 'egg', 'peanut', //
+    'tree_nuts', 'soy', 'vegan', 'vegetarian', 'halal',
   ];
 
   // Kendi yasaklı maddelerim.

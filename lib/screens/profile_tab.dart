@@ -6,17 +6,18 @@ import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
 import '../app_theme.dart';
-import '../models/sensitivity.dart';
 import '../services/analyzer.dart';
 import '../services/auth_service.dart';
 import '../services/auth_backend.dart';
 import '../services/own_items.dart';
 import '../services/profile_store.dart';
 import '../widgets/delete_account_dialog.dart';
+import '../widgets/sensitivity_group_tile.dart';
 import 'auth_flow.dart';
 import 'privacy_screen.dart';
 import 'fonts_screen.dart';
 import 'looks_screen.dart';
+import 'onboarding_screen.dart';
 import 'speech_screen.dart';
 
 class ProfileTab extends StatefulWidget {
@@ -137,40 +138,29 @@ class _ProfileTabState extends State<ProfileTab> {
     goToStep(context, AuthStep.signedOut);
   }
 
-  // Açılıp kapanan kategori; başlığın altında seçili sayısı yazar.
-  Widget _group(SensitivityGroup group) {
-    final count = group.items.where((s) => _selected.contains(s.id)).length;
-    return ExpansionTile(
-      shape: const Border(),
-      title: Text(
-        group.title,
-        style: const TextStyle(fontWeight: FontWeight.w700),
-      ),
-      subtitle: Text(
-        AppStrings.selectedCount(count),
-        style: TextStyle(
-          color: count == 0 ? context.colors.textSoft : context.colors.accent,
+  void _toggle(String id, bool checked) => setState(() {
+    if (checked) {
+      _selected.add(id);
+    } else {
+      _selected.remove(id);
+    }
+  });
+
+  // Tanıtım buradaki işaretlerle başlar; orada kaydedilen seçim buraya da
+  // yazılır, yoksa "Kaydet" eski işaretleri geri yazardı.
+  void _replayIntro() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (introContext) => OnboardingScreen(
+          initial: Set.of(_selected),
+          onSaved: (saved) => setState(() {
+            _selected
+              ..clear()
+              ..addAll(saved);
+          }),
+          onDone: () => Navigator.of(introContext).pop(),
         ),
       ),
-      children: [for (final item in group.items) _checkbox(item)],
-    );
-  }
-
-  Widget _checkbox(Sensitivity item) {
-    final hint = item.hint;
-    return CheckboxListTile(
-      title: Text(item.name),
-      subtitle: hint == null
-          ? null
-          : Text(hint, style: TextStyle(color: context.colors.textSoft)),
-      value: _selected.contains(item.id),
-      onChanged: (checked) => setState(() {
-        if (checked == true) {
-          _selected.add(item.id);
-        } else {
-          _selected.remove(item.id);
-        }
-      }),
     );
   }
 
@@ -248,7 +238,12 @@ class _ProfileTabState extends State<ProfileTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final group in AppStrings.sensitivityGroups) _group(group),
+                for (final group in AppStrings.sensitivityGroups)
+                  SensitivityGroupTile(
+                    group: group,
+                    selected: _selected,
+                    onChanged: _toggle,
+                  ),
                 _ownSection(),
                 const Divider(height: 32),
                 ListTile(
@@ -280,6 +275,16 @@ class _ProfileTabState extends State<ProfileTab> {
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => _openShelf(const SpeechScreen()),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.auto_awesome_outlined),
+                  title: const Text(AppStrings.introReplay),
+                  subtitle: Text(
+                    AppStrings.introReplayHint,
+                    style: TextStyle(color: context.colors.textSoft),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: _replayIntro,
                 ),
                 const PrivacyLink(),
                 TextButton(

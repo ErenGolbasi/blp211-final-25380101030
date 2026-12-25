@@ -133,6 +133,7 @@ void main() {
     expect(enabled(tester, AppStrings.continueLabel), isTrue);
 
     await tap(tester, AppStrings.continueLabel);
+    await tap(tester, AppStrings.introSkip); // tanıtım: onboarding_test.dart
     expect(find.byType(MainShell), findsOneWidget);
     expect(find.text('Merhaba, Ayşe'), findsOneWidget);
   });

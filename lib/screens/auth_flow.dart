@@ -12,6 +12,7 @@ import '../widgets/night_background.dart';
 import 'account_setup_screen.dart';
 import 'login_screen.dart';
 import 'main_shell.dart';
+import 'onboarding_screen.dart';
 import 'verify_email_screen.dart';
 
 Widget screenFor(AuthStep step) => switch (step) {
@@ -25,6 +26,18 @@ Widget screenFor(AuthStep step) => switch (step) {
 void goToStep(BuildContext context, AuthStep step) {
   Navigator.of(context).pushAndRemoveUntil(
     MaterialPageRoute(builder: (_) => screenFor(step)),
+    (_) => false,
+  );
+}
+
+/// Yeni tamamlanan hesapta tanıtımı açar; tanıtım bitince ana kabuğa geçilir.
+void startIntro(BuildContext context) {
+  Navigator.of(context).pushAndRemoveUntil(
+    MaterialPageRoute<void>(
+      builder: (introContext) => OnboardingScreen(
+        onDone: () => goToStep(introContext, AuthStep.ready),
+      ),
+    ),
     (_) => false,
   );
 }

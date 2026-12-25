@@ -27,9 +27,22 @@ class _AccountSetupScreenState extends State<AccountSetupScreen>
     super.dispose();
   }
 
-  void _continue() => runStep(
-    () => AuthService.instance.completeSetup(_usernameController.text),
-  );
+  // Hesap tamamlanınca tanıtım açılır. Bu ekran hesap başına bir kez geldiği
+  // için tanıtım da bir kez görünür; "görüldü" diye ayrıca saklanmaz.
+  Future<void> _continue() async {
+    late AuthStep step;
+    final ok = await run(
+      () async => step = await AuthService.instance.completeSetup(
+        _usernameController.text,
+      ),
+    );
+    if (!ok || !mounted) return;
+    if (step == AuthStep.ready) {
+      startIntro(context);
+    } else {
+      goToStep(context, step);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
