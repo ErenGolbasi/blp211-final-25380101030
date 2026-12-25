@@ -222,6 +222,7 @@ Her adımın sonunda: uygulama çalışır, siz denersiniz, bir Git kaydı (comm
 10. Yazı tipleri (SPEC 1.23, 1.24) ✔
 11. Market sesleri ve baştan tasarlanan on iki karakter (SPEC 1.25, 1.26) ✔
 12. Barkod: okunabilir ürün adı ve bozuk gönüllü kayıtları (SPEC 1.27, 1.28) ✔
+13. Kurulumlu tanıtım ekranları (SPEC 1.29) ✔
 
 **Adım 11 – Test ve cilalama**
 - K1–K8'in tek tek elle denenmesi ve sonuçların bir tabloya yazılması
