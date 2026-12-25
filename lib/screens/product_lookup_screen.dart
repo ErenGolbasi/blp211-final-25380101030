@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
-import '../models/off_product.dart';
 import '../models/scan_record.dart';
 import '../services/analyzer.dart';
 import '../services/auth_service.dart';
@@ -81,7 +80,7 @@ class _ProductLookupScreenState extends State<ProductLookupScreen> {
 
       final result = evaluation.result;
       final reasons = [
-        ..._notes(product, evaluation),
+        ..._notes(evaluation),
         ...reasonLines(result, dictionary),
       ];
       final footnotes = [
@@ -107,7 +106,7 @@ class _ProductLookupScreenState extends State<ProductLookupScreen> {
               evaluation.translationFailed ||
               evaluation.otherLanguageOnly ||
               evaluation.unknownAllergen ||
-              (product.turkishText == null && product.englishText == null),
+              !evaluation.hasText,
           unverified: evaluation.unverifiedText,
         ),
         barcode: widget.barcode,
@@ -153,13 +152,12 @@ class _ProductLookupScreenState extends State<ProductLookupScreen> {
   }
 
   // Sarı sonucun sözlükten gelmeyen nedenleri.
-  List<String> _notes(OffProduct product, ProductEvaluation evaluation) {
-    final noText = product.turkishText == null && product.englishText == null;
+  List<String> _notes(ProductEvaluation evaluation) {
     return [
       if (evaluation.translationFailed) AppStrings.translationFailedLine,
       if (evaluation.otherLanguageOnly)
         AppStrings.otherLanguageLine
-      else if (noText)
+      else if (!evaluation.hasText)
         AppStrings.noIngredientsTextLine,
       if (evaluation.unverifiedText) AppStrings.unverifiedTextLine,
       if (evaluation.unknownAllergen) AppStrings.unknownAllergenLine,

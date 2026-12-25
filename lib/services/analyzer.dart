@@ -24,16 +24,6 @@ String foldTurkish(String s) {
   return buffer.toString();
 }
 
-/// Metinde listedeki kelimelerden biri TAM olarak geçiyor mu?
-/// Metnin gerçek bir içindekiler listesi olduğunu doğrulamak için kullanılır.
-bool hasAnyWord(String text, List<String> wordList) {
-  String fold(String s) => foldTurkish(turkishLower(s));
-  final wanted = wordList.map(fold).toSet();
-  // Bütün dillerin harfleri kelimeye dahildir ("süß" içinden "su" çıkmaz).
-  final separator = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
-  return fold(text).split(separator).any(wanted.contains);
-}
-
 // Harf/rakam dizileri (başlık ararken; OCR ilk harfi | ya da ! okuyabilir).
 final RegExp _headingWord = RegExp(r'[a-z0-9|!]+');
 

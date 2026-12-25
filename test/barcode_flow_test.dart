@@ -533,7 +533,7 @@ void main() {
   testWidgets('tanınmayan alerjen etiketi: sarı ve nedeni', (tester) async {
     OffClient.instance = offWith({
       'ingredients_text_tr': 'şeker, tuz, kakao',
-      'allergens_tags': ['tr:süt'],
+      'allergens_tags': ['en:glicuse'],
     });
     await scan(tester);
 

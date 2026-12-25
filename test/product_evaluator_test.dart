@@ -410,11 +410,11 @@ void main() {
 
   group('tanınmayan alerjen etiketi', () {
     for (final field in ['allergens_tags', 'traces_tags']) {
-      test('$field içinde tr:süt -> sarı', () async {
+      test('$field içinde en:glicuse -> sarı', () async {
         final e = (await evaluate(
           {
             'ingredients_text_tr': 'şeker, tuz, kakao',
-            field: ['tr:süt'],
+            field: ['en:glicuse'],
           },
           {'milk'},
         ))!;
@@ -479,5 +479,224 @@ void main() {
     expect(e.result.status, ResultStatus.danger);
     expect(e.translationFailed, isTrue);
     expect(e.usedTranslation, isTrue);
+  });
+
+  // Open Food Facts'teki gerçek kayıtlarda görülen yazım sorunları.
+  group('bozuk gönüllü kayıtları', () {
+    Future<ResultStatus> statusOf(
+      Map<String, dynamic> product,
+      Set<String> ids,
+    ) async => (await evaluate(product, ids))!.result.status;
+
+    test('iki parçalı yazılmış harf alerjeni saklamaz', () async {
+      // i + U+0307 (birleşen nokta), u + U+0308, ş yerine s + U+0327
+      for (final text in [
+        'şeker, tuz, peyni\u0307r',
+        's\u0327eker, tuz, su\u0308t tozu',
+        'şeker, tuz, sü\u00adt tozu',
+      ]) {
+        expect(
+          await statusOf({'ingredients_text_tr': text}, {'milk'}),
+          ResultStatus.danger,
+          reason: text,
+        );
+      }
+    });
+
+    test('HTML işareti cümleyi bölmez', () async {
+      final e = (await evaluate({
+        'ingredients_text_tr':
+            'şeker, tuz, su. Eser miktarda &quot;fındık&quot; ve süt içerebilir.',
+      }, {'milk'}))!;
+      expect(e.result.status, ResultStatus.caution);
+      expect(e.result.findings.single.kind, FindingKind.trace);
+    });
+
+    test('besin değerleri tablosu içindekiler listesi sayılmaz', () async {
+      // Gerçek kayıt: 8684891964638
+      final e = (await evaluate({
+        'ingredients_text_tr':
+            'Enerji (kj): 545 Enerji(Kcal): 130 Yağ: 7,3 gr Doymuş Yağ: 2,2 gr '
+            'Karbonhidrat: 3,3 gram Protein: 12, 8 gram Tuz: 10,3 gr',
+      }, {'milk'}))!;
+      expect(e.result.status, ResultStatus.caution);
+      expect(e.unverifiedText, isTrue);
+    });
+
+    test('yarım okunmuş besin tablosu da liste sayılmaz', () async {
+      // Gerçek kayıt: 8690624101874
+      expect(
+        await statusOf({
+          'ingredients_text_tr':
+              'otein Tuz / Salt Ürün içindeki toplam yagn ortalama bir '
+              'yetişkinin Referans değerler düzeyini belirtir (8400kJ/2000kcal)',
+        }, {'milk'}),
+        ResultStatus.caution,
+      );
+    });
+
+    test('listeden sonra gelen besin tablosu yeşili bozmaz', () async {
+      expect(
+        await statusOf({
+          'ingredients_text_tr':
+              'Mısır, bitkisel yağ, tuz. Enerji (kcal): 500 Tuz: 1 g',
+        }, {'milk'}),
+        ResultStatus.safe,
+      );
+      expect(
+        await statusOf({
+          'ingredients_text_tr':
+              'Enerji 500 kcal Tuz 1 g İçindekiler: Mısır, bitkisel yağ, tuz',
+        }, {'milk'}),
+        ResultStatus.safe,
+      );
+    });
+
+    test('Türkçe alanındaki Azerbaycanca metin yeşil olmaz', () async {
+      expect(
+        await statusOf({
+          'ingredients_text_tr': 'Buğda unu, su, şəkər, yağ, süd tozu',
+        }, {'milk'}),
+        ResultStatus.caution,
+      );
+    });
+
+    test('İngilizce alanındaki başka dil yeşil olmaz', () async {
+      for (final text in [
+        'suiker, water, melk, cacao', // Felemenkçe
+        'zahăr, lapte praf, acid citric', // Rumence
+        'socker, mjölk, salt, kakao', // İsveççe
+        'захар, мляко, water, salt', // Bulgarca
+      ]) {
+        expect(
+          await statusOf({'ingredients_text_en': text}, {'milk'}),
+          ResultStatus.caution,
+          reason: text,
+        );
+      }
+    });
+
+    test('birkaç dilli etikette Türkçe bölüm tamsa yeşil kalır', () async {
+      expect(
+        await statusOf({
+          'ingredients_text_tr':
+              'Mısır, bitkisel yağ, şeker, tuz. кукуруза, растительное масло',
+        }, {'milk'}),
+        ResultStatus.safe,
+      );
+    });
+
+    test('Fransızca diye kaydedilmiş Türkçe metin analiz edilir', () async {
+      // Gerçek kayıt: 8690504024538
+      final e = (await evaluate({
+        'lang': 'fr',
+        'ingredients_text':
+            'palm yağı, tuz, kabartıcılar, tam yağlı süttozu, buğday unu',
+      }, {'milk'}))!;
+      expect(e.result.status, ResultStatus.danger);
+      expect(e.otherLanguageOnly, isFalse);
+      expect(e.hasText, isTrue);
+    });
+
+    test('Fransızca diye kaydedilmiş İngilizce metin analiz edilir', () async {
+      final translator = FakeTranslator();
+      const text = 'Wheat flour, sugar, vegetable oil, milk powder';
+      final e = (await evaluate(
+        {'lang': 'fr', 'ingredients_text': text},
+        {'milk'},
+        translator,
+      ))!;
+      expect(e.result.status, ResultStatus.danger);
+      expect(translator.calls, [text]);
+    });
+
+    test('İngilizce diye kaydedilmiş Türkçe metin çevrilmez', () async {
+      final translator = FakeTranslator(output: 'saçma');
+      final e = (await evaluate(
+        {
+          'lang': 'en',
+          'ingredients_text': 'Domates püresi, sirke, şeker, tuz, baharat',
+        },
+        {'milk'},
+        translator,
+      ))!;
+      expect(translator.calls, isEmpty);
+      expect(e.result.status, ResultStatus.safe);
+    });
+
+    test('İngilizce alanındaki fabrika adresi liste sayılmaz', () async {
+      // Gerçek kayıt: 8695077000873
+      expect(
+        await statusOf({
+          'ingredients_text_en':
+              'Muradiye Fabrika İşletme Kayıt No, Bu ürün Sultan Gıda San. ve '
+              'Tic. A.Ş. tarafından üretilmiştir. Tuz',
+        }, {'milk'}),
+        ResultStatus.caution,
+      );
+    });
+
+    test('gerçekten başka dildeki metin sarı kalır', () async {
+      final e = (await evaluate({
+        'lang': 'de',
+        'ingredients_text': 'Zucker, Kakaobutter, Magermilchpulver',
+      }, {'milk'}))!;
+      expect(e.result.status, ResultStatus.caution);
+      expect(e.otherLanguageOnly, isTrue);
+      expect(e.hasText, isFalse);
+    });
+  });
+
+  group('Türkçe yazılmış alerjen etiketleri', () {
+    const clean = 'şeker, tuz, su';
+
+    test('tr:süt ürünü -> süt için kırmızı', () async {
+      final e = (await evaluate({
+        'ingredients_text_tr': clean,
+        'allergens_tags': ['tr:süt ürünü'],
+      }, {'milk'}))!;
+      expect(e.result.findings, [
+        const Finding('milk', FindingKind.definite, tag),
+      ]);
+      expect(e.unknownAllergen, isFalse);
+    });
+
+    test('seçilmemiş maddenin etiketi gereksiz uyarı vermez', () async {
+      final e = (await evaluate({
+        'ingredients_text_tr': clean,
+        'allergens_tags': ['tr:yer-fıstığı', 'tr:Yulaf'],
+      }, {'fish'}))!;
+      expect(e.unknownAllergen, isFalse);
+      expect(e.result.status, ResultStatus.safe);
+    });
+
+    test('iz etiketi kesin sayılmaz', () async {
+      final e = (await evaluate({
+        'ingredients_text_tr': clean,
+        'traces_tags': ['xx:Badem'],
+      }, {'tree_nuts'}))!;
+      expect(e.result.findings, [
+        const Finding('tree_nuts', FindingKind.trace, tag),
+      ]);
+    });
+
+    test('birleşmiş etiket parçalara ayrılır, tanınmayan parça sarı', () async {
+      final e = (await evaluate({
+        'ingredients_text_tr': clean,
+        'allergens_tags': ['en:\x1fen:gluten\x1f  \x1ftr:yumurta ürünü\x1f'],
+      }, {'egg', 'gluten'}))!;
+      expect(e.result.findings.map((f) => f.sensitivityId).toSet(), {
+        'egg',
+        'gluten',
+      });
+      expect(e.unknownAllergen, isFalse);
+
+      final unknown = (await evaluate({
+        'ingredients_text_tr': clean,
+        'allergens_tags': ['tr:Fındık, zambuk'],
+      }, {'fish'}))!;
+      expect(unknown.unknownAllergen, isTrue);
+      expect(unknown.result.status, ResultStatus.caution);
+    });
   });
 }

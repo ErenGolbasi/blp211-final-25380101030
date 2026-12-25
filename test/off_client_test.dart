@@ -140,6 +140,29 @@ void main() {
       );
     });
 
+    test('HTML işaretleri ve fazla boşluklar temizlenir', () async {
+      // Gerçek kayıtlar: 8690526076379, 8690632765365
+      expect(
+        await nameOf({'product_name': 'Browni &quot;Intense&quot; &amp; Kek'}),
+        'Browni "Intense" & Kek',
+      );
+      expect(
+        await nameOf({'product_name': ' neskafe 3  1\n arada  gold '}),
+        'neskafe 3 1 arada gold',
+      );
+    });
+
+    test('iki parçalı harf birleştirilir', () async {
+      expect(await nameOf({'product_name': 'Bi\u0307skrem Fi\u0307ndi\u0307k'}),
+          'Biskrem Findik');
+    });
+
+    test('tek harf ya da yalnız rakam ad sayılmaz', () async {
+      for (final name in ['a', '8690632762883', '-']) {
+        expect(await nameOf({'product_name': name}), isNull, reason: name);
+      }
+    });
+
     test('okunabilir ad yoksa null olur, uygulama adı sorar', () async {
       for (final name in ['КЕКС ЕТИ', 'Попкейк Mini', 'شوكولاتة', '巧克力']) {
         expect(

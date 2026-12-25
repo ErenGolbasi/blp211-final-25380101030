@@ -4,6 +4,7 @@
 import '../models/analysis.dart';
 import '../models/result_status.dart';
 import 'analyzer.dart';
+import 'ingredient_check.dart';
 
 /// Hiçbir okumada "İçindekiler" bölümü yoksa null.
 AnalysisResult? analyzeReadings(
@@ -73,8 +74,10 @@ AnalysisResult? analyzeReadings(
 
   final unreadable = results.every((r) => r.unreadable);
   // Yeşil için olumlu kanıt: bölümlerden birinde sık bir içindekiler kelimesi.
+  // Besin değerleri tablosundaki "yağ, tuz, şeker" kanıt sayılmaz.
+  final common = analyzer.dictionary.commonIngredients;
   final unverified = !sections.any(
-    (s) => hasAnyWord(s, analyzer.dictionary.commonIngredients),
+    (s) => commonWordCount(withoutNutritionTable(s), common) > 0,
   );
   final ResultStatus status;
   if (definiteIds.isNotEmpty) {

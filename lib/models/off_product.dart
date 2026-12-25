@@ -1,12 +1,14 @@
 // Open Food Facts'ten gelen ürün bilgisi (yalnız kullandığımız alanlar).
 // Saf Dart; Flutter'a bağlı değil.
 
+import 'off_text.dart';
+
 class OffProduct {
   const OffProduct._({
     required this.name,
     required this.turkishText,
     required this.englishText,
-    required this.hasOtherLanguageOnly,
+    required this.otherText,
     required this.allergenTags,
     required this.traceTags,
   });
@@ -20,8 +22,11 @@ class OffProduct {
   /// İngilizce içindekiler metni; yoksa null.
   final String? englishText;
 
-  /// Metin var ama ne Türkçe ne İngilizce.
-  final bool hasOtherLanguageOnly;
+  /// Türkçe ve İngilizce metin yoksa, başka dilde diye kaydedilmiş metin.
+  final String? otherText;
+
+  /// Metin var ama ne Türkçe ne İngilizce diye kaydedilmiş.
+  bool get hasOtherLanguageOnly => otherText != null;
 
   /// Alerjen etiketleri, ör. "en:milk".
   final List<String> allergenTags;
@@ -44,8 +49,7 @@ class OffProduct {
       name: _readableName(product),
       turkishText: turkish,
       englishText: english,
-      hasOtherLanguageOnly:
-          turkish == null && english == null && generalText != null,
+      otherText: turkish == null && english == null ? generalText : null,
       allergenTags: _tags(product['allergens_tags']),
       traceTags: _tags(product['traces_tags']),
     );
@@ -62,7 +66,10 @@ class OffProduct {
       general,
     ];
     for (final name in names) {
-      if (name != null && !_otherAlphabet.hasMatch(name)) return name;
+      if (name == null || _otherAlphabet.hasMatch(name)) continue;
+      // "a" ya da yalnız barkod numarası ad değildir.
+      if (_letter.allMatches(name).length < 2) continue;
+      return name.replaceAll(RegExp(r'\s+'), ' ');
     }
     // Okunabilir ad yok: uygulama kullanıcıya "Ürünün adı ne?" diye sorar.
     return null;
@@ -75,10 +82,13 @@ class OffProduct {
     unicode: true,
   );
 
-  // Yazı değilse ya da yalnız boşluksa null döner.
+  static final _letter = RegExp(r'\p{L}', unicode: true);
+
+  // Yazı değilse ya da yalnız boşluksa null döner. Bozuk yazım düzeltilir.
   static String? _text(Object? value) {
-    if (value is! String || value.trim().isEmpty) return null;
-    return value.trim();
+    if (value is! String) return null;
+    final text = cleanOffText(value).trim();
+    return text.isEmpty ? null : text;
   }
 
   // Liste değilse boş liste döner; yazı olmayan öğeler atlanır.

@@ -153,4 +153,19 @@ void main() {
     ], {'vegan'})!;
     expect(res.findings.map((f) => f.matchedText), ['bal', 'balık']);
   });
+
+  test('başlıktan sonra yalnız besin tablosu okunduysa yeşil olmaz', () {
+    final res = analyzeReadings(a, [
+      'İçindekiler:\nEnerji (kJ/kcal) 2100/500\nYağ 20 g\nTuz 1 g\nŞeker 5 g',
+    ], {'milk'})!;
+    expect(res.status, ResultStatus.caution);
+    expect(res.unverified, isTrue);
+  });
+
+  test('kısa liste + besin tablosu yeşil kalır', () {
+    final res = analyzeReadings(a, [
+      'İçindekiler: Yer fıstığı, tuz\nEnerji (kJ/kcal) 2500/600\nTuz 1 g',
+    ], {'milk'})!;
+    expect(res.status, ResultStatus.safe);
+  });
 }

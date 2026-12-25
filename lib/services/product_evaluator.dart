@@ -6,6 +6,7 @@ import '../models/analysis.dart';
 import '../models/off_product.dart';
 import '../models/result_status.dart';
 import 'analyzer.dart';
+import 'ingredient_check.dart';
 import 'translator.dart';
 
 // Open Food Facts alerjen etiketi → Okibi hassasiyet kimlikleri.
@@ -36,6 +37,7 @@ class ProductEvaluation {
     required this.usedTranslation,
     required this.translationFailed,
     required this.otherLanguageOnly,
+    required this.hasText,
     required this.unverifiedText,
     required this.unknownAllergen,
   });
@@ -51,6 +53,9 @@ class ProductEvaluation {
 
   /// Ürün metni yalnız başka bir dilde mi?
   final bool otherLanguageOnly;
+
+  /// Okuyabildiğimiz (Türkçe ya da İngilizce) bir metin var mı?
+  final bool hasText;
 
   /// Metin var ama gerçek bir içindekiler listesi olduğu doğrulanamadı mı?
   final bool unverifiedText;
@@ -70,10 +75,9 @@ class ProductEvaluator {
     OffProduct product,
     Set<String> selectedIds,
   ) async {
-    final turkish = product.turkishText;
-    final english = product.englishText;
-    if (turkish == null &&
-        english == null &&
+    final (:turkish, :english) = _sortByLanguage(product);
+    final hasText = turkish.isNotEmpty || english != null;
+    if (!hasText &&
         !product.hasOtherLanguageOnly &&
         product.allergenTags.isEmpty &&
         product.traceTags.isEmpty) {
@@ -90,7 +94,9 @@ class ProductEvaluator {
 
     // Etiketin kendi metinlerinin analizleri (çeviri burada yer almaz).
     final originals = <AnalysisResult>[];
-    if (turkish != null) originals.add(analyze(turkish));
+    for (final text in turkish) {
+      originals.add(analyze(text));
+    }
 
     var usedTranslation = false;
     var translationFailed = false;
@@ -115,7 +121,7 @@ class ProductEvaluator {
     // diyorsa laktoz için etikete değil metne bakılır.
     const lactose = 'lactose_intolerance';
     final lactoseFree = [
-      ?turkish,
+      ...turkish,
       ?english,
     ].any((text) => analyzer.saysFree(text, lactose));
     final tagIds = lactoseFree
@@ -147,17 +153,21 @@ class ProductEvaluator {
     // En az bir metin analiz edildi ve hiçbiri okunamadı.
     final unreadable =
         analyses.isNotEmpty && analyses.every((a) => a.unreadable);
-    final hasText = turkish != null || english != null;
 
     final dictionary = analyzer.dictionary;
     final unverifiedText =
         hasText &&
-        !hasAnyWord(turkish ?? '', dictionary.commonIngredients) &&
-        !hasAnyWord(english ?? '', dictionary.englishCommonIngredients);
-    final unknownAllergen = [...product.allergenTags, ...product.traceTags].any(
-      (tag) =>
-          !_tagSensitivities.containsKey(tag) && !_ignoredTags.contains(tag),
-    );
+        !turkish.any((t) => _isList(t, dictionary.commonIngredients)) &&
+        !(english != null &&
+            _isList(english, dictionary.englishCommonIngredients));
+    final allIds = {
+      for (final s in dictionary.sensitivities) s.id,
+      ...selectedIds, // kullanıcının kendi maddeleri
+    };
+    final unknownAllergen = [
+      ...product.allergenTags,
+      ...product.traceTags,
+    ].expand(_tagParts).any((part) => _readTag(part, allIds).isEmpty);
 
     // Yeşil yalnız Türkçe/İngilizce metin doğrulandıysa verilir.
     final ResultStatus status;
@@ -184,10 +194,53 @@ class ProductEvaluator {
       ),
       usedTranslation: usedTranslation,
       translationFailed: translationFailed,
-      otherLanguageOnly: product.hasOtherLanguageOnly,
+      otherLanguageOnly: product.hasOtherLanguageOnly && !hasText,
+      hasText: hasText,
       unverifiedText: unverifiedText,
       unknownAllergen: unknownAllergen,
     );
+  }
+
+  // Gönüllüler metni bazen yanlış dile kaydeder (telefonu Fransızca olan biri
+  // Türkçe etiketi "Fransızca" diye girer). Dile alan adından değil, metindeki
+  // sık içindekiler kelimelerinden karar verilir.
+  ({List<String> turkish, String? english}) _sortByLanguage(OffProduct p) {
+    final dictionary = analyzer.dictionary;
+    int turkishWords(String t) =>
+        commonWordCount(t, dictionary.commonIngredients);
+    int englishWords(String t) =>
+        commonWordCount(t, dictionary.englishCommonIngredients);
+
+    final turkish = <String>[?p.turkishText];
+    var english = p.englishText;
+    if (english != null &&
+        turkishWords(english) >= 2 &&
+        turkishWords(english) > englishWords(english)) {
+      // "İngilizce" alanında Türkçe metin: çevrilmez, doğrudan okunur.
+      // Tek kelime yetmez: adres yazısında da "tuz" geçebilir.
+      if (!turkish.contains(english)) turkish.add(english);
+      english = null;
+    }
+    // Başka dilde diye kaydedilmiş metin için daha çok kanıt istenir.
+    final other = p.otherText;
+    if (other != null) {
+      if (turkishWords(other) >= 3) {
+        turkish.add(other);
+      } else if (englishWords(other) >= 3) {
+        english = other;
+      }
+    }
+    return (turkish: turkish, english: english);
+  }
+
+  // Metin gerçek bir içindekiler listesi mi? Besin tablosu ya da başka bir dil
+  // karışmışsa tek bir "tuz" ya da "water" yetmez, daha çok kelime aranır.
+  bool _isList(String text, List<String> commonWords) {
+    if (isAzerbaijani(text)) return false;
+    final count = commonWordCount(withoutNutritionTable(text), commonWords);
+    if (hasOtherLanguage(text)) return count >= 3;
+    if (hasNutritionTable(text)) return count >= 2;
+    return count >= 1;
   }
 
   // Etiketin "içermez" beyanları. Sonuçtaki kesin ya da iz bulgusuyla aynı
@@ -213,14 +266,53 @@ class ProductEvaluator {
   }
 
   // Etiketlerin seçili hassasiyetlere düşen bulguları.
+  // [kind] "iz" ise hepsi iz sayılır.
   List<Finding> _tagFindings(
     List<String> tags,
     FindingKind kind,
     Set<String> selectedIds,
-  ) => [
-    for (final tag in tags)
-      for (final id in _tagSensitivities[tag] ?? const <String>[])
-        if (selectedIds.contains(id))
-          Finding(id, kind, AppStrings.offTagSource),
-  ];
+  ) => {
+    for (final part in tags.expand(_tagParts))
+      for (final found in _readTag(part, selectedIds).entries)
+        Finding(
+          found.key,
+          kind == FindingKind.trace ? kind : found.value,
+          AppStrings.offTagSource,
+        ),
+  }.toList();
+
+  // Bilinmeyen etiket ("tr:süt ürünü, badem") parçalarına ayrılır; dil kodu,
+  // virgül ve bozuk kayıtlardaki görünmez karakterler atılır.
+  static final _tagBreak = RegExp(r'[\x00-\x1f,;]+|\b[a-z]{2}:');
+
+  List<String> _tagParts(String tag) {
+    if (_ignoredTags.contains(tag)) return const [];
+    if (_tagSensitivities.containsKey(tag)) return [tag];
+    final parts = [
+      for (final part in tag.split(_tagBreak))
+        if (part.trim().isNotEmpty) part.trim(),
+    ];
+    // Hiç parça çıkmazsa etiket tanınmamış sayılır, sessizce atlanmaz.
+    return parts.isEmpty ? [tag] : parts;
+  }
+
+  // Etiketin [ids] içinden düştüğü hassasiyetler. Standart etiketler tablodan,
+  // Türkçe ya da serbest yazılanlar kural motorundan okunur.
+  Map<String, FindingKind> _readTag(String part, Set<String> ids) {
+    final standard = _tagSensitivities[part];
+    if (standard != null) {
+      return {
+        for (final id in standard)
+          if (ids.contains(id)) id: FindingKind.definite,
+      };
+    }
+    final found = <String, FindingKind>{};
+    for (final f in analyzer.analyze('İçindekiler: $part', ids).findings) {
+      // Aynı maddeye hem kesin hem şüpheli bulgu düşerse kesin olan kalır.
+      if (found[f.sensitivityId] != FindingKind.definite) {
+        found[f.sensitivityId] = f.kind;
+      }
+    }
+    return found;
+  }
 }
