@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.23 |
+| Sürüm | 1.24 |
 | Tarih | 23.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -124,7 +124,7 @@ Coin kuralları: sonuç veren her etiket ya da barkod taraması 10 coin kazandı
 
 Market kuralları: her tema 200 coindir ve hem açık hem koyu hâliyle gelir. Temalar yalnız rengi değil düğme, kutu ve büyük tarama düğmesinin biçimini ve hareketli arka planı da değiştirir; ekranların düzeni, yazılar ve sonuç renklerinin anlamı değişmez. Okibi moru ücretsizdir. Diğerleri: Okyanus (dalgalar, deniz kabuğu biçimli düğme), Gün batımı (batan güneş, yuvarlatılmış kare), Gül (süzülen yapraklar, çiçek), Grafit (ince ızgara, kesik köşeler, altıgen). Yeşil tema yoktur, "uygun" rengiyle karışır. Telefonda seçili temayı giren hesap satın almadıysa Okibi moruna dönülür. Satın alma geri alınamaz.
 
-Yazı tipi kuralları: seçilen yazı tipi bütün ekranlara uygulanır; paylaşılan kart her zaman aynı yazıyla gider. Okibi yazısı (telefonun kendi yazısı) ve harfleri kolay ayırt edilen Atkinson ücretsizdir; Nunito, Comfortaa, Lora ve Caveat 100'er coindir. Hepsi uygulamayla gelir, internet gerekmez; bütün Türkçe harfleri içerir. Yazı tipleri SIL Open Font License ile dağıtılır, lisans metinleri uygulamada okunabilir.
+Yazı tipi kuralları: seçilen yazı tipi bütün ekranlara uygulanır; paylaşılan kart her zaman aynı yazıyla gider. Okibi yazısı (telefonun kendi yazısı) ve harfleri kolay ayırt edilen Atkinson ücretsizdir; markette birbirine benzemeyen altı tarz 100'er coindir: Tombul (Grandstander), Daktilo (Courier Prime), Piksel (Pixelify Sans), Uzay (Audiowide), Kitap (Lora), El yazısı (Caveat). Uyarılar küçük yazıda da okunmalıdır; okunmayan tarz eklenmez. Hepsi uygulamayla gelir, internet gerekmez; bütün Türkçe harfleri içerir. Yazı tipleri SIL Open Font License ile dağıtılır, lisans metinleri uygulamada okunabilir.
 
 ## 6. Kısıtlar ve kurallar
 
@@ -173,7 +173,7 @@ Yazı tipi kuralları: seçilen yazı tipi bütün ekranlara uygulanır; paylaş
 | K16 | Tema | Ana sayfada sağ üstteki anahtara dokun; Geçmiş, İstatistik, Profil ve bir Sonuç sayfasına bak; uygulamayı tamamen kapatıp aç; anahtara yeniden dokun | Bütün ekranlar açık temaya geçer, yazılar rahat okunur; yeniden açılınca açık tema hatırlanır; ikinci dokunuşta koyu temaya döner |
 | K17 | Coin | Coin sayına bak; bir ürünün barkodunu okut, geri dönüp sayıya bak; aynı barkodu yeniden okut | İlkinde "+10 coin kazandınız" yazar ve sayı 10 artar; ikincisinde artmaz |
 | K18 | Market | 200 coin birikince Market'ten Okyanus'u al ve kullan; güneş/ay anahtarına dokun; Profil > "Temalar"da alınmamış bir temaya dokun | Coin 200 azalır; düğme biçimleri ve arka plan değişir, açık ve koyu hâli çalışır; alınmamış tema kilitli görünür ve uygulanmaz |
-| K19 | Yazı tipleri | Profil > "Yazı tipleri"nde Atkinson'a dokun; Market'ten 100 coine Caveat'ı al ve kullan; Ana sayfa, Geçmiş ve bir Sonuç sayfasına bak; uygulamayı kapatıp aç | Yazılar bütün ekranlarda değişir, taşma ya da eksik harf (ğ, ş, İ, ı) olmaz; seçim hatırlanır; alınmamış yazı tipi kilitlidir |
+| K19 | Yazı tipleri | Profil > "Yazı tipleri"nde Atkinson'a dokun; Market'ten 100 coine Daktilo'yu al ve kullan; Ana sayfa, Geçmiş ve bir Sonuç sayfasına bak; uygulamayı kapatıp aç | Yazılar bütün ekranlarda değişir, taşma ya da eksik harf (ğ, ş, İ, ı) olmaz; seçim hatırlanır; alınmamış yazı tipi kilitlidir |
 
 ## 8. Açık sorular ve varsayımlar
 
@@ -216,3 +216,4 @@ Yazı tipi kuralları: seçilen yazı tipi bütün ekranlara uygulanır; paylaş
 | 1.21 | 25.12.2026 | Açık tema ve Ana sayfada güneş/ay anahtarı; düzen aynı, renkler "Canlı Bento" önerisinden | Kullanıcı mevcut görünümü koyu tema olarak tutup yanına açık tema istedi |
 | 1.22 | 25.12.2026 | Coin (tarama başına 10), Market sekmesi, dört yeni tema ve Profil'de "Temalar" | Kullanıcı taradıkça ödül, coinle alınan ve yalnız renk değil biçim de değiştiren temalar istedi |
 | 1.23 | 25.12.2026 | Yazı tipleri: Atkinson ücretsiz, Nunito, Comfortaa, Lora ve Caveat markette; Profil'de "Yazı tipleri" | Kullanıcı coinle farklı yazı tipleri de alınabilsin istedi |
+| 1.24 | 25.12.2026 | Nunito ve Comfortaa çıktı; Tombul, Daktilo, Piksel ve Uzay eklendi, adlar Türkçe | Kullanıcı birbirine çok benzemeyen, farklı tarzda yazı tipleri istedi |

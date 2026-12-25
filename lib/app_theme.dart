@@ -265,6 +265,17 @@ class AppTheme {
         backgroundColor: colors.bar,
         indicatorColor: colors.selected,
         indicatorShape: shape.button,
+        // Harf aralığı yok: geniş yazı tipinde "İstatistik" bölünmesin.
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontFamily: fontFamily,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: states.contains(WidgetState.selected)
+                ? colors.text
+                : colors.textSoft,
+          ),
+        ),
         elevation: 0,
       ),
       dialogTheme: DialogThemeData(

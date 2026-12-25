@@ -25,6 +25,38 @@ import 'package:okibi/widgets/font_scale.dart';
 
 import 'helpers.dart';
 
+/// Yazı tipi dosyasındaki harfler (cmap tablosu, biçim 4).
+Set<int> _lettersIn(Uint8List bytes) {
+  final data = ByteData.sublistView(bytes);
+  final result = <int>{};
+  // Dosyanın başında tabloların adı ve yeri yazar.
+  for (var i = 0; i < data.getUint16(4); i++) {
+    final entry = 12 + 16 * i;
+    if (String.fromCharCodes(bytes, entry, entry + 4) != 'cmap') continue;
+    final cmap = data.getUint32(entry + 8);
+    for (var j = 0; j < data.getUint16(cmap + 2); j++) {
+      final table = cmap + data.getUint32(cmap + 4 + 8 * j + 4);
+      if (data.getUint16(table) != 4) continue;
+      final size = data.getUint16(table + 6); // bölüm sayısının iki katı
+      for (var k = 0; k < size; k += 2) {
+        final end = data.getUint16(table + 14 + k);
+        final startAt = table + 16 + size + k;
+        final start = data.getUint16(startAt);
+        final delta = data.getUint16(startAt + size);
+        final offsetAt = startAt + 2 * size;
+        final offset = data.getUint16(offsetAt);
+        for (var code = start; code <= end && code != 0xFFFF; code++) {
+          final glyph = offset == 0
+              ? (code + delta) & 0xFFFF
+              : data.getUint16(offsetAt + offset + 2 * (code - start));
+          if (glyph != 0) result.add(code); // 0: harf yok
+        }
+      }
+    }
+  }
+  return result;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late InMemoryWalletStore store;
@@ -68,12 +100,33 @@ void main() {
     expect(AppFont.byName('silinmis'), phoneFont);
   });
 
+  // Eksik harf başka yazı tipinden tamamlanır, göze çarpmaz; bu yüzden
+  // dosyanın kendi harf listesi okunur.
+  test('her yazı tipi dosyasında bütün Türkçe harfler var', () {
+    const needed =
+        'abcçdefgğhıijklmnoöprsştuüvyzABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ'
+        'xqwXQWâ0123456789.,:;!?%()/+-–…•"\'';
+    final files = Directory('assets/fonts')
+        .listSync()
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.ttf'));
+    expect(files, isNotEmpty);
+    for (final file in files) {
+      final letters = _lettersIn(file.readAsBytesSync());
+      expect(
+        needed.runes.where((rune) => !letters.contains(rune)),
+        isEmpty,
+        reason: file.path,
+      );
+    }
+  });
+
   test('lisanslar "Lisanslar" sayfasına eklenir', () async {
     registerFontLicenses();
     final packages = <String>{
       await for (final entry in LicenseRegistry.licenses) ...entry.packages,
     };
-    expect(packages, containsAll(['Atkinson', 'Nunito', 'Lora', 'Caveat']));
+    expect(packages, containsAll(['Atkinson', 'Courier', 'Lora', 'Caveat']));
   });
 
   Future<void> openFonts(WidgetTester tester, Wallet wallet) async {
@@ -115,8 +168,8 @@ void main() {
     tester,
   ) async {
     await openFonts(tester, const Wallet(coins: 500));
-    expect(find.byIcon(Icons.lock), findsNWidgets(4));
-    await tester.tap(find.text('Nunito'));
+    expect(find.byIcon(Icons.lock), findsNWidgets(6));
+    await tester.tap(find.text('Daktilo'));
     await tester.pumpAndSettle();
     expect(ThemeSettings.font.value, phoneFont);
     await tester.tap(find.text(AppStrings.seeInMarket));
@@ -148,7 +201,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, AppStrings.buy));
     await tester.pumpAndSettle();
     expect(store.wallets[userId()]!.coins, 50);
-    expect(store.wallets[userId()]!.owned, {'font:nunito'});
+    expect(store.wallets[userId()]!.owned, {'font:grandstander'});
   });
 
   testWidgets('yazı tipini almamış hesap girince ücretsiz olana dönülür', (
@@ -228,6 +281,18 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: tab);
+          // Sekme adı iki satıra bölünmez.
+          final label = tester.renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.byType(NavigationBar),
+              matching: find.text(tab),
+            ),
+          );
+          expect(
+            label.getMaxIntrinsicWidth(double.infinity),
+            lessThanOrEqualTo(label.size.width + .5),
+            reason: '$tab sekmesi',
+          );
           final title = find.descendant(
             of: find.byType(AppBar),
             matching: find.text(tab),

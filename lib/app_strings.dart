@@ -134,18 +134,22 @@ class AppStrings {
   static const Map<String, String> fontNames = {
     'telefon': 'Okibi yazısı',
     'atkinson': 'Atkinson',
-    'nunito': 'Nunito',
-    'comfortaa': 'Comfortaa',
-    'lora': 'Lora',
-    'caveat': 'Caveat',
+    'grandstander': 'Tombul',
+    'courier': 'Daktilo',
+    'pixelify': 'Piksel',
+    'audiowide': 'Uzay',
+    'lora': 'Kitap',
+    'caveat': 'El yazısı',
   };
   static const Map<String, String> fontAbouts = {
     'telefon': 'Telefonunuzun kendi yazısı',
     'atkinson': 'Harfleri kolay ayırt edilir',
-    'nunito': 'Yumuşak ve sıcak',
-    'comfortaa': 'Yuvarlak ve modern',
-    'lora': 'Kitap gibi, zarif',
-    'caveat': 'El yazısı',
+    'grandstander': 'Çizgi film gibi, neşeli',
+    'courier': 'Eski daktilo harfleri',
+    'pixelify': 'Eski oyunlar gibi kare kare',
+    'audiowide': 'Bilim kurgu havasında',
+    'lora': 'Roman sayfası gibi, zarif',
+    'caveat': 'Defterden çıkmış gibi',
   };
   static const String buy = 'Satın al';
   static const String use = 'Kullan';

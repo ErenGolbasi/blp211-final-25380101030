@@ -71,12 +71,20 @@ flutter:
     - family: Atkinson
       fonts:
         - asset: assets/fonts/atkinson.ttf
-    - family: Nunito
+    - family: Grandstander
       fonts:
-        - asset: assets/fonts/nunito.ttf
-    - family: Comfortaa
+        - asset: assets/fonts/grandstander.ttf
+    - family: Courier
       fonts:
-        - asset: assets/fonts/comfortaa.ttf
+        - asset: assets/fonts/courier.ttf
+        - asset: assets/fonts/courier-bold.ttf
+          weight: 700
+    - family: Pixelify
+      fonts:
+        - asset: assets/fonts/pixelify.ttf
+    - family: Audiowide
+      fonts:
+        - asset: assets/fonts/audiowide.ttf
     - family: Lora
       fonts:
         - asset: assets/fonts/lora.ttf
@@ -94,8 +102,10 @@ flutter:
     - assets/dictionary/
     # Yazı tiplerinin lisans metinleri.
     - assets/fonts/atkinson-OFL.txt
-    - assets/fonts/nunito-OFL.txt
-    - assets/fonts/comfortaa-OFL.txt
+    - assets/fonts/grandstander-OFL.txt
+    - assets/fonts/courier-OFL.txt
+    - assets/fonts/pixelify-OFL.txt
+    - assets/fonts/audiowide-OFL.txt
     - assets/fonts/lora-OFL.txt
     - assets/fonts/caveat-OFL.txt
     # Sesli okuma: ses listesi ve her sesin kendi klasörü.

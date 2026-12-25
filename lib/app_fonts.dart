@@ -36,8 +36,10 @@ const AppFont phoneFont = AppFont(name: 'telefon', family: null, free: true);
 const List<AppFont> appFonts = [
   phoneFont,
   AppFont(name: 'atkinson', family: 'Atkinson', free: true),
-  AppFont(name: 'nunito', family: 'Nunito'),
-  AppFont(name: 'comfortaa', family: 'Comfortaa', scale: .95),
+  AppFont(name: 'grandstander', family: 'Grandstander'),
+  AppFont(name: 'courier', family: 'Courier', scale: .95),
+  AppFont(name: 'pixelify', family: 'Pixelify', scale: 1.05),
+  AppFont(name: 'audiowide', family: 'Audiowide', scale: .92),
   AppFont(name: 'lora', family: 'Lora'),
   AppFont(name: 'caveat', family: 'Caveat', scale: 1.25),
 ];
