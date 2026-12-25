@@ -211,11 +211,12 @@ Her adımın sonunda: uygulama çalışır, siz denersiniz, bir Git kaydı (comm
 
 **Adım 10 – Vakit kalırsa** (sırayla, süre yetmezse atlanır, puan kaybı yok)
 1. Galeriden fotoğraf seçip kırparak tarama (SPEC 1.17) ✔
-2. Sonucun hazır yapay zeka sesleriyle okunması (SPEC 1.18)
+2. Sonucu sesli okuma, altı portreli hazır ses (SPEC 1.18) ✔
 3. Hesapların ve verilerin Firebase'e taşınması (SPEC 1.12) ✔
 4. Geçmiş: arama, filtre, ad düzenleme, Güvenli ürünlerim (SPEC 1.14) ✔
 5. Kategorili 28 hassasiyet ve Kendi yasaklı maddelerim (SPEC 1.15) ✔
 6. İstatistik sekmesi ve Ana sayfada sonuç sayıları (SPEC 1.16) ✔
+7. Sonucu resimli kart olarak paylaşma (SPEC 1.19) ✔
 
 **Adım 11 – Test ve cilalama**
 - K1–K8'in tek tek elle denenmesi ve sonuçların bir tabloya yazılması
