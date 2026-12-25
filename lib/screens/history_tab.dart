@@ -239,7 +239,7 @@ class _HistoryTabState extends State<HistoryTab> {
                   children: [
                     Icon(
                       Icons.star,
-                      color: context.colors.caution,
+                      color: context.colors.cautionFill,
                       semanticLabel: AppStrings.safeProducts,
                     ),
                     const SizedBox(width: 8),
@@ -295,7 +295,7 @@ class _HistoryTabState extends State<HistoryTab> {
           for (final MapEntry(key: filter, value: label) in labels.entries)
             ChoiceChip(
               avatar: filter == HistoryFilter.favorites
-                  ? Icon(Icons.star, color: context.colors.caution)
+                  ? Icon(Icons.star, color: context.colors.cautionFill)
                   : null,
               label: Text(label),
               showCheckmark: false,

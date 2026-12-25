@@ -167,7 +167,7 @@ class _ResultScreenState extends State<ResultScreen> {
       child: OutlinedButton.icon(
         icon: Icon(
           record.favorite ? Icons.star : Icons.star_border,
-          color: record.favorite ? context.colors.caution : null,
+          color: record.favorite ? context.colors.cautionFill : null,
         ),
         label: Text(
           record.favorite

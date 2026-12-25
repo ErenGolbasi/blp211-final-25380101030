@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../app_theme.dart';
 import '../models/result_status.dart';
+import 'record_style.dart';
 
 // Eski importlar bozulmasın diye enum buradan da dışarı açılır.
 export '../models/result_status.dart';
@@ -54,7 +55,10 @@ class ResultCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
-            child: _VerdictRing(color: color, icon: icon),
+            child: _VerdictRing(
+              color: statusFill(status, context.colors),
+              icon: icon,
+            ),
           ),
           const SizedBox(height: 14),
           Text(
