@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.25 |
+| Sürüm | 1.26 |
 | Tarih | 23.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -126,7 +126,7 @@ Market kuralları: her tema 200 coindir ve hem açık hem koyu hâliyle gelir. T
 
 Yazı tipi kuralları: seçilen yazı tipi bütün ekranlara uygulanır; paylaşılan kart her zaman aynı yazıyla gider. Okibi yazısı (telefonun kendi yazısı) ve harfleri kolay ayırt edilen Atkinson ücretsizdir; markette birbirine benzemeyen altı tarz 100'er coindir: Tombul (Grandstander), Daktilo (Courier Prime), Piksel (Pixelify Sans), Uzay (Audiowide), Kitap (Lora), El yazısı (Caveat). Uyarılar küçük yazıda da okunmalıdır; okunmayan tarz eklenmez. Hepsi uygulamayla gelir, internet gerekmez; bütün Türkçe harfleri içerir. Yazı tipleri SIL Open Font License ile dağıtılır, lisans metinleri uygulamada okunabilir.
 
-Market sesleri: Ada, Kaan, Emma, George, Lena ve Jonas ücretsizdir. Robot ve Peri üç dilde ayrı ayrı satılır (altı ses, her biri 300 coin). Kayıtları, doğru okunan insan sesli kayıtlara efekt uygulanarak yapılır; efektten sonra her cümle yeniden yazıya dökülür, birebir anlaşılmayan kayıt uygulamaya konmaz. Telefonda seçili ses bu hesapta alınmadıysa Ada'ya dönülür.
+Market sesleri: Ada, Kaan, Emma, George, Lena ve Jonas ücretsizdir. Robot ve Peri üç dilde ayrı ayrı satılır (altı ses, her biri 300 coin). Bütün sesler yazıyla tarif edilerek yapay zekayla sıfırdan tasarlanır, gerçek bir kişinin sesi kopyalanmaz; örneklerini geliştirici dinleyip seçer, cümleler ondan sonra üretilir. Her cümle yeniden yazıya dökülür, birebir anlaşılmayan kayıt uygulamaya konmaz. Telefonda seçili ses bu hesapta alınmadıysa Ada'ya dönülür.
 
 ## 6. Kısıtlar ve kurallar
 
@@ -221,3 +221,4 @@ Market sesleri: Ada, Kaan, Emma, George, Lena ve Jonas ücretsizdir. Robot ve Pe
 | 1.23 | 25.12.2026 | Yazı tipleri: Atkinson ücretsiz, Nunito, Comfortaa, Lora ve Caveat markette; Profil'de "Yazı tipleri" | Kullanıcı coinle farklı yazı tipleri de alınabilsin istedi |
 | 1.24 | 25.12.2026 | Nunito ve Comfortaa çıktı; Tombul, Daktilo, Piksel ve Uzay eklendi, adlar Türkçe | Kullanıcı birbirine çok benzemeyen, farklı tarzda yazı tipleri istedi |
 | 1.25 | 25.12.2026 | Üç dilde Robot ve Peri sesleri markette; mevcut altı ses ücretsiz kaldı | Kullanıcı insan seslerinin açık kalmasını, eğlenceli seslerin coinle alınmasını istedi |
+| 1.26 | 25.12.2026 | On iki ses de yeniden tasarlandı: daha karakteristik insan sesleri, gerçek Robot ve Peri karakterleri | Kullanıcı eski sesleri vasat, efektli Robot ve Peri'yi kötü buldu; yenilerini dinleyip seçti |

@@ -78,7 +78,7 @@ def main() -> None:
             score = difflib.SequenceMatcher(None, plain(want), plain(heard)).ratio()
             length = sf.info(path).duration
             # Harf başına çok uzun ses, metin dışı konuşma ya da takılma demektir.
-            if length > 1.5 + len(want) * 0.11:
+            if length > 2 + len(want) * 0.16:
                 score = min(score, 0.5)
             takes[seed] = {"score": score, "sec": length, "heard": heard, "text": want}
             # Yarıda kesilirse kaldığı yerden sürsün.

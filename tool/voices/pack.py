@@ -19,8 +19,6 @@ import soundfile as sf
 from common import HERE, load_scores, load_voices, phrases_for
 
 ASSETS = HERE.parents[1] / "assets/voices"
-# Vurgulu ton Türkçeyi biraz yavaşlatıyor; perde değişmeden normal hıza çekilir.
-TEMPO = {"tr": 1.06}
 
 
 def clean(path: Path) -> tuple:
@@ -39,15 +37,15 @@ def clean(path: Path) -> tuple:
 
 
 def pack(job: tuple) -> float:
-    source, target, tempo = job
+    source, target = job
     audio, rate = clean(source)
     target.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(rate), "-ac", "1",
-         "-i", "-", "-af", f"atempo={tempo}", "-c:a", "aac", "-b:a", "40k", "-movflags", "+faststart", str(target)],
+         "-i", "-", "-ar", "32000", "-c:a", "aac", "-b:a", "48k", "-movflags", "+faststart", str(target)],
         input=audio.astype("<f4").tobytes(), check=True,
     )
-    return len(audio) / rate / tempo
+    return len(audio) / rate
 
 
 def main() -> None:
@@ -68,7 +66,7 @@ def main() -> None:
             if seed is None or (takes[seed]["score"] < 1 and name not in args.accept):
                 problems.append(name)
                 continue
-            jobs.append((args.out / voice["id"] / f"{key}.{seed}.wav", ASSETS / voice["id"] / f"{key}.m4a", TEMPO.get(voice["lang"], 1.0)))
+            jobs.append((args.out / voice["id"] / f"{key}.{seed}.wav", ASSETS / voice["id"] / f"{key}.m4a"))
     if problems:
         raise SystemExit("Doğru kaydı olmayan cümleler: " + " ".join(problems))
 

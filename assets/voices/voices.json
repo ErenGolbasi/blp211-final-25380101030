@@ -5,49 +5,49 @@
    "name": "Ada",
    "lang": "tr",
    "gender": "female",
-   "about": "Sıcak ve neşeli"
+   "about": "Samimi ve sıcak"
   },
   {
    "id": "tr_kaan",
    "name": "Kaan",
    "lang": "tr",
    "gender": "male",
-   "about": "Enerjik ve net"
+   "about": "Kalın ve kendinden emin"
   },
   {
    "id": "en_emma",
    "name": "Emma",
    "lang": "en",
    "gender": "female",
-   "about": "Canlı ve nazik"
+   "about": "Neşeli İrlandalı"
   },
   {
    "id": "en_george",
    "name": "George",
    "lang": "en",
    "gender": "male",
-   "about": "Bilge ve sakin"
+   "about": "Bilge masalcı"
   },
   {
    "id": "de_lena",
    "name": "Lena",
    "lang": "de",
    "gender": "female",
-   "about": "Güler yüzlü"
+   "about": "Hevesli radyocu"
   },
   {
    "id": "de_jonas",
    "name": "Jonas",
    "lang": "de",
    "gender": "male",
-   "about": "Güven veren"
+   "about": "Koca yürekli, gür sesli"
   },
   {
    "id": "tr_robot",
    "name": "Robot",
    "lang": "tr",
    "gender": "male",
-   "about": "Metalik ve ciddi",
+   "about": "Dev, tok ve tek tonlu",
    "locked": true
   },
   {
@@ -55,7 +55,7 @@
    "name": "Peri",
    "lang": "tr",
    "gender": "female",
-   "about": "İnce ve ışıltılı",
+   "about": "Yumuşak ve büyülü",
    "locked": true
   },
   {
@@ -63,7 +63,7 @@
    "name": "Robot",
    "lang": "en",
    "gender": "male",
-   "about": "Metalik ve ciddi",
+   "about": "Dev, tok ve tek tonlu",
    "locked": true
   },
   {
@@ -71,7 +71,7 @@
    "name": "Peri",
    "lang": "en",
    "gender": "female",
-   "about": "İnce ve ışıltılı",
+   "about": "Yumuşak ve büyülü",
    "locked": true
   },
   {
@@ -79,7 +79,7 @@
    "name": "Robot",
    "lang": "de",
    "gender": "male",
-   "about": "Metalik ve ciddi",
+   "about": "Dev, tok ve tek tonlu",
    "locked": true
   },
   {
@@ -87,7 +87,7 @@
    "name": "Peri",
    "lang": "de",
    "gender": "female",
-   "about": "İnce ve ışıltılı",
+   "about": "Yumuşak ve büyülü",
    "locked": true
   }
  ],

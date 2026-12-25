@@ -2,6 +2,7 @@
 
 import json
 import os
+import time
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -29,4 +30,11 @@ def save_scores(out: Path, voice: dict, scores: dict) -> None:
     path = out / voice["id"] / "scores.json"
     side = path.with_suffix(".tmp")
     side.write_text(json.dumps(scores, ensure_ascii=False, indent=1), "utf-8")
-    os.replace(side, path)
+    # Windows, o anda başka program okuyorsa değiştirmeye izin vermez; biraz beklenir.
+    for wait in (0.1, 0.3, 1, 3, 0):
+        try:
+            return os.replace(side, path)
+        except PermissionError:
+            if not wait:
+                raise
+            time.sleep(wait)
