@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
 import '../screens/label_camera_screen.dart';
+import '../widgets/night_only.dart';
 import 'cylinder_unwrap.dart';
 
 /// Tek deklanşörle çekilen kareler. [isRound]: yuvarlak paket (düzleştirilir).
@@ -40,7 +41,9 @@ class MlKitLabelReader implements LabelReader {
   @override
   Future<LabelPhoto?> takePhoto(BuildContext context) {
     return Navigator.of(context).push<LabelPhoto>(
-      MaterialPageRoute(builder: (_) => const LabelCameraScreen()),
+      MaterialPageRoute(
+        builder: (_) => const NightOnly(child: LabelCameraScreen()),
+      ),
     );
   }
 

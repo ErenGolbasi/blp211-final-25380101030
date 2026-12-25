@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../app_strings.dart';
 import '../services/auth_service.dart';
 import '../widgets/night_background.dart';
+import '../widgets/theme_switch.dart';
 import 'history_tab.dart';
 import 'home_tab.dart';
 import 'login_screen.dart';
@@ -49,6 +50,13 @@ class _MainShellState extends State<MainShell> {
             onPressed: _logout,
           ),
           title: Text(_titles[_index]),
+          actions: [
+            if (_index == 0)
+              const Padding(
+                padding: EdgeInsets.only(right: 12),
+                child: ThemeSwitch(),
+              ),
+          ],
         ),
         // IndexedStack bütün sekmeleri canlı tutar; Profil işaretleri kaybolmaz.
         body: IndexedStack(

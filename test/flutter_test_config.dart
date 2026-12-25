@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:okibi/services/speech_player.dart';
 import 'package:okibi/services/speech_settings.dart';
+import 'package:okibi/services/theme_settings.dart';
 import 'package:okibi/widgets/motion.dart';
 
 import 'fake_speech.dart';
@@ -13,5 +14,6 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // Testler ses çalmaz, telefon ayarına dokunmaz.
   SpeechPlayer.instance = FakeSpeechPlayer();
   SpeechSettingsStore.instance = InMemorySpeechSettingsStore();
+  ThemeStore.instance = InMemoryThemeStore();
   await testMain();
 }

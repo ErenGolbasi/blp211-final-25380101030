@@ -1,4 +1,5 @@
-// Ekranların arkasındaki koyu zemin ve üzerinde dolaşan bulanık mor ışıklar.
+// Ekranların arkasındaki zemin ve üzerinde dolaşan bulanık ışıklar; renkleri
+// temadan gelir.
 // Gerçek bulanıklaştırma filtresi kullanılmaz (telefonu yorar): kenarı
 // yavaşça saydamlaşan daireler aynı görüntüyü verir.
 
@@ -56,7 +57,9 @@ class _NightBackgroundState extends State<NightBackground>
       children: [
         // RepaintBoundary: yalnız ışıklar yeniden çizilir, ekranın kalanı değil.
         RepaintBoundary(
-          child: CustomPaint(painter: _LightsPainter(_controller)),
+          child: CustomPaint(
+            painter: _LightsPainter(_controller, context.colors),
+          ),
         ),
         widget.child,
       ],
@@ -68,8 +71,7 @@ class _NightBackgroundState extends State<NightBackground>
 /// oranıdır; turnsX ve turnsY bir turda kaç kez gidip geldiğidir (tam sayı
 /// olduğu için döngü başa dönerken sıçrama olmaz).
 class _Light {
-  const _Light(
-    this.color, {
+  const _Light({
     required this.x,
     required this.y,
     required this.moveX,
@@ -80,15 +82,14 @@ class _Light {
     this.phase = 0,
   });
 
-  final Color color;
   final double x, y, moveX, moveY, size, phase;
   final int turnsX, turnsY;
 }
 
+// Sıraları AppColors.lights'taki renklerle aynıdır.
 const List<_Light> _lights = [
-  _Light(Color(0xD97B2CBF), x: .25, y: .14, moveX: .35, moveY: .12, size: .85),
+  _Light(x: .25, y: .14, moveX: .35, moveY: .12, size: .85),
   _Light(
-    Color(0x99C2378F),
     x: .80,
     y: .45,
     moveX: .32,
@@ -98,7 +99,6 @@ const List<_Light> _lights = [
     phase: .35,
   ),
   _Light(
-    Color(0xA64C3BCF),
     x: .30,
     y: .80,
     moveX: .40,
@@ -108,7 +108,6 @@ const List<_Light> _lights = [
     phase: .60,
   ),
   _Light(
-    Color(0x8C9D4EDD),
     x: .65,
     y: .20,
     moveX: .30,
@@ -121,15 +120,17 @@ const List<_Light> _lights = [
 ];
 
 class _LightsPainter extends CustomPainter {
-  _LightsPainter(this.animation) : super(repaint: animation);
+  _LightsPainter(this.animation, this.colors) : super(repaint: animation);
 
   final Animation<double> animation;
+  final AppColors colors;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = AppColors.background);
+    canvas.drawRect(Offset.zero & size, Paint()..color = colors.background);
     final time = animation.value;
-    for (final light in _lights) {
+    for (final (index, light) in _lights.indexed) {
+      final color = colors.lights[index];
       double wave(int turns) => sin(2 * pi * (time * turns + light.phase));
       final center = Offset(
         size.width * (light.x + light.moveX * wave(light.turnsX)),
@@ -142,13 +143,12 @@ class _LightsPainter extends CustomPainter {
       final radius = size.width * light.size * (1 + .15 * wave(1));
       final circle = Rect.fromCircle(center: center, radius: radius);
       final paint = Paint()
-        ..shader = RadialGradient(
-          colors: [light.color, light.color.withValues(alpha: 0)],
-        ).createShader(circle);
+        ..shader = RadialGradient(colors: [color, color.withValues(alpha: 0)])
+            .createShader(circle);
       canvas.drawCircle(center, radius, paint);
     }
   }
 
   @override
-  bool shouldRepaint(_LightsPainter oldDelegate) => false;
+  bool shouldRepaint(_LightsPainter old) => old.colors != colors;
 }

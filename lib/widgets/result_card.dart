@@ -35,16 +35,16 @@ class ResultCard extends StatelessWidget {
     final IconData icon;
     switch (status) {
       case ResultStatus.safe:
-        color = AppColors.safe;
-        background = AppColors.safeBg;
+        color = context.colors.safe;
+        background = context.colors.safeBg;
         icon = Icons.check_rounded;
       case ResultStatus.caution:
-        color = AppColors.caution;
-        background = AppColors.cautionBg;
+        color = context.colors.caution;
+        background = context.colors.cautionBg;
         icon = Icons.priority_high_rounded;
       case ResultStatus.danger:
-        color = AppColors.danger;
-        background = AppColors.dangerBg;
+        color = context.colors.danger;
+        background = context.colors.dangerBg;
         icon = Icons.close_rounded;
     }
 
@@ -75,9 +75,9 @@ class ResultCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: background,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: context.colors.border),
               ),
-              child: Text(line, style: const TextStyle(color: AppColors.text)),
+              child: Text(line, style: TextStyle(color: context.colors.text)),
             ),
         ],
       ),
@@ -110,7 +110,7 @@ class _VerdictRing extends StatelessWidget {
           height: 164,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: AppColors.card,
+            color: context.colors.card,
             boxShadow: [
               BoxShadow(
                 color: color.withValues(alpha: .45 * value),
@@ -119,7 +119,11 @@ class _VerdictRing extends StatelessWidget {
             ],
           ),
           child: CustomPaint(
-            painter: _RingPainter(color, Curves.easeOutCubic.transform(value)),
+            painter: _RingPainter(
+              color,
+              context.colors.border,
+              Curves.easeOutCubic.transform(value),
+            ),
             child: Center(
               child: Transform.scale(
                 scale: pop,
@@ -134,9 +138,10 @@ class _VerdictRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter(this.color, this.progress);
+  _RingPainter(this.color, this.track, this.progress);
 
   final Color color;
+  final Color track; // soluk iz
   final double progress; // 0: boş, 1: tam daire
 
   @override
@@ -145,7 +150,7 @@ class _RingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 11
       ..strokeCap = StrokeCap.round
-      ..color = AppColors.border;
+      ..color = track;
     final rect = (Offset.zero & size).deflate(8);
     canvas.drawArc(rect, 0, 2 * pi, false, paint); // soluk iz
     paint.color = color;
@@ -154,5 +159,5 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.progress != progress || old.color != color;
+      old.progress != progress || old.color != color || old.track != track;
 }

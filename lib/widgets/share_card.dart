@@ -30,32 +30,32 @@ class ShareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = statusColor(record.status);
+    final color = statusColor(record.status, AppColors.night);
     final name = record.productName;
     final reasons = record.reasons;
     final hidden = reasons.length - _maxReasons;
-    const small = TextStyle(color: AppColors.textSoft, fontSize: 12);
+    final small = TextStyle(color: AppColors.night.textSoft, fontSize: 12);
     // Telefonun yazı büyütme ayarı gönderilen resmi bozmasın.
     return MediaQuery.withNoTextScaling(
       child: Container(
         width: width,
         padding: const EdgeInsets.all(24),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.purple, AppColors.background],
+            colors: [AppColors.purple, AppColors.night.background],
           ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
+            Text(
               AppStrings.appName,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.accent,
+                color: AppColors.night.accent,
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1,
@@ -68,14 +68,18 @@ class ShareCard extends StatelessWidget {
                 height: 88,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.card,
+                  color: AppColors.night.card,
                   border: Border.all(color: color, width: 6),
                 ),
-                child: Icon(switch (record.status) {
-                  ResultStatus.safe => Icons.check_rounded,
-                  ResultStatus.caution => Icons.priority_high_rounded,
-                  ResultStatus.danger => Icons.close_rounded,
-                }, size: 48, color: color),
+                child: Icon(
+                  switch (record.status) {
+                    ResultStatus.safe => Icons.check_rounded,
+                    ResultStatus.caution => Icons.priority_high_rounded,
+                    ResultStatus.danger => Icons.close_rounded,
+                  },
+                  size: 48,
+                  color: color,
+                ),
               ),
             ),
             const SizedBox(height: 14),
@@ -83,8 +87,8 @@ class ShareCard extends StatelessWidget {
               Text(
                 name,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.text,
+                style: TextStyle(
+                  color: AppColors.night.text,
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                 ),
@@ -107,9 +111,9 @@ class ShareCard extends StatelessWidget {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.glass,
+                  color: AppColors.night.glass,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: AppColors.night.border),
                 ),
                 child: Text(
                   // "Listeniz" karşıdakinin listesi sanılmasın.
@@ -117,26 +121,26 @@ class ShareCard extends StatelessWidget {
                     AppStrings.ownItemReason,
                     AppStrings.shareOwnItem,
                   ),
-                  style: const TextStyle(color: AppColors.text, fontSize: 14),
+                  style: TextStyle(color: AppColors.night.text, fontSize: 14),
                 ),
               ),
             if (hidden > 0)
               Text(
                 AppStrings.shareMore(hidden),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSoft),
+                style: TextStyle(color: AppColors.night.textSoft),
               ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               AppStrings.shareCheck,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.text,
+                color: AppColors.night.text,
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               AppStrings.shareNote,
               textAlign: TextAlign.center,
               style: small,
@@ -226,10 +230,10 @@ class _ShareSheetState extends State<ShareSheet> {
             ),
             const SizedBox(height: 12),
             Row(
-              children: const [
-                Icon(Icons.lock_outline, color: AppColors.caution),
-                SizedBox(width: 12),
-                Expanded(child: Text(AppStrings.sharePrivacy)),
+              children: [
+                Icon(Icons.lock_outline, color: context.colors.caution),
+                const SizedBox(width: 12),
+                const Expanded(child: Text(AppStrings.sharePrivacy)),
               ],
             ),
             const SizedBox(height: 12),

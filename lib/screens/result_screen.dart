@@ -132,14 +132,13 @@ class _ResultScreenState extends State<ResultScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: AppColors.card,
+      backgroundColor: context.colors.card,
       builder: (_) => ShareSheet(record: record),
     );
     // null: göndermeden kapatıldı.
     if (sent != false || !mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text(AppStrings.shareFailed)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text(AppStrings.shareFailed)));
   }
 
   // Ürün adı ve düzenleme kalemi.
@@ -168,7 +167,7 @@ class _ResultScreenState extends State<ResultScreen> {
       child: OutlinedButton.icon(
         icon: Icon(
           record.favorite ? Icons.star : Icons.star_border,
-          color: record.favorite ? AppColors.caution : null,
+          color: record.favorite ? context.colors.caution : null,
         ),
         label: Text(
           record.favorite
@@ -235,12 +234,12 @@ class _ResultScreenState extends State<ResultScreen> {
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
                   note,
-                  style: const TextStyle(color: AppColors.textSoft),
+                  style: TextStyle(color: context.colors.textSoft),
                 ),
               ),
-            const Text(
+            Text(
               AppStrings.checkPackage,
-              style: TextStyle(color: AppColors.textSoft),
+              style: TextStyle(color: context.colors.textSoft),
             ),
           ],
         ),
@@ -260,23 +259,23 @@ class _StaleNotice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cautionBg,
+        color: context.colors.cautionBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.caution),
+        border: Border.all(color: context.colors.caution),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.update, color: AppColors.caution),
+          Icon(Icons.update, color: context.colors.caution),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   AppStrings.staleTitle,
                   style: TextStyle(
-                    color: AppColors.caution,
+                    color: context.colors.caution,
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
                   ),

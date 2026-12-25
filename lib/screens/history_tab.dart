@@ -174,10 +174,10 @@ class _HistoryTabState extends State<HistoryTab> {
     return Text.rich(
       TextSpan(
         text: '$date\n',
-        children: const [
+        children: [
           TextSpan(
             text: AppStrings.scanAgain,
-            style: TextStyle(color: AppColors.caution),
+            style: TextStyle(color: context.colors.caution),
           ),
         ],
       ),
@@ -194,7 +194,7 @@ class _HistoryTabState extends State<HistoryTab> {
     );
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(18),
-      side: const BorderSide(color: AppColors.border),
+      side: BorderSide(color: context.colors.border),
     );
     return Dismissible(
       key: ValueKey(record.id),
@@ -202,15 +202,15 @@ class _HistoryTabState extends State<HistoryTab> {
       background: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         decoration: BoxDecoration(
-          color: AppColors.dangerBg,
+          color: context.colors.dangerBg,
           borderRadius: BorderRadius.circular(18),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Icon(Icons.delete_outline, color: AppColors.danger),
-            Icon(Icons.delete_outline, color: AppColors.danger),
+            Icon(Icons.delete_outline, color: context.colors.danger),
+            Icon(Icons.delete_outline, color: context.colors.danger),
           ],
         ),
       ),
@@ -224,11 +224,11 @@ class _HistoryTabState extends State<HistoryTab> {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         child: ListTile(
-          tileColor: AppColors.glass,
+          tileColor: context.colors.glass,
           shape: shape,
           leading: Icon(
             Icons.circle,
-            color: recordColor(record, stale),
+            color: statusFill(shownStatus(record, stale), context.colors),
             size: 16,
           ),
           title: Text(recordTitle(record)),
@@ -237,9 +237,9 @@ class _HistoryTabState extends State<HistoryTab> {
               ? Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.star,
-                      color: AppColors.caution,
+                      color: context.colors.caution,
                       semanticLabel: AppStrings.safeProducts,
                     ),
                     const SizedBox(width: 8),
@@ -295,7 +295,7 @@ class _HistoryTabState extends State<HistoryTab> {
           for (final MapEntry(key: filter, value: label) in labels.entries)
             ChoiceChip(
               avatar: filter == HistoryFilter.favorites
-                  ? const Icon(Icons.star, color: AppColors.caution)
+                  ? Icon(Icons.star, color: context.colors.caution)
                   : null,
               label: Text(label),
               showCheckmark: false,

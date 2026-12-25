@@ -20,17 +20,17 @@ class FreeClaimsList extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.accentSoft,
+        color: context.colors.accentSoft,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             AppStrings.freeClaimsTitle,
             style: TextStyle(
-              color: AppColors.text,
+              color: context.colors.text,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -38,7 +38,7 @@ class FreeClaimsList extends StatelessWidget {
           for (final claim in claims)
             Text(
               '• ${AppStrings.freeClaim(claim)}',
-              style: const TextStyle(color: AppColors.text),
+              style: TextStyle(color: context.colors.text),
             ),
         ],
       ),

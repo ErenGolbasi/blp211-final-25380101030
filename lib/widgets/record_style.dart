@@ -8,20 +8,22 @@ import '../models/result_status.dart';
 import '../models/scan_record.dart';
 import '../services/record_check.dart';
 
-Color statusColor(ResultStatus status) {
-  switch (status) {
-    case ResultStatus.safe:
-      return AppColors.safe;
-    case ResultStatus.caution:
-      return AppColors.caution;
-    case ResultStatus.danger:
-      return AppColors.danger;
-  }
-}
+/// Yazı ve simge rengi.
+Color statusColor(ResultStatus status, AppColors colors) => switch (status) {
+  ResultStatus.safe => colors.safe,
+  ResultStatus.caution => colors.caution,
+  ResultStatus.danger => colors.danger,
+};
 
-/// Kaydın nokta rengi: güncelliğini yitiren yeşil, sarı görünür.
-Color recordColor(ScanRecord record, StaleReason? stale) =>
-    stale == null ? statusColor(record.status) : AppColors.caution;
+/// Nokta ve çubukların rengi; yalnız sarı, yazıdakinden canlıdır.
+Color statusFill(ResultStatus status, AppColors colors) =>
+    status == ResultStatus.caution
+    ? colors.cautionFill
+    : statusColor(status, colors);
+
+/// Satırda gösterilen durum: güncelliğini yitiren yeşil, sarı görünür.
+ResultStatus shownStatus(ScanRecord record, StaleReason? stale) =>
+    stale == null ? record.status : ResultStatus.caution;
 
 /// Satır başlığı: ürün adı; ad yoksa taramanın türü.
 String recordTitle(ScanRecord record) {

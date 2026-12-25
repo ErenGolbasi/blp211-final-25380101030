@@ -54,10 +54,10 @@ class GlassBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.glass,
+      color: context.colors.glass,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: context.colors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -86,15 +86,15 @@ class StatusColumns extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Row(
+          Row(
             children: [
-              Expanded(
+              const Expanded(
                 child: Text(
                   AppStrings.scanResults,
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
-              Icon(Icons.chevron_right, color: AppColors.textSoft),
+              Icon(Icons.chevron_right, color: context.colors.textSoft),
             ],
           ),
           const SizedBox(height: 12),
@@ -166,7 +166,7 @@ class StatusColumn extends StatelessWidget {
                 width: 36,
                 height: 3 + (_maxHeight - 3) * share, // 0'da ince çizgi
                 decoration: BoxDecoration(
-                  color: statusColor(status),
+                  color: statusFill(status, context.colors),
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(4),
                   ),
@@ -176,12 +176,16 @@ class StatusColumn extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Icon(statusIcon(status), color: statusColor(status), size: 18),
+        Icon(
+          statusIcon(status),
+          color: statusColor(status, context.colors),
+          size: 18,
+        ),
         const SizedBox(height: 2),
         Text(
           statusLabel(status),
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.textSoft, fontSize: 13),
+          style: TextStyle(color: context.colors.textSoft, fontSize: 13),
         ),
       ],
     );
@@ -216,7 +220,7 @@ class StatusSplitBar extends StatelessWidget {
                 child: Container(
                   height: 20,
                   decoration: BoxDecoration(
-                    color: statusColor(status),
+                    color: statusFill(status, context.colors),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -266,9 +270,9 @@ class TriggerBar extends StatelessWidget {
             widthFactor: trigger.count / highest * grow,
             child: Container(
               height: 10,
-              decoration: const BoxDecoration(
-                color: AppColors.accent,
-                borderRadius: BorderRadius.horizontal(
+              decoration: BoxDecoration(
+                color: context.colors.accent,
+                borderRadius: const BorderRadius.horizontal(
                   right: Radius.circular(4),
                 ),
               ),

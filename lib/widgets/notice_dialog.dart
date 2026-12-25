@@ -26,8 +26,8 @@ class NoticeDialog extends StatelessWidget {
       scrollable: true, // klavye açılınca taşmasın
       icon: CircleAvatar(
         radius: 32,
-        backgroundColor: AppColors.accentSoft,
-        child: Icon(icon, size: 32, color: AppColors.accent),
+        backgroundColor: context.colors.accentSoft,
+        child: Icon(icon, size: 32, color: context.colors.accent),
       ),
       title: Text(title, textAlign: TextAlign.center),
       content: Column(
@@ -37,7 +37,7 @@ class NoticeDialog extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textSoft),
+              style: TextStyle(color: context.colors.textSoft),
             ),
             const SizedBox(height: 8),
           ],

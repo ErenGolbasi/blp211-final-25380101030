@@ -86,7 +86,7 @@ class _VoiceAvatarState extends State<VoiceAvatar>
         boxShadow: [
           if (widget.talking)
             BoxShadow(
-              color: AppColors.accent.withValues(alpha: 0.6),
+              color: context.colors.accent.withValues(alpha: 0.6),
               blurRadius: widget.size / 5,
               spreadRadius: widget.size / 40,
             ),
@@ -95,7 +95,7 @@ class _VoiceAvatarState extends State<VoiceAvatar>
       foregroundDecoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
-          color: glow ? AppColors.accent : AppColors.border,
+          color: glow ? context.colors.accent : context.colors.border,
           width: glow ? widget.size / 30 : 1,
         ),
       ),

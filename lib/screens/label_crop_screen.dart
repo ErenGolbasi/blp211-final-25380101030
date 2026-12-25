@@ -221,7 +221,7 @@ class _FramePainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
-        ..color = AppColors.accent,
+        ..color = AppColors.night.accent,
     );
     final handle = Paint()..color = Colors.white;
     for (final corner in [

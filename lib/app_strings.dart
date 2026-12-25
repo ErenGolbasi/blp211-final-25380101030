@@ -97,6 +97,9 @@ class AppStrings {
   static const String saved = 'Kaydedildi';
   static const String checkPackage = 'Ambalajı kendiniz de kontrol edin';
 
+  // Ana sayfadaki güneş/ay anahtarı.
+  static const String lightTheme = 'Açık tema';
+
   // Paylaşma: kart ürünü anlatır, "size uygun değil" demez.
   static const String share = 'Paylaş';
   static const String shareTitle = 'Bu kart gönderilecek';
@@ -124,7 +127,8 @@ class AppStrings {
   static const String speechTitle = 'Sesli okuma';
   static const String speechRowHint = 'Sonucu okuyacak sesi seçin';
   static const String autoRead = 'Yeni sonuçları otomatik oku';
-  static const String autoReadHint = 'Tarama bitince sonuç kendiliğinden okunur.';
+  static const String autoReadHint =
+      'Tarama bitince sonuç kendiliğinden okunur.';
   static const String voicesTitle = 'Size kim okusun?';
   static const String voiceNote =
       'Birine dokunun, kendini tanıtsın. Sonuç onun dilinde okunur; ekran '

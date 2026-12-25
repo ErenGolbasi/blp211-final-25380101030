@@ -77,7 +77,7 @@ mixin AuthActions<T extends StatefulWidget> on State<T> {
       ? const SizedBox.shrink()
       : Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Text(error!, style: const TextStyle(color: AppColors.danger)),
+          child: Text(error!, style: TextStyle(color: context.colors.danger)),
         );
 }
 

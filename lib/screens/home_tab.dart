@@ -247,14 +247,14 @@ class _HomeTabState extends State<HomeTab> {
   // Son tarama satırı; dokununca kayıtlı sonuç açılır.
   Widget _recentRow(ScanRecord record) {
     final stale = staleReason(record, selected: _selected, all: _records);
-    final color = recordColor(record, stale);
+    final status = shownStatus(record, stale);
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Material(
-        color: AppColors.glass,
+        color: context.colors.glass,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: context.colors.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -267,7 +267,11 @@ class _HomeTabState extends State<HomeTab> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               children: [
-                Icon(Icons.circle, color: color, size: 14),
+                Icon(
+                  Icons.circle,
+                  color: statusFill(status, context.colors),
+                  size: 14,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -279,8 +283,8 @@ class _HomeTabState extends State<HomeTab> {
                       ),
                       Text(
                         AppStrings.dateTime(record.createdAt),
-                        style: const TextStyle(
-                          color: AppColors.textSoft,
+                        style: TextStyle(
+                          color: context.colors.textSoft,
                           fontSize: 12,
                         ),
                       ),
@@ -293,7 +297,7 @@ class _HomeTabState extends State<HomeTab> {
                       ? statusTitle(record.status)
                       : AppStrings.scanAgain,
                   style: TextStyle(
-                    color: color,
+                    color: statusColor(status, context.colors),
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
                   ),
@@ -348,10 +352,10 @@ class _HomeTabState extends State<HomeTab> {
           ],
           if (recent.isNotEmpty) ...[
             const SizedBox(height: 24),
-            const Text(
+            Text(
               AppStrings.recentScans,
               style: TextStyle(
-                color: AppColors.textSoft,
+                color: context.colors.textSoft,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),

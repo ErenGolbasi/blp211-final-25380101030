@@ -144,11 +144,11 @@ void main() {
     expect(tiles, hasLength(2));
     expect((tiles[0].title! as Text).data, 'Deneme Bisküvi');
     expect((tiles[0].subtitle! as Text).data, '23 Aralık 2026, 14:10');
-    expect((tiles[0].leading! as Icon).color, AppColors.danger);
+    expect((tiles[0].leading! as Icon).color, AppColors.night.danger);
     expect((tiles[0].trailing! as Icon).icon, Icons.qr_code);
     expect((tiles[1].title! as Text).data, AppStrings.labelPhoto);
     expect((tiles[1].subtitle! as Text).data, '22 Aralık 2026, 09:05');
-    expect((tiles[1].leading! as Icon).color, AppColors.safe);
+    expect((tiles[1].leading! as Icon).color, AppColors.night.safe);
     expect((tiles[1].trailing! as Icon).icon, Icons.document_scanner_outlined);
   });
 

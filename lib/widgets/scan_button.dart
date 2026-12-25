@@ -59,7 +59,7 @@ class _ScanButtonState extends State<ScanButton>
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
-              color: AppColors.accent.withValues(alpha: .8 * (1 - t)),
+              color: context.colors.accent.withValues(alpha: .8 * (1 - t)),
               width: 2,
             ),
           ),

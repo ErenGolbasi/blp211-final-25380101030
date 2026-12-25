@@ -92,9 +92,9 @@ class _StatsTabState extends State<StatsTab> {
               height: 1.1,
             ),
           ),
-          const Text(
+          Text(
             AppStrings.scansUnit,
-            style: TextStyle(color: AppColors.textSoft),
+            style: TextStyle(color: context.colors.textSoft),
           ),
           const SizedBox(height: 16),
           StatusSplitBar(stats: stats, grow: grow),
@@ -106,7 +106,7 @@ class _StatsTabState extends State<StatsTab> {
                 children: [
                   Icon(
                     statusIcon(status),
-                    color: statusColor(status),
+                    color: statusColor(status, context.colors),
                     size: 20,
                   ),
                   const SizedBox(width: 10),
@@ -124,7 +124,7 @@ class _StatsTabState extends State<StatsTab> {
   }
 
   Widget _triggers(ScanStats stats, double grow) {
-    const soft = TextStyle(color: AppColors.textSoft, fontSize: 13);
+    final soft = TextStyle(color: context.colors.textSoft, fontSize: 13);
     return GlassBox(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -133,7 +133,7 @@ class _StatsTabState extends State<StatsTab> {
             AppStrings.topTriggers,
             style: TextStyle(fontWeight: FontWeight.w700),
           ),
-          const Text(AppStrings.topTriggersHint, style: soft),
+          Text(AppStrings.topTriggersHint, style: soft),
           for (final trigger in stats.top)
             TriggerBar(
               trigger: trigger,
@@ -170,7 +170,7 @@ class _StatsTabState extends State<StatsTab> {
             ),
             Text(
               label,
-              style: const TextStyle(color: AppColors.textSoft, fontSize: 13),
+              style: TextStyle(color: context.colors.textSoft, fontSize: 13),
             ),
           ],
         ),

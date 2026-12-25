@@ -86,7 +86,7 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
             heightFactor: 0.25,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                border: Border.all(color: AppColors.accent, width: 3),
+                border: Border.all(color: AppColors.night.accent, width: 3),
                 borderRadius: BorderRadius.circular(12),
               ),
             ),

@@ -11,6 +11,7 @@ import '../app_strings.dart';
 import '../app_theme.dart';
 import '../services/label_reader.dart';
 import '../services/photo_picker.dart';
+import '../widgets/night_only.dart';
 import 'label_crop_screen.dart';
 
 class LabelCameraScreen extends StatefulWidget {
@@ -212,7 +213,9 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
       if (picked != null) {
         if (mounted) {
           chosen = await Navigator.of(context).push<String>(
-            MaterialPageRoute(builder: (_) => LabelCropScreen(path: picked)),
+            MaterialPageRoute(
+              builder: (_) => NightOnly(child: LabelCropScreen(path: picked)),
+            ),
           );
         }
         // Vazgeçildi: geçici kopya cihazda kalmasın.
@@ -346,7 +349,7 @@ class _LabelCameraScreenState extends State<LabelCameraScreen>
               heightFactor: 0.4,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.accent, width: 3),
+                  border: Border.all(color: AppColors.night.accent, width: 3),
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),

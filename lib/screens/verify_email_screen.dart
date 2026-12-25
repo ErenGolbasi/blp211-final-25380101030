@@ -60,10 +60,10 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
         body: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Icon(
+            Icon(
               Icons.mark_email_unread_outlined,
               size: 72,
-              color: AppColors.accent,
+              color: context.colors.accent,
             ),
             const SizedBox(height: 16),
             Text(
@@ -110,14 +110,14 @@ class _SpamNotice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cautionBg,
+        color: context.colors.cautionBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.caution),
+        border: Border.all(color: context.colors.caution),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.report_outlined, color: AppColors.caution),
+          Icon(Icons.report_outlined, color: context.colors.caution),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -126,7 +126,7 @@ class _SpamNotice extends StatelessWidget {
                 Text(
                   AppStrings.spamTitle,
                   style: texts.titleMedium?.copyWith(
-                    color: AppColors.caution,
+                    color: context.colors.caution,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

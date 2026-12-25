@@ -37,7 +37,7 @@ const List<PrivacySection> privacyNotice = [
         'Çektiğiniz ya da galeriden seçtiğiniz fotoğraflar ve etiketten '
         'okunan metin telefonunuzdan çıkmaz ve uygulamada saklanmaz. '
         'Galerinizdeki asıl fotoğraf değişmez. Telefon numaranız istenmez. '
-        'Sesli okuma ayarınız yalnız telefonunuzda durur.',
+        'Sesli okuma ve tema ayarınız yalnız telefonunuzda durur.',
   ),
   (
     title: 'Neden tutulur?',

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../screens/barcode_screen.dart';
+import '../widgets/night_only.dart';
 
 abstract class BarcodeReader {
   static BarcodeReader instance = ScreenBarcodeReader();
@@ -18,7 +19,9 @@ class ScreenBarcodeReader implements BarcodeReader {
   @override
   Future<String?> scan(BuildContext context) {
     return Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => const BarcodeScreen()),
+      MaterialPageRoute(
+        builder: (_) => const NightOnly(child: BarcodeScreen()),
+      ),
     );
   }
 }

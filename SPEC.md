@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.20 |
+| Sürüm | 1.21 |
 | Tarih | 23.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -48,7 +48,7 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 | Hesabı tamamla | Kullanıcı adı kutusu, "Aydınlatma metni" bağlantısı, boş gelen açık rıza kutusu, "Devam et" (kutu işaretlenmeden kapalı) ve "Çıkış" düğmeleri; e-posta ve Google hesabında ilk girişte bir kez açılır | Ana kabuk; Giriş (Çıkış) |
 | Aydınlatma metni | Hangi verinin neden, nerede tutulduğu ve kullanıcının hakları | Geri ile önceki ekran |
 | Ana kabuk | Alt sekme çubuğu (Ana sayfa, Geçmiş, İstatistik, Profil); üst şeritte solda "Çıkış" | Sekmeler arası geçiş, Giriş (Çıkış) |
-| Ana sayfa (sekme) | Karşılama, seçili hassasiyetler (en çok dört tanesi ve kalan sayısı), büyük yuvarlak "Barkod okut" düğmesi, altında uzun "Etiket tara" düğmesi, "Tarama sonuçlarınız" kutusu (kaç tarama uygun, dikkat ve uygun değil çıktı; üç sütun; dokununca İstatistik; hiç tarama yoksa görünmez), son iki tarama ("Son taramalar"; dokununca Sonuç) | Etiket kamerası, Barkod okuma |
+| Ana sayfa (sekme) | Sağ üstte güneş/ay anahtarı (açık ve koyu tema), karşılama, seçili hassasiyetler (en çok dört tanesi ve kalan sayısı), büyük yuvarlak "Barkod okut" düğmesi, altında uzun "Etiket tara" düğmesi, "Tarama sonuçlarınız" kutusu (kaç tarama uygun, dikkat ve uygun değil çıktı; üç sütun; dokununca İstatistik; hiç tarama yoksa görünmez), son iki tarama ("Son taramalar"; dokununca Sonuç) | Etiket kamerası, Barkod okuma |
 | Etiket kamerası | Sekmelerin üstünde tam ekran açılır; uygulama içi canlı kamera görüntüsü, yol gösteren çerçeve, "Yalnızca \"İçindekiler\" yazan bölümü çerçeveye alın" uyarısı, deklanşör düğmesi (tek dokunuşla arka arkaya 3 kare), fener, dokunarak odaklama, iki parmakla yakınlaştırma, "Yuvarlak paket" seçeneği (kenar çizgileri; kare ayrıca düzleştirilip okunur), "Galeri" düğmesi (kamera izni verilmediyse ya da kamera açılamadıysa da görünür) | Fotoğraf kırpma (Galeri'den fotoğraf seçilince); Sonuç; "İçindekiler" bulunamazsa uyarı ("Tekrar çek" / "Kapat"); geri ile Ana sayfa |
 | Fotoğraf kırpma | Galeriden seçilen fotoğraf ve üstünde bütün fotoğrafı saran çerçeve; köşesinden ya da kenarından sürüklenince küçülür, içinden sürüklenince yer değiştirir; "Köşeleri sürükleyin, yalnız \"İçindekiler\" bölümü kalsın" yazısı; "Etiketi oku" düğmesi (çerçeve değiştirilmezse fotoğrafın tamamı okunur) | Sonuç; "İçindekiler" bulunamazsa aynı uyarı; geri ile Etiket kamerası |
 | Profil (sekme) | Dört kategoride (Alerjiler, Beslenme, Katkılar, Diğer) 28 hassasiyetin işaretlenebilir listesi; kategoriler açılıp kapanır, başlıkta seçili sayısı yazar; "Kendi yasaklı maddelerim" bölümü (madde yazıp ekleme, çarpıyla silme, "yalnız yazdığınız kelime aranır" notu); "Kaydet" düğmesi; Kaydet'e dokununca "Kaydedildi" bildirimi çıkar ve kullanıcı sekmede kalır; "Sesli okuma" satırı; en altta "Aydınlatma metni" ve "Hesabımı sil" (e-posta hesabında şifre, Google hesabında Google ile yeniden doğrulama ister) | Diğer sekmeler; Sesli okuma; Giriş (hesap silinince) |
@@ -86,6 +86,7 @@ Akış: Giriş ↔ Hesap oluştur → E-posta doğrulama → Hesabı tamamla →
 | Tarama kaydı | hesap, tarih, kaynak (etiket/barkod), ürün adı (barkoddan ya da kullanıcıdan), durum (yeşil/sarı/kırmızı), riskli maddeler ve nedenleri, etiketin "içermiyor" beyanları, kaynak ve çeviri notları, tarama anındaki hassasiyetler, uyarı veren hassasiyetler, barkod numarası (barkodlu taramada), Güvenli ürünlerim işareti, sesli okunacak cümlelerin kimlikleri |
 | Silinen tarama | tarama kaydının alanları, silinme zamanı; ekranda gösterilmez, hesapta durur; hesap silinince silinir |
 | Sesli okuma ayarı | seçilen ses, otomatik okuma açık mı; yalnız telefonda durur, hesaba yazılmaz |
+| Tema ayarı | açık mı koyu mu; yalnız telefonda durur, hesaba yazılmaz |
 | Sesler (uygulamayla gelir) | ses adı, dili, kadın/erkek, kısa tanıtım, çizim portreler, hazır cümle kayıtları |
 | Sözlük (uygulamayla gelir) | hassasiyet adı, anahtar kelimeler ve E kodları, açıklama |
 
@@ -113,10 +114,12 @@ Yeni ses ekleme: sesler uygulama paketindeki listeden gelir; yeni sesi yalnız g
 
 Paylaşma kuralları: sonuç bir resim (kart) ve kısa bir yazı olarak paylaşılır. Kartta ürün adı, durum, en çok altı neden (fazlası "ve N madde daha"), kaynak ve çeviri notları, sonucun paylaşanın seçtiği maddelere göre olduğu notu ve "Ambalajı kendiniz de kontrol edin" yazar. Kart "size uygun" ya da "uygun değil" demez, ürünü anlatır: kırmızıda "Aranan madde var", sarıda "Kontrol edilmeli", yeşilde "Aranan maddelere rastlanmadı". Kullanıcının adı, e-postası ve seçili hassasiyetlerinin listesi karta yazılmaz. Güncelliğini yitirmiş yeşil sonuç ve hiç hassasiyet seçilmeden çıkan sonuç paylaşılamaz. Kart telefonda hazırlanır, yalnız kullanıcının seçtiği uygulamaya verilir; uygulamanın yazdığı geçici resim dosyası paylaşma bitince silinir.
 
+Tema kuralları: uygulama koyu temayla ("Mor Gece") açılır; Ana sayfadaki güneş/ay anahtarı bütün ekranları açık temaya ("Canlı Bento" renkleri: açık lila zemin, beyaz kutular) geçirir, yeniden dokununca koyuya döner. Düzen iki temada aynıdır, yalnız renkler değişir. Seçim telefonda saklanır, uygulama yeniden açılınca hatırlanır. Yeşil, sarı ve kırmızının anlamı değişmez; açık temada okunması için koyulaştırılır. Yazıların zeminle karşıtlığı iki temada da en az 4,5:1'dir. Kamera, barkod ve kırpma ekranları ile paylaşılan kart her zaman koyudur.
+
 ## 6. Kısıtlar ve kurallar
 
 - Flutter ile tek kod tabanı olarak yazılacak; hem Android hem iOS telefonlarda çalışacak. Test Android emülatör ve gerçek Android telefonda yapılacak; iOS testi Mac ve iPhone/simülatör imkânı olursa yapılacak.
-- Kullanılacak ek paketler: firebase_core, firebase_auth ve google_sign_in (e-posta ve Google ile giriş), cloud_firestore (profil ve geçmişi hesapta tutmak, telefonda çevrimdışı kopya), camera (uygulama içi etiket kamerası), image_picker (galeriden fotoğraf seçmek), google_mlkit_text_recognition (fotoğraftaki yazıyı okumak; cihaz içinde çalışır), mobile_scanner (barkod okumak), http (Open Food Facts sorgusu), google_mlkit_translation (barkodla gelen İngilizce metni cihaz içinde Türkçeye çevirmek). audioplayers (hazır ses kayıtlarını çalmak), shared_preferences (ses ayarını telefonda tutmak), share_plus (sonuç kartını paylaşmak).
+- Kullanılacak ek paketler: firebase_core, firebase_auth ve google_sign_in (e-posta ve Google ile giriş), cloud_firestore (profil ve geçmişi hesapta tutmak, telefonda çevrimdışı kopya), camera (uygulama içi etiket kamerası), image_picker (galeriden fotoğraf seçmek), google_mlkit_text_recognition (fotoğraftaki yazıyı okumak; cihaz içinde çalışır), mobile_scanner (barkod okumak), http (Open Food Facts sorgusu), google_mlkit_translation (barkodla gelen İngilizce metni cihaz içinde Türkçeye çevirmek). audioplayers (hazır ses kayıtlarını çalmak), shared_preferences (ses ve tema ayarını telefonda tutmak), share_plus (sonuç kartını paylaşmak).
 - Bu belgede yazmayan özellik eklenmeyecek.
 - Değişken ve sınıf adlarının dili: İngilizce.
 - Renk kuralı: kırmızı = hassasiyetle kesin eşleşme; sarı = "içerebilir" ifadesi, şüpheli madde ya da okunamayan metin; yeşil = eşleşme yok. Aynı metin her zaman aynı sonucu verir.
@@ -157,6 +160,7 @@ Paylaşma kuralları: sonuç bir resim (kart) ve kısa bir yazı olarak paylaş�
 | K13 | Galeriden seçme | "Etiket tara"da "Galeri"ye dokun, içinde "İçindekiler" bölümü olan bir fotoğraf seç, çerçeveyi o bölüme küçült, "Etiketi oku"ya dokun; galeriye dönüp fotoğrafa bak | Sonuç rengi ve nedeni görünür, kayıt Geçmiş'e yazılır; asıl fotoğraf galeride değişmeden durur |
 | K14 | Sesli okuma | Profil > "Sesli okuma"da Kaan'ın portresine dokun ve kendini tanıtmasını dinle; "Gluten" seçiliyken buğday unu geçen bir ürünün sonucunda "Sesli oku"ya dokun, sonra "Durdur"a dokun; otomatik okumayı açıp yeni bir ürün tara | Seçilen ses sonucu ve içinde gluten olduğunu söyler; "Durdur" sesi keser; yeni sonuç kendiliğinden okunur; ayar uygulama kapatılıp açılınca durur |
 | K15 | Paylaşma | "Gluten" seçiliyken kırmızı çıkan bir sonuçta "Paylaş" simgesine dokun, önizlemeye bak, "Paylaş"a dokunup bir uygulama seç; sonra Geçmiş'te "Yeniden tarayın" uyarılı bir kaydı aç | Seçilen uygulamaya önizlemedeki kart ve kısa yazı gider; uyarılı kayıtta "Paylaş" simgesi görünmez |
+| K16 | Tema | Ana sayfada sağ üstteki anahtara dokun; Geçmiş, İstatistik, Profil ve bir Sonuç sayfasına bak; uygulamayı tamamen kapatıp aç; anahtara yeniden dokun | Bütün ekranlar açık temaya geçer, yazılar rahat okunur; yeniden açılınca açık tema hatırlanır; ikinci dokunuşta koyu temaya döner |
 
 ## 8. Açık sorular ve varsayımlar
 
@@ -196,3 +200,4 @@ Paylaşma kuralları: sonuç bir resim (kart) ve kısa bir yazı olarak paylaş�
 | 1.18 | 23.12.2026 | Sonuç sesli okunur: altı hazır ses (Türkçe, İngilizce, Almanca; kadın ve erkek), portreli "Sesli okuma" ekranı ve otomatik okuma ayarı (audioplayers ve shared_preferences paketleri; flutter_tts'den vazgeçildi) | Kullanıcı sonucu dinleyebilmek ve hazır gelen, farklı dillerde kadın ve erkek sesler arasından seçebilmek istedi |
 | 1.19 | 24.12.2026 | Sonuç resimli kart olarak paylaşılır; önizleme ve gizlilik uyarısı; "Sesli oku" düğmesi durum başlığının altına alındı (share_plus paketi) | Kullanıcı sonucu başkalarına gönderebilmek, sesli okumayı da uyarı listesinden önce görmek istedi |
 | 1.20 | 25.12.2026 | Ana sayfada büyük yuvarlak düğme barkod okutur, alttaki uzun düğme etiket tarar (yerleri değişti) | Kullanıcı barkod okutmanın öne çıkmasını istedi |
+| 1.21 | 25.12.2026 | Açık tema ve Ana sayfada güneş/ay anahtarı; düzen aynı, renkler "Canlı Bento" önerisinden | Kullanıcı mevcut görünümü koyu tema olarak tutup yanına açık tema istedi |

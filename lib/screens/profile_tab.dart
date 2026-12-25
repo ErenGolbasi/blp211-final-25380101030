@@ -144,7 +144,7 @@ class _ProfileTabState extends State<ProfileTab> {
       subtitle: Text(
         AppStrings.selectedCount(count),
         style: TextStyle(
-          color: count == 0 ? AppColors.textSoft : AppColors.accent,
+          color: count == 0 ? context.colors.textSoft : context.colors.accent,
         ),
       ),
       children: [for (final item in group.items) _checkbox(item)],
@@ -157,7 +157,7 @@ class _ProfileTabState extends State<ProfileTab> {
       title: Text(item.name),
       subtitle: hint == null
           ? null
-          : Text(hint, style: const TextStyle(color: AppColors.textSoft)),
+          : Text(hint, style: TextStyle(color: context.colors.textSoft)),
       value: _selected.contains(item.id),
       onChanged: (checked) => setState(() {
         if (checked == true) {
@@ -182,9 +182,9 @@ class _ProfileTabState extends State<ProfileTab> {
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             AppStrings.ownItemsNote,
-            style: TextStyle(color: AppColors.textSoft),
+            style: TextStyle(color: context.colors.textSoft),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -242,9 +242,9 @@ class _ProfileTabState extends State<ProfileTab> {
                 ListTile(
                   leading: const Icon(Icons.volume_up_outlined),
                   title: const Text(AppStrings.speechTitle),
-                  subtitle: const Text(
+                  subtitle: Text(
                     AppStrings.speechRowHint,
-                    style: TextStyle(color: AppColors.textSoft),
+                    style: TextStyle(color: context.colors.textSoft),
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
@@ -255,7 +255,7 @@ class _ProfileTabState extends State<ProfileTab> {
                 TextButton(
                   onPressed: _deleteAccount,
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.danger,
+                    foregroundColor: context.colors.danger,
                   ),
                   child: const Text(AppStrings.deleteAccount),
                 ),

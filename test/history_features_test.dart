@@ -206,7 +206,7 @@ void main() {
 
     expect(find.textContaining(AppStrings.scanAgain), findsOneWidget);
     final tile = tester.widget<ListTile>(find.byType(ListTile));
-    expect((tile.leading! as Icon).color, AppColors.caution);
+    expect((tile.leading! as Icon).color, AppColors.night.caution);
 
     await _tap(tester, find.text('Kraker'));
     expect(find.text(AppStrings.staleProfile), findsOneWidget);

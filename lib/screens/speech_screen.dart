@@ -81,9 +81,9 @@ class _SpeechScreenState extends State<SpeechScreen> {
     SpeechPlayer.instance.stop();
   }
 
-  void _showMessage(String message) => ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  void _showMessage(String message) =>
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
 
   Widget _person(Voice voice, {required bool selected}) {
     return Semantics(
@@ -108,13 +108,13 @@ class _SpeechScreenState extends State<SpeechScreen> {
                       selected: selected,
                     ),
                     if (selected)
-                      const CircleAvatar(
+                      CircleAvatar(
                         radius: 16,
-                        backgroundColor: AppColors.accent,
+                        backgroundColor: context.colors.accent,
                         child: Icon(
                           Icons.check,
                           size: 20,
-                          color: AppColors.onAccent,
+                          color: context.colors.onAccent,
                         ),
                       ),
                   ],
@@ -125,13 +125,13 @@ class _SpeechScreenState extends State<SpeechScreen> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: selected ? AppColors.accent : null,
+                    color: selected ? context.colors.accent : null,
                   ),
                 ),
                 Text(
                   voice.about,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.textSoft),
+                  style: TextStyle(color: context.colors.textSoft),
                 ),
               ],
             ),
@@ -155,9 +155,9 @@ class _SpeechScreenState extends State<SpeechScreen> {
       children: [
         SwitchListTile(
           title: const Text(AppStrings.autoRead),
-          subtitle: const Text(
+          subtitle: Text(
             AppStrings.autoReadHint,
-            style: TextStyle(color: AppColors.textSoft),
+            style: TextStyle(color: context.colors.textSoft),
           ),
           value: _settings.autoRead,
           onChanged: (on) => _change(_settings.copyWith(autoRead: on)),
@@ -169,13 +169,15 @@ class _SpeechScreenState extends State<SpeechScreen> {
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: 4),
-        const Text(
+        Text(
           AppStrings.voiceNote,
           textAlign: TextAlign.center,
-          style: TextStyle(color: AppColors.textSoft),
+          style: TextStyle(color: context.colors.textSoft),
         ),
         // Diller, listede geçtikleri sırayla.
-        for (final language in {for (final v in catalog.voices) v.language}) ...[
+        for (final language in {
+          for (final v in catalog.voices) v.language,
+        }) ...[
           Padding(
             padding: const EdgeInsets.only(top: 20, bottom: 4),
             child: Text(
@@ -195,10 +197,10 @@ class _SpeechScreenState extends State<SpeechScreen> {
           ),
         ],
         const SizedBox(height: 20),
-        const Text(
+        Text(
           AppStrings.voiceAiNote,
           textAlign: TextAlign.center,
-          style: TextStyle(color: AppColors.textSoft, fontSize: 12),
+          style: TextStyle(color: context.colors.textSoft, fontSize: 12),
         ),
       ],
     );
