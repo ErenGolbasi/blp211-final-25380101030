@@ -1,6 +1,5 @@
 // Ana sayfa sekmesi: karşılama ve tarama düğmeleri.
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
@@ -19,7 +18,6 @@ import '../widgets/scan_button.dart';
 import '../widgets/stat_bars.dart';
 import '../widgets/notice_dialog.dart';
 import '../services/barcode_reader.dart';
-import 'dev_analyze_screen.dart';
 import '../services/label_reader.dart';
 import 'label_scan_screen.dart';
 import 'product_lookup_screen.dart';
@@ -363,17 +361,6 @@ class _HomeTabState extends State<HomeTab> {
                 index: index,
                 child: _recentRow(record),
               ),
-          ],
-          // Yalnızca debug sürümünde görünür.
-          if (kDebugMode) ...[
-            const SizedBox(height: 12),
-            TextButton.icon(
-              icon: const Icon(Icons.science_outlined),
-              label: const Text(AppStrings.devTryText),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const DevAnalyzeScreen()),
-              ),
-            ),
           ],
         ],
       ),

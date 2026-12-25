@@ -225,10 +225,10 @@ Her adımın sonunda: uygulama çalışır, siz denersiniz, bir Git kaydı (comm
 13. Kurulumlu tanıtım ekranları (SPEC 1.29) ✔
 
 **Adım 11 – Test ve cilalama**
-- K1–K8'in tek tek elle denenmesi ve sonuçların bir tabloya yazılması
-- 10–15 gerçek Türk ürünüyle deneme (bisküvi, çikolata, çorba, sos vb.); yanlış sonuç verenlere göre sözlüğün iyileştirilmesi
-- K4 için gerçekten Open Food Facts'te bulunan bir barkodun seçilmesi ve SPEC'te güncellenmesi
-- Geliştirme deneme alanının kaldırılması
+- K1–K21'in elle denenmesi ve sonuçların bir tabloya yazılması (`docs/KABUL_TESTLERI.md`) ✔
+- 10–15 gerçek Türk ürünüyle deneme (bisküvi, çikolata, çorba, sos vb.); yanlış sonuç verenlere göre sözlüğün iyileştirilmesi ✔
+- K4 için gerçekten Open Food Facts'te bulunan bir barkodun seçilmesi ve SPEC'te güncellenmesi ✔
+- Geliştirme deneme alanının kaldırılması ✔
 - Uygulama ikonu ve adı (SPEC 1.30) ✔
 
 **Adım 12 – Teslim paketi**

@@ -332,7 +332,6 @@ class AppStrings {
   static const String unverifiedLabelLine =
       'İçindekiler metni doğrulanamadı; etiketi yeniden çekin.';
   static const String noSensitivitiesSelected = 'Profilde hassasiyet seçilmedi';
-  static const String devTryText = 'Metni dene (geliştirme)';
 
   // Etiket kamerası: yuvarlak paket ve netlik.
   static const String roundPackage = 'Yuvarlak paket';
@@ -340,8 +339,6 @@ class AppStrings {
       'Şişenin iki kenarını beyaz çizgilere oturtun';
   static const String torch = 'Fener';
   static const String holdStill = 'Sabit tutun…';
-  static const String analyze = 'Analiz et';
-  static const String pasteIngredients = 'İçindekiler metnini yapıştırın';
   static const String resultSafe = 'Uygun görünüyor';
   static const String resultCaution = 'Dikkat';
   static const String resultDanger = 'Uygun değil';
