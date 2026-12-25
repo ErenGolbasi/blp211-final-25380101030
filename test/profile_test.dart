@@ -65,6 +65,10 @@ void main() {
   Future<void> addOwn(WidgetTester tester, String text) async {
     await tester.ensureVisible(find.byType(TextField));
     await tester.enterText(find.byType(TextField), text);
+    // Yazınca sayfa kayar; düğmeye kayma bitince dokunulur.
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byTooltip(AppStrings.addOwnItem));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(AppStrings.addOwnItem));
     await tester.pumpAndSettle();
   }
