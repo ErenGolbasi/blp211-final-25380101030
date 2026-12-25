@@ -20,6 +20,7 @@ import 'package:okibi/services/dictionary_loader.dart';
 import 'package:okibi/services/label_reader.dart';
 import 'package:okibi/services/off_client.dart';
 import 'package:okibi/services/profile_store.dart';
+import 'package:okibi/widgets/scan_button.dart';
 
 import 'helpers.dart';
 
@@ -87,6 +88,21 @@ void main() {
           .widget<CheckboxListTile>(find.byType(CheckboxListTile).first)
           .value,
       isTrue,
+    );
+  });
+
+  testWidgets('büyük düğme barkod okutur, altındaki uzun düğme etiket tarar', (
+    tester,
+  ) async {
+    await openShell(tester);
+    final big = find.byType(ScanButton);
+    Finder inBig(Finder what) => find.descendant(of: big, matching: what);
+    expect(inBig(find.text(AppStrings.scanBarcode)), findsOneWidget);
+    expect(inBig(find.byIcon(Icons.qr_code_scanner)), findsOneWidget);
+    expect(inBig(find.text(AppStrings.scanLabel)), findsNothing);
+    expect(
+      tester.getTopLeft(find.text(AppStrings.scanLabel)).dy,
+      greaterThan(tester.getBottomLeft(big).dy),
     );
   });
 

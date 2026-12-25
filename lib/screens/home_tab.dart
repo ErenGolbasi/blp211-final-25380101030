@@ -329,14 +329,15 @@ class _HomeTabState extends State<HomeTab> {
           ],
           const SizedBox(height: 16),
           ScanButton(
-            label: AppStrings.scanLabel,
-            onPressed: _busy ? null : _scanLabel,
+            icon: Icons.qr_code_scanner,
+            label: AppStrings.scanBarcode,
+            onPressed: _busy ? null : _scanBarcode,
           ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
-            icon: const Icon(Icons.qr_code_scanner),
-            label: const Text(AppStrings.scanBarcode),
-            onPressed: _busy ? null : _scanBarcode,
+            icon: const Icon(Icons.document_scanner_outlined),
+            label: const Text(AppStrings.scanLabel),
+            onPressed: _busy ? null : _scanLabel,
           ),
           if (_records.isNotEmpty) ...[
             const SizedBox(height: 24),

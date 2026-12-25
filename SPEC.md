@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.19 |
+| Sürüm | 1.20 |
 | Tarih | 23.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -48,7 +48,7 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 | Hesabı tamamla | Kullanıcı adı kutusu, "Aydınlatma metni" bağlantısı, boş gelen açık rıza kutusu, "Devam et" (kutu işaretlenmeden kapalı) ve "Çıkış" düğmeleri; e-posta ve Google hesabında ilk girişte bir kez açılır | Ana kabuk; Giriş (Çıkış) |
 | Aydınlatma metni | Hangi verinin neden, nerede tutulduğu ve kullanıcının hakları | Geri ile önceki ekran |
 | Ana kabuk | Alt sekme çubuğu (Ana sayfa, Geçmiş, İstatistik, Profil); üst şeritte solda "Çıkış" | Sekmeler arası geçiş, Giriş (Çıkış) |
-| Ana sayfa (sekme) | Karşılama, seçili hassasiyetler (en çok dört tanesi ve kalan sayısı), büyük yuvarlak "Etiket tara" düğmesi, "Barkod okut" düğmesi, "Tarama sonuçlarınız" kutusu (kaç tarama uygun, dikkat ve uygun değil çıktı; üç sütun; dokununca İstatistik; hiç tarama yoksa görünmez), son iki tarama ("Son taramalar"; dokununca Sonuç) | Etiket kamerası, Barkod okuma |
+| Ana sayfa (sekme) | Karşılama, seçili hassasiyetler (en çok dört tanesi ve kalan sayısı), büyük yuvarlak "Barkod okut" düğmesi, altında uzun "Etiket tara" düğmesi, "Tarama sonuçlarınız" kutusu (kaç tarama uygun, dikkat ve uygun değil çıktı; üç sütun; dokununca İstatistik; hiç tarama yoksa görünmez), son iki tarama ("Son taramalar"; dokununca Sonuç) | Etiket kamerası, Barkod okuma |
 | Etiket kamerası | Sekmelerin üstünde tam ekran açılır; uygulama içi canlı kamera görüntüsü, yol gösteren çerçeve, "Yalnızca \"İçindekiler\" yazan bölümü çerçeveye alın" uyarısı, deklanşör düğmesi (tek dokunuşla arka arkaya 3 kare), fener, dokunarak odaklama, iki parmakla yakınlaştırma, "Yuvarlak paket" seçeneği (kenar çizgileri; kare ayrıca düzleştirilip okunur), "Galeri" düğmesi (kamera izni verilmediyse ya da kamera açılamadıysa da görünür) | Fotoğraf kırpma (Galeri'den fotoğraf seçilince); Sonuç; "İçindekiler" bulunamazsa uyarı ("Tekrar çek" / "Kapat"); geri ile Ana sayfa |
 | Fotoğraf kırpma | Galeriden seçilen fotoğraf ve üstünde bütün fotoğrafı saran çerçeve; köşesinden ya da kenarından sürüklenince küçülür, içinden sürüklenince yer değiştirir; "Köşeleri sürükleyin, yalnız \"İçindekiler\" bölümü kalsın" yazısı; "Etiketi oku" düğmesi (çerçeve değiştirilmezse fotoğrafın tamamı okunur) | Sonuç; "İçindekiler" bulunamazsa aynı uyarı; geri ile Etiket kamerası |
 | Profil (sekme) | Dört kategoride (Alerjiler, Beslenme, Katkılar, Diğer) 28 hassasiyetin işaretlenebilir listesi; kategoriler açılıp kapanır, başlıkta seçili sayısı yazar; "Kendi yasaklı maddelerim" bölümü (madde yazıp ekleme, çarpıyla silme, "yalnız yazdığınız kelime aranır" notu); "Kaydet" düğmesi; Kaydet'e dokununca "Kaydedildi" bildirimi çıkar ve kullanıcı sekmede kalır; "Sesli okuma" satırı; en altta "Aydınlatma metni" ve "Hesabımı sil" (e-posta hesabında şifre, Google hesabında Google ile yeniden doğrulama ister) | Diğer sekmeler; Sesli okuma; Giriş (hesap silinince) |
@@ -195,3 +195,4 @@ Paylaşma kuralları: sonuç bir resim (kart) ve kısa bir yazı olarak paylaş�
 | 1.17 | 23.12.2026 | Etiket kamerasına "Galeri" düğmesi ve fotoğraf kırpma ekranı eklendi (image_picker paketi) | Kullanıcı elindeki fotoğrafı da taramak ve fotoğrafta etiket küçük kaldığında yalnız o bölümü seçmek istedi |
 | 1.18 | 23.12.2026 | Sonuç sesli okunur: altı hazır ses (Türkçe, İngilizce, Almanca; kadın ve erkek), portreli "Sesli okuma" ekranı ve otomatik okuma ayarı (audioplayers ve shared_preferences paketleri; flutter_tts'den vazgeçildi) | Kullanıcı sonucu dinleyebilmek ve hazır gelen, farklı dillerde kadın ve erkek sesler arasından seçebilmek istedi |
 | 1.19 | 24.12.2026 | Sonuç resimli kart olarak paylaşılır; önizleme ve gizlilik uyarısı; "Sesli oku" düğmesi durum başlığının altına alındı (share_plus paketi) | Kullanıcı sonucu başkalarına gönderebilmek, sesli okumayı da uyarı listesinden önce görmek istedi |
+| 1.20 | 25.12.2026 | Ana sayfada büyük yuvarlak düğme barkod okutur, alttaki uzun düğme etiket tarar (yerleri değişti) | Kullanıcı barkod okutmanın öne çıkmasını istedi |

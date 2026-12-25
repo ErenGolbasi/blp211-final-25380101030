@@ -1,4 +1,4 @@
-// Ana sayfadaki büyük yuvarlak "Etiket tara" düğmesi: nefes alır ve
+// Ana sayfadaki büyük yuvarlak "Barkod okut" düğmesi: nefes alır ve
 // çevresine dalga halkaları yayar.
 
 import 'dart:math';
@@ -9,8 +9,14 @@ import '../app_theme.dart';
 import 'motion.dart';
 
 class ScanButton extends StatefulWidget {
-  const ScanButton({super.key, required this.label, required this.onPressed});
+  const ScanButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
 
+  final IconData icon;
   final String label;
   final VoidCallback? onPressed;
 
@@ -95,7 +101,7 @@ class _ScanButtonState extends State<ScanButton>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.document_scanner_outlined, size: 54),
+            Icon(widget.icon, size: 54),
             const SizedBox(height: 10),
             Text(widget.label, style: const TextStyle(fontSize: 18)),
           ],
