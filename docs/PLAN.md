@@ -219,6 +219,7 @@ Her adımın sonunda: uygulama çalışır, siz denersiniz, bir Git kaydı (comm
 7. Sonucu resimli kart olarak paylaşma (SPEC 1.19) ✔
 8. Açık tema ve güneş/ay anahtarı (SPEC 1.21) ✔
 9. Coin, Market ve kendi biçimleri olan dört tema (SPEC 1.22) ✔
+10. Yazı tipleri (SPEC 1.23) ✔
 
 **Adım 11 – Test ve cilalama**
 - K1–K8'in tek tek elle denenmesi ve sonuçların bir tabloya yazılması
