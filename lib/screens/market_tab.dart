@@ -1,5 +1,6 @@
 // Market sekmesi: coin sayısı ve coinle alınan temalar.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../app_looks.dart';
@@ -178,6 +179,15 @@ class _MarketTabState extends State<MarketTab> {
             ),
             for (final look in appLooks)
               if (!look.free) _look(look, wallet),
+            // Yalnızca debug sürümünde görünür.
+            if (kDebugMode)
+              TextButton.icon(
+                icon: const Icon(Icons.science_outlined),
+                label: const Text(AppStrings.devAddCoins),
+                onPressed: () => WalletStore.instance.addTestCoins(
+                  AuthService.instance.currentUser!.id,
+                ),
+              ),
           ],
         );
       },

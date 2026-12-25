@@ -154,6 +154,14 @@ class FirestoreAccountStore implements AccountStore, ProfileStore, WalletStore {
   }
 
   @override
+  Future<void> addTestCoins(String userId) async {
+    // Güvenlik kuralları her yazmada yalnız 10 coin artışına izin verir.
+    for (var i = 0; i < 10; i++) {
+      _update(userId, {'coins': FieldValue.increment(coinsPerScan)});
+    }
+  }
+
+  @override
   Future<bool> buy(String userId, ShopItem item) async {
     if ((await loadWallet(userId)).buy(item) == null) return false;
     _update(userId, {

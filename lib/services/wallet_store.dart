@@ -21,6 +21,9 @@ abstract class WalletStore {
 
   /// Satın alır; coin yetmiyorsa ya da zaten alındıysa false.
   Future<bool> buy(String userId, ShopItem item);
+
+  /// Marketi denemek için 100 coin; yalnız geliştirme sürümünde çağrılır.
+  Future<void> addTestCoins(String userId);
 }
 
 /// Coin eklenemezse sonuç yine gösterilmelidir; bu yüzden hata yutulur.
@@ -75,4 +78,18 @@ class InMemoryWalletStore implements WalletStore {
   @override
   Future<bool> buy(String userId, ShopItem item) async =>
       _save(userId, (await loadWallet(userId)).buy(item));
+
+  @override
+  Future<void> addTestCoins(String userId) async {
+    final wallet = await loadWallet(userId);
+    _save(
+      userId,
+      Wallet(
+        coins: wallet.coins + 100,
+        owned: wallet.owned,
+        earnedDay: wallet.earnedDay,
+        earnedScans: wallet.earnedScans,
+      ),
+    );
+  }
 }

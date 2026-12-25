@@ -126,6 +126,7 @@ class AppStrings {
     'gul': 'Süzülen yapraklar, çiçek düğme',
     'grafit': 'İnce ızgara, kesik köşeler',
   };
+  static const String devAddCoins = '+100 coin (geliştirme)';
   static const String buy = 'Satın al';
   static const String use = 'Kullan';
   static const String inUse = 'Kullanılıyor';
