@@ -217,6 +217,7 @@ Her adımın sonunda: uygulama çalışır, siz denersiniz, bir Git kaydı (comm
 5. Kategorili 28 hassasiyet ve Kendi yasaklı maddelerim (SPEC 1.15) ✔
 6. İstatistik sekmesi ve Ana sayfada sonuç sayıları (SPEC 1.16) ✔
 7. Sonucu resimli kart olarak paylaşma (SPEC 1.19) ✔
+8. Açık tema ve güneş/ay anahtarı (SPEC 1.21) ✔
 
 **Adım 11 – Test ve cilalama**
 - K1–K8'in tek tek elle denenmesi ve sonuçların bir tabloya yazılması
