@@ -12,9 +12,10 @@ def load_voices() -> list:
 
 
 def phrases_for(voice: dict) -> dict:
-    """Sesin söyleyeceği cümleler; örnek cümleye kendi adı yazılır."""
+    """Sesin söyleyeceği cümleler; örnek cümleye kendi adı yazılır.
+    says: ekrandaki addan farklı söylenen ad (İngilizce Peri "Fairy" der)."""
     phrases = json.loads((HERE / "phrases.json").read_text("utf-8"))[voice["lang"]]
-    return {key: text.replace("{name}", voice["name"]) for key, text in phrases.items()}
+    return {key: text.replace("{name}", voice.get("says", voice["name"])) for key, text in phrases.items()}
 
 
 def load_scores(out: Path, voice: dict) -> dict:

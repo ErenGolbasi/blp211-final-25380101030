@@ -168,15 +168,101 @@ def portrait(p: dict, talk: bool) -> str:
     return f"<svg xmlns='http://www.w3.org/2000/svg' width='{SIZE}' height='{SIZE}' viewBox='58 14 396 396'>{''.join(parts)}</svg>"
 
 
+# Robot ve Peri insan değildir; kendi çizimleri vardır. Dile göre rengi değişir.
+# robot: gövde (açık, koyu), ışık, zemin · peri: saç, kanat, elbise, zemin
+CHARACTERS = {
+    "tr_robot": dict(kind="robot", bg=("#5b6cff", "#1b1464"), body=("#eef3fb", "#9fb0c9"), light="#4df3ff"),
+    "en_robot": dict(kind="robot", bg=("#ffb54d", "#8a2f1d"), body=("#fff3df", "#c9a27a"), light="#ffe14d"),
+    "de_robot": dict(kind="robot", bg=("#4fd6a5", "#0d4a4f"), body=("#e9fbf4", "#8fb9ae"), light="#a6ff6b"),
+    "tr_peri": dict(kind="fairy", bg=("#ffb3e6", "#7a2fc2"), hair=("#ff8fd0", "#c2408f"), wing="#d9f4ff", dress=("#c79bff", "#7b3fd1"), skin=("#ffe3d1", "#f4c1a4"), eye="#7b3fd1"),
+    "en_peri": dict(kind="fairy", bg=("#a8e8ff", "#2b5fb8"), hair=("#ffe08a", "#dba234"), wing="#fff3c9", dress=("#7fd0ff", "#2f7fd0"), skin=("#ffe8d8", "#f6c9ae"), eye="#2f7fd0"),
+    "de_peri": dict(kind="fairy", bg=("#c8f7b0", "#2f8a6a"), hair=("#9a5b3b", "#5f3220"), wing="#ffe0f0", dress=("#8fe08a", "#3a9a5c"), skin=("#dba27c", "#b87a55"), eye="#3a7a4c"),
+}
+
+
+def spark(x: int, y: int, r: int, color: str = "#fff") -> str:
+    """Dört köşeli parıltı."""
+    t = r * 0.22
+    return f"<path fill='{color}' d='M{x} {y - r} L{x + t} {y - t} L{x + r} {y} L{x + t} {y + t} L{x} {y + r} L{x - t} {y + t} L{x - r} {y} L{x - t} {y - t} Z'/>"
+
+
+def robot(p: dict, talk: bool) -> str:
+    glow = p["light"]
+    parts = [
+        "<defs>", gradient("bg", p["bg"], "x1='0' y1='0' x2='1' y2='1'"), gradient("bd", p["body"]),
+        "<filter id='gl' x='-80%' y='-80%' width='260%' height='260%'><feGaussianBlur stdDeviation='7'/></filter></defs>",
+        "<rect width='512' height='512' fill='url(#bg)'/>",
+        # Anten, gövde, kulaklar
+        f"<path d='M256 118 V74' stroke='{p['body'][1]}' stroke-width='9'/><circle cx='256' cy='64' r='22' fill='{glow}' filter='url(#gl)' opacity='.9'/><circle cx='256' cy='64' r='13' fill='{glow}'/>",
+        "<path fill='url(#bd)' d='M104 520 C104 420 150 388 210 380 H302 C362 388 408 420 408 520 Z'/>",
+        f"<rect x='222' y='338' width='68' height='50' fill='{p['body'][1]}'/><path d='M222 352 h68 M222 366 h68' stroke='#000' stroke-opacity='.25' stroke-width='4'/>",
+        f"<rect x='120' y='196' width='34' height='74' rx='14' fill='{p['body'][1]}'/><rect x='358' y='196' width='34' height='74' rx='14' fill='{p['body'][1]}'/>",
+        "<rect x='142' y='116' width='228' height='230' rx='64' fill='url(#bd)'/>",
+        "<path d='M170 160 Q186 134 220 132' fill='none' stroke='#fff' stroke-opacity='.85' stroke-width='9' stroke-linecap='round'/>",
+        # Yüz ekranı
+        "<rect x='166' y='168' width='180' height='144' rx='42' fill='#141a33'/>",
+    ]
+    for x in (218, 294):
+        parts.append(f"<rect x='{x - 15}' y='196' width='30' height='42' rx='15' fill='{glow}' filter='url(#gl)' opacity='.7'/><rect x='{x - 15}' y='196' width='30' height='42' rx='15' fill='{glow}'/><circle cx='{x + 5}' cy='208' r='5' fill='#fff'/>")
+    if talk:  # ağız ses dalgası gibi oynar
+        parts.append("".join(f"<rect x='{212 + 15 * i}' y='{275 - h}' width='9' height='{2 * h}' rx='4.5' fill='{glow}'/>" for i, h in enumerate((8, 17, 11, 21, 12, 17, 8)))
+                     .replace("x='212'", "x='207'"))
+    else:
+        parts.append(f"<path d='M222 266 Q256 292 290 266' fill='none' stroke='{glow}' stroke-width='9' stroke-linecap='round'/>")
+    parts.append(f"<circle cx='256' cy='446' r='20' fill='#141a33'/><circle cx='256' cy='446' r='11' fill='{glow}'/>")
+    return "".join(parts)
+
+
+def fairy(p: dict, talk: bool) -> str:
+    skin, shade = p["skin"]
+    wing = f"fill='{p['wing']}' fill-opacity='.72' stroke='#fff' stroke-opacity='.8' stroke-width='4'"
+    parts = [
+        "<defs>", gradient("bg", p["bg"], "x1='0' y1='0' x2='1' y2='1'"), gradient("hr", p["hair"]), gradient("dr", p["dress"]),
+        "</defs><rect width='512' height='512' fill='url(#bg)'/>",
+        # Kanatlar
+        f"<path {wing} d='M226 330 C150 200 70 170 62 236 C56 296 130 340 226 352 Z'/><path {wing} d='M286 330 C362 200 442 170 450 236 C456 296 382 340 286 352 Z'/>",
+        f"<path {wing} d='M222 356 C140 350 96 384 118 420 C140 452 200 420 230 380 Z'/><path {wing} d='M290 356 C372 350 416 384 394 420 C372 452 312 420 282 380 Z'/>",
+        # Saçın arkası, elbise, boyun
+        "<path fill='url(#hr)' d='M256 96 C164 92 142 168 150 242 C154 300 136 336 158 372 L354 372 C376 336 358 300 362 242 C370 168 348 92 256 96 Z'/>",
+        "<path fill='url(#dr)' d='M136 520 C146 430 188 400 224 390 H288 C324 400 366 430 376 520 Z'/>",
+        f"<path fill='{shade}' d='M230 320 H282 V384 Q256 412 230 384 Z'/>",
+        # Sivri kulaklar ve yüz
+        f"<path fill='{skin}' d='M184 236 C160 214 140 210 128 200 C132 240 156 268 188 268 Z M328 236 C352 214 372 210 384 200 C380 240 356 268 324 268 Z'/>",
+        f"<path fill='{skin}' d='M178 212 C176 146 208 120 256 120 C304 120 336 146 334 212 C332 272 304 334 256 336 C208 334 180 272 178 212 Z'/>",
+        "<ellipse cx='204' cy='266' rx='20' ry='12' fill='#ff5f8d' opacity='.35'/><ellipse cx='308' cy='266' rx='20' ry='12' fill='#ff5f8d' opacity='.35'/>",
+    ]
+    for x, side in ((220, -1), (292, 1)):  # iri, parlak gözler
+        parts.append(f"<ellipse cx='{x}' cy='228' rx='19' ry='23' fill='#fff'/><ellipse cx='{x}' cy='231' rx='14' ry='18' fill='{p['eye']}'/><ellipse cx='{x}' cy='233' rx='7' ry='10' fill='#1a0f1f'/>"
+                     f"<circle cx='{x + 5}' cy='222' r='5.5' fill='#fff'/><circle cx='{x - 5}' cy='240' r='2.8' fill='#fff'/>"
+                     f"<path d='M{x - 21} 222 Q{x} 196 {x + 21} 222 M{x + side * 20} 220 l{side * 10} -9 M{x + side * 15} 211 l{side * 8} -10' fill='none' stroke='#2a1420' stroke-width='5.5' stroke-linecap='round'/>"
+                     f"<path d='M{x - 16} 188 Q{x} 178 {x + 16} 188' fill='none' stroke='{p['hair'][1]}' stroke-width='5.5' stroke-linecap='round'/>")
+    parts.append(f"<path d='M250 262 Q256 268 262 262' fill='none' stroke='{shade}' stroke-width='5' stroke-linecap='round'/>")
+    if talk:
+        parts.append("<path d='M232 286 Q256 280 280 286 Q276 316 256 316 Q236 316 232 286 Z' fill='#8a1f3d'/><path d='M238 288 Q256 284 274 288 L271 295 H241 Z' fill='#fff'/><path d='M244 311 Q256 302 268 311 Q256 319 244 311 Z' fill='#ff8fa6'/>")
+    else:
+        parts.append("<path d='M230 286 Q256 312 282 286' fill='none' stroke='#c2395c' stroke-width='7' stroke-linecap='round'/>")
+    # Perçem, taç ve parıltılar
+    parts.append("<path fill='url(#hr)' d='M256 104 C190 100 160 146 168 224 C188 206 204 184 212 158 C228 176 262 180 300 160 C312 184 326 206 344 224 C352 146 322 100 256 104 Z'/>"
+                 f"<path d='M196 134 Q256 96 316 134' fill='none' stroke='#ffd95e' stroke-width='8' stroke-linecap='round'/>{spark(256, 106, 22, '#fff2a8')}"
+                 + spark(108, 118, 20) + spark(408, 108, 26) + spark(436, 336, 16) + spark(84, 336, 14) + spark(356, 62, 12))
+    return "".join(parts)
+
+
+def character(p: dict, talk: bool) -> str:
+    inside = robot(p, talk) if p["kind"] == "robot" else fairy(p, talk)
+    return f"<svg xmlns='http://www.w3.org/2000/svg' width='{SIZE}' height='{SIZE}' viewBox='46 30 420 420'>{inside}</svg>"
+
+
 def main() -> None:
     out = HERE / "portraits"
     out.mkdir(exist_ok=True)
-    for name in sys.argv[1:] or PEOPLE:
+    for name in sys.argv[1:] or [*PEOPLE, *CHARACTERS]:
         for talk in (False, True):
             target = out / f"{name}{'_talk' if talk else ''}.png"
             with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
                 page = Path(folder) / "p.html"
-                page.write_text(f"<body style='margin:0'>{portrait(PEOPLE[name], talk)}</body>", "utf-8")
+                drawing = portrait(PEOPLE[name], talk) if name in PEOPLE else character(CHARACTERS[name], talk)
+                page.write_text(f"<body style='margin:0'>{drawing}</body>", "utf-8")
                 subprocess.run([EDGE, "--headless", "--disable-gpu", f"--user-data-dir={folder}/edge", "--hide-scrollbars",
                                 f"--screenshot={target}", f"--window-size={SIZE},{SIZE}", page.as_uri()],
                                check=True, capture_output=True, timeout=60)

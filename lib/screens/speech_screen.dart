@@ -1,13 +1,17 @@
 // Sesli okuma ekranı: sonucu okuyacak kişiyi portresinden seçme ve otomatik
-// okuma ayarı. Değişiklikler hemen telefona kaydedilir.
+// okuma ayarı. Değişiklikler hemen telefona kaydedilir. Alınmamış sesler
+// kilitlidir; "Markette gör" seçilirse sayfa true ile kapanır.
 
 import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
 import '../app_theme.dart';
+import '../models/wallet.dart';
 import '../services/speech_player.dart';
 import '../services/speech_settings.dart';
 import '../services/voice_catalog.dart';
+import '../widgets/coins.dart';
+import '../widgets/locked_dialog.dart';
 import '../widgets/night_background.dart';
 import '../widgets/voice_avatar.dart';
 
@@ -75,6 +79,13 @@ class _SpeechScreenState extends State<SpeechScreen> {
     if (mounted && _talking == voice.id) setState(() => _talking = null);
   }
 
+  Future<void> _showLocked(Voice voice) async {
+    _stop();
+    final name = AppStrings.voiceTitle(voice.name, voice.language);
+    final goToMarket = await showLockedDialog(context, name, voice.item);
+    if (goToMarket && mounted) Navigator.of(context).pop(true);
+  }
+
   void _stop() {
     if (_talking == null) return;
     setState(() => _talking = null);
@@ -85,13 +96,13 @@ class _SpeechScreenState extends State<SpeechScreen> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
 
-  Widget _person(Voice voice, {required bool selected}) {
+  Widget _person(Voice voice, {required bool selected, required bool open}) {
     return Semantics(
       button: true,
       selected: selected,
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
-        onTap: () => _choose(voice),
+        onTap: () => open ? _choose(voice) : _showLocked(voice),
         child: Padding(
           padding: const EdgeInsets.all(8),
           child: SizedBox(
@@ -101,12 +112,26 @@ class _SpeechScreenState extends State<SpeechScreen> {
                 Stack(
                   alignment: Alignment.bottomRight,
                   children: [
-                    VoiceAvatar(
-                      voice: voice,
-                      size: 124,
-                      talking: _talking == voice.id,
-                      selected: selected,
+                    // Kilitli ses soluk görünür.
+                    Opacity(
+                      opacity: open ? 1 : .45,
+                      child: VoiceAvatar(
+                        voice: voice,
+                        size: 124,
+                        talking: _talking == voice.id,
+                        selected: selected,
+                      ),
                     ),
+                    if (!open)
+                      CircleAvatar(
+                        radius: 16,
+                        backgroundColor: context.colors.card,
+                        child: Icon(
+                          Icons.lock,
+                          size: 18,
+                          color: context.colors.text,
+                        ),
+                      ),
                     if (selected)
                       CircleAvatar(
                         radius: 16,
@@ -129,7 +154,7 @@ class _SpeechScreenState extends State<SpeechScreen> {
                   ),
                 ),
                 Text(
-                  voice.about,
+                  open ? voice.about : AppStrings.locked,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: context.colors.textSoft),
                 ),
@@ -141,7 +166,7 @@ class _SpeechScreenState extends State<SpeechScreen> {
     );
   }
 
-  Widget _body() {
+  Widget _body(Wallet? wallet) {
     if (_loadFailed) {
       return const Center(child: Text(AppStrings.unexpectedError));
     }
@@ -192,7 +217,11 @@ class _SpeechScreenState extends State<SpeechScreen> {
             children: [
               for (final voice in catalog.voices)
                 if (voice.language == language)
-                  _person(voice, selected: voice.id == selected.id),
+                  _person(
+                    voice,
+                    selected: voice.id == selected.id,
+                    open: canUseVoice(voice, wallet),
+                  ),
             ],
           ),
         ],
@@ -211,7 +240,7 @@ class _SpeechScreenState extends State<SpeechScreen> {
     return NightBackground(
       child: Scaffold(
         appBar: AppBar(title: const Text(AppStrings.speechTitle)),
-        body: _body(),
+        body: WalletBuilder(builder: (context, wallet) => _body(wallet)),
       ),
     );
   }

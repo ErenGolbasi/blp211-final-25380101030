@@ -224,11 +224,10 @@ class _ProfileTabState extends State<ProfileTab> {
     );
   }
 
-  // Temalar ya da Yazı tipleri; "Markette gör" seçilirse true döner.
+  // Temalar, Yazı tipleri ya da Sesli okuma; "Markette gör" seçilirse true döner.
   Future<void> _openShelf(Widget screen) async {
-    final goToMarket = await Navigator.of(
-      context,
-    ).push<bool>(MaterialPageRoute(builder: (_) => screen));
+    final goToMarket = await Navigator.of(context)
+        .push<bool>(MaterialPageRoute(builder: (_) => screen));
     if (goToMarket == true) widget.onOpenMarket();
   }
 
@@ -280,9 +279,7 @@ class _ProfileTabState extends State<ProfileTab> {
                     style: TextStyle(color: context.colors.textSoft),
                   ),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const SpeechScreen()),
-                  ),
+                  onTap: () => _openShelf(const SpeechScreen()),
                 ),
                 const PrivacyLink(),
                 TextButton(

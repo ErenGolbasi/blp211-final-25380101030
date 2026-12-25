@@ -79,8 +79,10 @@ def main() -> None:
         shutil.copy(HERE / f"portraits/{voice['id']}_talk.png", ASSETS / voice["id"] / "portrait_talk.png")
     with ThreadPoolExecutor(8) as pool:
         seconds = sum(pool.map(pack, jobs))
+    # locked: marketten alınan ses.
+    keys = ("id", "name", "lang", "gender", "about", "locked")
     catalog = {
-        "voices": [{k: v[k] for k in ("id", "name", "lang", "gender", "about")} for v in voices],
+        "voices": [{k: v[k] for k in keys if k in v} for v in voices],
         "lines": sorted(phrases_for(voices[0])),
     }
     (ASSETS / "voices.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=1) + "\n", "utf-8")

@@ -41,6 +41,54 @@
    "lang": "de",
    "gender": "male",
    "about": "Güven veren"
+  },
+  {
+   "id": "tr_robot",
+   "name": "Robot",
+   "lang": "tr",
+   "gender": "male",
+   "about": "Metalik ve ciddi",
+   "locked": true
+  },
+  {
+   "id": "tr_peri",
+   "name": "Peri",
+   "lang": "tr",
+   "gender": "female",
+   "about": "İnce ve ışıltılı",
+   "locked": true
+  },
+  {
+   "id": "en_robot",
+   "name": "Robot",
+   "lang": "en",
+   "gender": "male",
+   "about": "Metalik ve ciddi",
+   "locked": true
+  },
+  {
+   "id": "en_peri",
+   "name": "Peri",
+   "lang": "en",
+   "gender": "female",
+   "about": "İnce ve ışıltılı",
+   "locked": true
+  },
+  {
+   "id": "de_robot",
+   "name": "Robot",
+   "lang": "de",
+   "gender": "male",
+   "about": "Metalik ve ciddi",
+   "locked": true
+  },
+  {
+   "id": "de_peri",
+   "name": "Peri",
+   "lang": "de",
+   "gender": "female",
+   "about": "İnce ve ışıltılı",
+   "locked": true
   }
  ],
  "lines": [

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../app_strings.dart';
 import '../services/auth_service.dart';
 import '../services/theme_settings.dart';
+import '../services/voice_catalog.dart';
 import '../services/wallet_store.dart';
 import '../widgets/coins.dart';
 import '../widgets/night_background.dart';
@@ -42,14 +43,15 @@ class _MainShellState extends State<MainShell> {
     _checkLook();
   }
 
-  // Telefonda seçili tema başka hesabınsa ücretsiz temaya dönülür.
+  // Telefonda seçili tema, yazı tipi ya da ses başka hesabınsa ücretsiz olana
+  // dönülür.
   Future<void> _checkLook() async {
     final userId = AuthService.instance.currentUser?.id;
     if (userId == null) return;
     try {
-      await ThemeSettings.keepOwned(
-        await WalletStore.instance.loadWallet(userId),
-      );
+      final wallet = await WalletStore.instance.loadWallet(userId);
+      await ThemeSettings.keepOwned(wallet);
+      await keepOwnedVoice(wallet);
     } catch (_) {
       // Cüzdan okunamadı: seçili tema kalır.
     }
@@ -77,10 +79,7 @@ class _MainShellState extends State<MainShell> {
             onPressed: _logout,
           ),
           // Geniş yazı tipinde başlık kesilmez, küçülür.
-          title: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(_titles[_index]),
-          ),
+          title: FittedBox(fit: BoxFit.scaleDown, child: Text(_titles[_index])),
           actions: [
             if (_index == 0) ...[
               CoinBadge(onTap: _openMarket),
@@ -101,7 +100,7 @@ class _MainShellState extends State<MainShell> {
               onOpenStats: () => setState(() => _index = _statsIndex),
             ),
             HistoryTab(active: _index == 1),
-            const MarketTab(),
+            MarketTab(active: _index == _marketIndex),
             StatsTab(active: _index == _statsIndex),
             ProfileTab(onOpenMarket: _openMarket),
           ],

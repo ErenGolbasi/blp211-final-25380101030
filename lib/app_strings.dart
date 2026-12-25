@@ -195,6 +195,10 @@ class AppStrings {
   static const String stopReading = 'Durdur';
   static const String readAloudFailed = 'Ses çalınamadı.';
   static const String speechTitle = 'Sesli okuma';
+  static const String voicesShopTitle = 'Sesler';
+  static const String listen = 'Dinle';
+  static String voiceTitle(String name, String language) =>
+      '$name (${languageNames[language] ?? language})';
   static const String speechRowHint = 'Sonucu okuyacak sesi seçin';
   static const String autoRead = 'Yeni sonuçları otomatik oku';
   static const String autoReadHint =

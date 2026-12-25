@@ -4,5 +4,11 @@
  {"id": "en_emma", "name": "Emma", "lang": "en", "gender": "female", "about": "Canlı ve nazik", "tone": "bf_emma"},
  {"id": "en_george", "name": "George", "lang": "en", "gender": "male", "about": "Bilge ve sakin", "tone": "bm_george"},
  {"id": "de_lena", "name": "Lena", "lang": "de", "gender": "female", "about": "Güler yüzlü", "tone": "af_bella"},
- {"id": "de_jonas", "name": "Jonas", "lang": "de", "gender": "male", "about": "Güven veren", "tone": "am_fenrir"}
+ {"id": "de_jonas", "name": "Jonas", "lang": "de", "gender": "male", "about": "Güven veren", "tone": "am_fenrir"},
+ {"id": "tr_robot", "name": "Robot", "lang": "tr", "gender": "male", "about": "Metalik ve ciddi", "tone": "am_michael", "from": "tr_kaan", "effect": "robot", "locked": true},
+ {"id": "tr_peri", "name": "Peri", "lang": "tr", "gender": "female", "about": "İnce ve ışıltılı", "tone": "af_heart", "from": "tr_ada", "effect": "fairy", "locked": true},
+ {"id": "en_robot", "name": "Robot", "lang": "en", "gender": "male", "about": "Metalik ve ciddi", "tone": "bm_george", "from": "en_george", "effect": "robot", "locked": true},
+ {"id": "en_peri", "name": "Peri", "says": "Fairy", "lang": "en", "gender": "female", "about": "İnce ve ışıltılı", "tone": "bf_emma", "from": "en_emma", "effect": "fairy", "locked": true},
+ {"id": "de_robot", "name": "Robot", "lang": "de", "gender": "male", "about": "Metalik ve ciddi", "tone": "am_fenrir", "from": "de_jonas", "effect": "robot", "locked": true},
+ {"id": "de_peri", "name": "Peri", "says": "Fee", "lang": "de", "gender": "female", "about": "İnce ve ışıltılı", "tone": "af_bella", "from": "de_lena", "effect": "fairy", "locked": true}
 ]

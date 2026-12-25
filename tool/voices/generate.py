@@ -148,13 +148,20 @@ def main() -> None:
         args.models / "chatterbox", "cuda", t3_model="v3"
     )
     for voice in voices:
-        folder = args.out / voice["id"]
+        # Efektli sesin yalnız tanıtma cümlesi üretilir (adı farklı); kalanı
+        # effects.py başka sesin doğru kayıtlarından yapar.
+        derived = "from" in voice
+        folder = args.out / ("ham" if derived else "") / voice["id"]
         folder.mkdir(parents=True, exist_ok=True)
         model.prepare_conditionals(str(tones / f"{voice['tone']}.wav"), exaggeration=EXAGGERATION)
         phrases = phrases_for(voice)
-        scores = load_scores(args.out, voice)
+        if derived and not args.only:
+            phrases = {"sample": phrases["sample"]}
+        # --only gluten kimliği ya da ses/kimlik (ör. tr_peri/found.gluten) alır.
+        only = [k.split("/")[-1] for k in args.only or [] if "/" not in k or k.startswith(voice["id"] + "/")]
+        scores = load_scores(folder.parent, voice)
         jobs = []
-        for key in args.only or phrases:
+        for key in only if args.only else phrases:
             takes = scores.get(key, {}).values()
             if any(t["score"] == 1 and t["text"] == phrases[key] for t in takes):
                 continue

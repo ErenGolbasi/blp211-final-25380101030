@@ -153,15 +153,24 @@ void main() {
       File('assets/voices/voices.json').readAsStringSync(),
     );
 
-    test('üç dilde birer kadın ve erkek ses', () {
+    test('üç dilde birer ücretsiz kadın ve erkek, kilitli Robot ve Peri', () {
+      expect(catalog.voices, hasLength(12));
       for (final language in ['tr', 'en', 'de']) {
+        final voices = catalog.voices.where((v) => v.language == language);
         expect(
-          [
-            for (final voice in catalog.voices)
-              if (voice.language == language) voice.female,
-          ],
+          voices.where((v) => !v.locked).map((v) => v.female),
           unorderedEquals([true, false]),
         );
+        expect(voices.where((v) => v.locked).map((v) => v.id), [
+          '${language}_robot',
+          '${language}_peri',
+        ]);
+      }
+      // Kilitli bir ses hiçbir zaman yedek ses olmaz.
+      expect(catalog.voices.first.locked, isFalse);
+      for (final voice in catalog.voices) {
+        expect(voice.item.id, matches(RegExp(r'^voice:[a-z_]+$')));
+        expect(voice.item.price, 300);
       }
     });
 

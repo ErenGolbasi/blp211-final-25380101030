@@ -5,6 +5,10 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
 
+import '../models/shop_item.dart';
+import '../models/wallet.dart';
+import 'speech_settings.dart';
+
 class Voice {
   const Voice({
     required this.id,
@@ -12,6 +16,7 @@ class Voice {
     required this.language,
     required this.female,
     required this.about,
+    this.locked = false,
   });
 
   /// Klasör adı, ör. 'tr_ada'. Telefonda seçim olarak bu saklanır.
@@ -24,6 +29,11 @@ class Voice {
 
   /// Portrenin altındaki kısa tanıtım, ör. 'Sıcak ve neşeli'.
   final String about;
+
+  /// Marketten alınana kadar kilitli mi?
+  final bool locked;
+
+  ShopItem get item => ShopItem(ShopKind.voice, id);
 
   /// Çizim portre: gülümseyen ve konuşan hâli.
   String get portrait => 'assets/voices/$id/portrait.png';
@@ -44,6 +54,7 @@ class VoiceCatalog {
             language: voice['lang'] as String,
             female: voice['gender'] == 'female',
             about: voice['about'] as String,
+            locked: voice['locked'] as bool? ?? false,
           ),
       ],
       {...(data['lines'] as List).cast<String>()},
@@ -72,4 +83,16 @@ class VoiceCatalog {
       'assets/voices/${voice.id}/'
           '${lines.contains(id) ? id : 'details_on_screen'}.m4a',
   }.toList();
+}
+
+bool canUseVoice(Voice voice, Wallet? wallet) =>
+    !voice.locked || (wallet?.owns(voice.item) ?? false);
+
+/// Telefonda seçili sesi bu hesap almadıysa ilk (ücretsiz) sese döner.
+Future<void> keepOwnedVoice(Wallet wallet) async {
+  final store = SpeechSettingsStore.instance;
+  final settings = await store.load();
+  final catalog = await VoiceCatalog.load();
+  if (canUseVoice(catalog.voice(settings.voiceId), wallet)) return;
+  await store.save(settings.copyWith(voiceId: catalog.voices.first.id));
 }

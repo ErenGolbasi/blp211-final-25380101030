@@ -54,7 +54,11 @@ def main() -> None:
         if len(sys.argv) > 2 and voice["id"] not in sys.argv[2:]:
             continue
         phrases = phrases_for(voice)
-        best = load_scores(out, voice)
+        # Metni sonradan değişen cümlenin eski puanları atılır.
+        best = {
+            key: {seed: t for seed, t in takes.items() if t["text"] == phrases.get(key)}
+            for key, takes in load_scores(out, voice).items()
+        }
         for path in sorted((out / voice["id"]).glob("*.wav")):
             key, seed = path.stem.rsplit(".", 1)
             want = phrases[key]
@@ -80,6 +84,8 @@ def main() -> None:
             # Yarıda kesilirse kaldığı yerden sürsün.
             save_scores(out, voice, best)
         for key, takes in best.items():
+            if not takes:
+                continue
             seed, take = max(takes.items(), key=lambda item: item[1]["score"])
             flag = "    " if take["score"] == 1 else "BAK "
             bad += take["score"] < 1

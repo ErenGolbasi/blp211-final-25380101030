@@ -114,6 +114,12 @@ flutter:
     - assets/voices/tr_kaan/
     - assets/voices/en_emma/
     - assets/voices/en_george/
+    - assets/voices/tr_robot/
+    - assets/voices/tr_peri/
+    - assets/voices/en_robot/
+    - assets/voices/en_peri/
+    - assets/voices/de_robot/
+    - assets/voices/de_peri/
     - assets/voices/de_lena/
     - assets/voices/de_jonas/
 

@@ -82,6 +82,8 @@ COMMON = {
         "suspicious.lactose_intolerance": "Bu ürünün laktozsuz olduğu belirtilmiş. Yine de lütfen ambalajın üzerinden doğrulayın.",
         # "Azo" cümlenin başında "asıl" gibi duyuldu.
         "unclear.azo_dyes": "Etikette azo boya ile ilgili olabilecek bir yazı var, ama net okuyamadım. Lütfen ambalaja bir de siz bakın.",
+        # "Palm yağı" da cümlenin başında "tam yağ" gibi duyuldu.
+        "unclear.palm_oil": "Etikette palm yağı ile ilgili olabilecek bir yazı var, ama net okuyamadım. Lütfen ambalaja bir de siz bakın.",
         "note.unreadable": "Yazıyı okuyamadım ya da çok kısa kaldı. Etiketin fotoğrafını yeniden çeker misiniz?",
         "note.unverified": "Okuduğum yazının içindekiler listesi olduğundan emin olamadım.",
         "note.incomplete": "Bu ürünle ilgili içindekiler bilgisi eksik olabilir, bunu da bilmenizi isterim.",

@@ -1,4 +1,4 @@
-// Market sekmesi: coin sayısı ve coinle alınan temalar ile yazı tipleri.
+// Market sekmesi: coin sayısı ve coinle alınan temalar, yazı tipleri, sesler.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -10,13 +10,17 @@ import '../app_theme.dart';
 import '../models/shop_item.dart';
 import '../models/wallet.dart';
 import '../services/auth_service.dart';
+import '../services/speech_player.dart';
+import '../services/speech_settings.dart';
 import '../services/theme_settings.dart';
+import '../services/voice_catalog.dart';
 import '../services/wallet_store.dart';
 import '../widgets/coins.dart';
 import '../widgets/font_preview.dart';
 import '../widgets/look_preview.dart';
 import '../widgets/notice_dialog.dart';
 import '../widgets/stat_bars.dart';
+import '../widgets/voice_avatar.dart';
 
 /// Satılan bir şeyin karttaki hâli.
 class _Offer {
@@ -38,7 +42,10 @@ class _Offer {
 }
 
 class MarketTab extends StatefulWidget {
-  const MarketTab({super.key});
+  const MarketTab({super.key, this.active = true});
+
+  /// Sekme şu an görünüyor mu? Görünmezken ses çalmaz.
+  final bool active;
 
   @override
   State<MarketTab> createState() => _MarketTabState();
@@ -46,6 +53,78 @@ class MarketTab extends StatefulWidget {
 
 class _MarketTabState extends State<MarketTab> {
   bool _buying = false; // çift dokunuşta iki kez alınmasın
+  VoiceCatalog? _catalog; // yüklenene kadar sesler görünmez
+  SpeechSettings _speech = const SpeechSettings();
+  String? _talking; // kendini tanıtan sesin kimliği
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onHide: _stop);
+    _loadVoices();
+  }
+
+  @override
+  void didUpdateWidget(MarketTab old) {
+    super.didUpdateWidget(old);
+    if (!widget.active) _stop();
+    // Ses, Profil'den değiştirilmiş olabilir.
+    if (widget.active && !old.active) _loadVoices();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    if (_talking != null) SpeechPlayer.instance.stop();
+    super.dispose();
+  }
+
+  Future<void> _loadVoices() async {
+    try {
+      final catalog = await VoiceCatalog.load();
+      final speech = await SpeechSettingsStore.instance.load();
+      if (!mounted) return;
+      setState(() {
+        _catalog = catalog;
+        _speech = speech;
+      });
+    } catch (_) {
+      // Sesler okunamadı: temalar ve yazı tipleri yine satılır.
+    }
+  }
+
+  // Alınmamış ses de kendini tanıtır; konuşurken dokunulursa susar.
+  Future<void> _listen(Voice voice) async {
+    if (_talking == voice.id) return _stop();
+    setState(() => _talking = voice.id);
+    try {
+      await SpeechPlayer.instance.play(_catalog!.assets(voice, ['sample']));
+    } catch (_) {
+      if (mounted) _showMessage(AppStrings.readAloudFailed);
+    }
+    if (mounted && _talking == voice.id) setState(() => _talking = null);
+  }
+
+  void _stop() {
+    if (_talking == null) return;
+    _talking = null;
+    SpeechPlayer.instance.stop();
+    // Sekme değişirken çizim sürüyor olabilir; yenileme bir sonraki karede.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  Future<void> _useVoice(Voice voice) async {
+    final settings = _speech.copyWith(voiceId: voice.id);
+    try {
+      await SpeechSettingsStore.instance.save(settings);
+      if (mounted) setState(() => _speech = settings);
+    } catch (_) {
+      if (mounted) _showMessage(AppStrings.unexpectedError);
+    }
+  }
 
   void _showMessage(String text, {SnackBarAction? action}) =>
       ScaffoldMessenger.of(context)
@@ -202,6 +281,37 @@ class _MarketTabState extends State<MarketTab> {
     use: () => ThemeSettings.useFont(font),
   );
 
+  _Offer _voiceOffer(Voice voice) => _Offer(
+    item: voice.item,
+    name: AppStrings.voiceTitle(voice.name, voice.language),
+    about: voice.about,
+    preview: Semantics(
+      button: true,
+      label: AppStrings.listen,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () => _listen(voice),
+        child: Stack(
+          alignment: Alignment.bottomRight,
+          children: [
+            VoiceAvatar(voice: voice, size: 90, talking: _talking == voice.id),
+            CircleAvatar(
+              radius: 15,
+              backgroundColor: context.colors.accent,
+              child: Icon(
+                _talking == voice.id ? Icons.stop : Icons.play_arrow,
+                size: 20,
+                color: context.colors.onAccent,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+    inUse: _speech.voiceId == voice.id,
+    use: () => _useVoice(voice),
+  );
+
   @override
   Widget build(BuildContext context) {
     return WalletBuilder(
@@ -220,6 +330,11 @@ class _MarketTabState extends State<MarketTab> {
             _title(AppStrings.fontsTitle),
             for (final font in appFonts)
               if (!font.free) _card(_fontOffer(font), wallet),
+            if (_catalog case final catalog?) ...[
+              _title(AppStrings.voicesShopTitle),
+              for (final voice in catalog.voices)
+                if (voice.locked) _card(_voiceOffer(voice), wallet),
+            ],
             // Yalnızca debug sürümünde görünür.
             if (kDebugMode)
               TextButton.icon(
