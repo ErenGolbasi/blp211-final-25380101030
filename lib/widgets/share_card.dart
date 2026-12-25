@@ -37,117 +37,121 @@ class ShareCard extends StatelessWidget {
     final small = TextStyle(color: AppColors.night.textSoft, fontSize: 12);
     // Telefonun yazı büyütme ayarı gönderilen resmi bozmasın.
     return MediaQuery.withNoTextScaling(
-      child: Container(
-        width: width,
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [AppColors.night.scan.last, AppColors.night.background],
+      // Seçilen yazı tipi ne olursa olsun kart hep aynı görünür.
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(fontFamily: 'Roboto'),
+        child: Container(
+          width: width,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.night.scan.last, AppColors.night.background],
+            ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              AppStrings.appName,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.night.accent,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Center(
-              child: Container(
-                width: 88,
-                height: 88,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.night.card,
-                  border: Border.all(color: color, width: 6),
-                ),
-                child: Icon(
-                  switch (record.status) {
-                    ResultStatus.safe => Icons.check_rounded,
-                    ResultStatus.caution => Icons.priority_high_rounded,
-                    ResultStatus.danger => Icons.close_rounded,
-                  },
-                  size: 48,
-                  color: color,
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            if (name != null)
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
               Text(
-                name,
+                AppStrings.appName,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColors.night.text,
-                  fontSize: 22,
+                  color: AppColors.night.accent,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Center(
+                child: Container(
+                  width: 88,
+                  height: 88,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.night.card,
+                    border: Border.all(color: color, width: 6),
+                  ),
+                  child: Icon(
+                    switch (record.status) {
+                      ResultStatus.safe => Icons.check_rounded,
+                      ResultStatus.caution => Icons.priority_high_rounded,
+                      ResultStatus.danger => Icons.close_rounded,
+                    },
+                    size: 48,
+                    color: color,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              if (name != null)
+                Text(
+                  name,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColors.night.text,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              Text(
+                _shareTitle(record.status),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 18,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-            Text(
-              _shareTitle(record.status),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: color,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 16),
-            for (final reason in reasons.take(_maxReasons))
-              Container(
-                margin: const EdgeInsets.only(bottom: 6),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.night.glass,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.night.border),
-                ),
-                child: Text(
-                  // "Listeniz" karşıdakinin listesi sanılmasın.
-                  reason.replaceAll(
-                    AppStrings.ownItemReason,
-                    AppStrings.shareOwnItem,
+              const SizedBox(height: 16),
+              for (final reason in reasons.take(_maxReasons))
+                Container(
+                  margin: const EdgeInsets.only(bottom: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
                   ),
-                  style: TextStyle(color: AppColors.night.text, fontSize: 14),
+                  decoration: BoxDecoration(
+                    color: AppColors.night.glass,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.night.border),
+                  ),
+                  child: Text(
+                    // "Listeniz" karşıdakinin listesi sanılmasın.
+                    reason.replaceAll(
+                      AppStrings.ownItemReason,
+                      AppStrings.shareOwnItem,
+                    ),
+                    style: TextStyle(color: AppColors.night.text, fontSize: 14),
+                  ),
+                ),
+              if (hidden > 0)
+                Text(
+                  AppStrings.shareMore(hidden),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.night.textSoft),
+                ),
+              const SizedBox(height: 12),
+              Text(
+                AppStrings.shareCheck,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.night.text,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-            if (hidden > 0)
+              const SizedBox(height: 6),
               Text(
-                AppStrings.shareMore(hidden),
+                AppStrings.shareNote,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.night.textSoft),
+                style: small,
               ),
-            const SizedBox(height: 12),
-            Text(
-              AppStrings.shareCheck,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.night.text,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              AppStrings.shareNote,
-              textAlign: TextAlign.center,
-              style: small,
-            ),
-            for (final note in record.footnotes)
-              Text(note, textAlign: TextAlign.center, style: small),
-          ],
+              for (final note in record.footnotes)
+                Text(note, textAlign: TextAlign.center, style: small),
+            ],
+          ),
         ),
       ),
     );

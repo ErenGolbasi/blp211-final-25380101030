@@ -76,7 +76,11 @@ class _MainShellState extends State<MainShell> {
             tooltip: AppStrings.logout,
             onPressed: _logout,
           ),
-          title: Text(_titles[_index]),
+          // Geniş yazı tipinde başlık kesilmez, küçülür.
+          title: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(_titles[_index]),
+          ),
           actions: [
             if (_index == 0) ...[
               CoinBadge(onTap: _openMarket),

@@ -9,33 +9,17 @@ import '../app_theme.dart';
 import '../models/wallet.dart';
 import '../services/theme_settings.dart';
 import '../widgets/coins.dart';
+import '../widgets/locked_dialog.dart';
 import '../widgets/look_preview.dart';
 import '../widgets/night_background.dart';
-import '../widgets/notice_dialog.dart';
 
 class LooksScreen extends StatelessWidget {
   const LooksScreen({super.key});
 
   Future<void> _showLocked(BuildContext context, AppLook look) async {
-    final goToMarket = await showDialog<bool>(
-      context: context,
-      builder: (context) => NoticeDialog(
-        icon: Icons.lock_outline,
-        title: AppStrings.lockedTitle(AppStrings.lookNames[look.name]!),
-        messages: [AppStrings.lockedBody(look.item.price)],
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text(AppStrings.seeInMarket),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text(AppStrings.close),
-          ),
-        ],
-      ),
-    );
-    if (goToMarket == true && context.mounted) Navigator.of(context).pop(true);
+    final name = AppStrings.lookNames[look.name]!;
+    final goToMarket = await showLockedDialog(context, name, look.item);
+    if (goToMarket && context.mounted) Navigator.of(context).pop(true);
   }
 
   Widget _card(BuildContext context, AppLook look, Wallet? wallet) {

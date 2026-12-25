@@ -38,6 +38,12 @@ class _BrokenStore implements ThemeStore {
 
   @override
   Future<void> saveLook(String name) async => throw StateError('yazılamadı');
+
+  @override
+  Future<String?> loadFont() async => throw StateError('okunamadı');
+
+  @override
+  Future<void> saveFont(String name) async => throw StateError('yazılamadı');
 }
 
 void main() {

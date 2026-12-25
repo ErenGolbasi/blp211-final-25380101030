@@ -127,6 +127,26 @@ class AppStrings {
     'grafit': 'İnce ızgara, kesik köşeler',
   };
   static const String devAddCoins = '+100 coin (geliştirme)';
+  static const String fontsTitle = 'Yazı tipleri';
+  static const String fontsRowHint = 'Uygulamanın yazısını seçin';
+  static const String fontSample = 'Buğday unu, süt, şeker: içindekiler';
+  static const String licenses = 'Lisanslar';
+  static const Map<String, String> fontNames = {
+    'telefon': 'Okibi yazısı',
+    'atkinson': 'Atkinson',
+    'nunito': 'Nunito',
+    'comfortaa': 'Comfortaa',
+    'lora': 'Lora',
+    'caveat': 'Caveat',
+  };
+  static const Map<String, String> fontAbouts = {
+    'telefon': 'Telefonunuzun kendi yazısı',
+    'atkinson': 'Harfleri kolay ayırt edilir',
+    'nunito': 'Yumuşak ve sıcak',
+    'comfortaa': 'Yuvarlak ve modern',
+    'lora': 'Kitap gibi, zarif',
+    'caveat': 'El yazısı',
+  };
   static const String buy = 'Satın al';
   static const String use = 'Kullan';
   static const String inUse = 'Kullanılıyor';
@@ -141,7 +161,7 @@ class AppStrings {
   static String bought(String name) => '$name alındı';
   static String lockedTitle(String name) => '$name kilitli';
   static String lockedBody(int price) =>
-      'Bu temayı marketten $price coine alabilirsiniz.';
+      'Marketten $price coine alabilirsiniz.';
 
   // Ana sayfadaki güneş/ay anahtarı.
   static const String lightTheme = 'Açık tema';

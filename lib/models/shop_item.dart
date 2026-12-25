@@ -2,7 +2,8 @@
 
 /// Ne satılıyor? Fiyat türe bağlıdır; firestore.rules da aynı fiyatı arar.
 enum ShopKind {
-  theme(200);
+  theme(200),
+  font(100);
 
   const ShopKind(this.price);
 

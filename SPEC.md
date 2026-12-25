@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.22 |
+| Sürüm | 1.23 |
 | Tarih | 23.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -53,12 +53,13 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 | Fotoğraf kırpma | Galeriden seçilen fotoğraf ve üstünde bütün fotoğrafı saran çerçeve; köşesinden ya da kenarından sürüklenince küçülür, içinden sürüklenince yer değiştirir; "Köşeleri sürükleyin, yalnız \"İçindekiler\" bölümü kalsın" yazısı; "Etiketi oku" düğmesi (çerçeve değiştirilmezse fotoğrafın tamamı okunur) | Sonuç; "İçindekiler" bulunamazsa aynı uyarı; geri ile Etiket kamerası |
 | Profil (sekme) | Dört kategoride (Alerjiler, Beslenme, Katkılar, Diğer) 28 hassasiyetin işaretlenebilir listesi; kategoriler açılıp kapanır, başlıkta seçili sayısı yazar; "Kendi yasaklı maddelerim" bölümü (madde yazıp ekleme, çarpıyla silme, "yalnız yazdığınız kelime aranır" notu); "Kaydet" düğmesi; Kaydet'e dokununca "Kaydedildi" bildirimi çıkar ve kullanıcı sekmede kalır; "Sesli okuma" satırı; en altta "Aydınlatma metni" ve "Hesabımı sil" (e-posta hesabında şifre, Google hesabında Google ile yeniden doğrulama ister) | Diğer sekmeler; Sesli okuma; Giriş (hesap silinince) |
 | Temalar | Profil'den açılır; bütün temaların önizlemesi; alınmış ya da ücretsiz temaya dokununca hemen uygulanır; alınmamış olan kilit simgesiyle soluk görünür, dokununca kilitli olduğunu söyleyen pencere ve "Markette gör" | Market; geri ile Profil |
+| Yazı tipleri | Profil'den açılır; her yazı tipi kendi harfleriyle örnek bir satır gösterir; seçme ve kilit Temalar ekranındaki gibidir; altta "Lisanslar" bağlantısı | Market; Lisanslar; geri ile Profil |
 | Sesli okuma | "Yeni sonuçları otomatik oku" anahtarı (kapalı gelir); "Size kim okusun?" başlığı altında dile göre gruplanmış altı kişi (Türkçe Ada ve Kaan, İngilizce Emma ve George, Almanca Lena ve Jonas): çizim portre, ad ve kısa tanıtım; kişiye dokununca seçilir ve kendini tanıtır, konuşurken portrenin ağzı oynar, yeniden dokununca susar; kişilerin gerçek olmadığını, seslerin yapay zekayla üretildiğini söyleyen not; seçimler hemen kaydedilir | Geri ile Profil |
 | Barkod okuma | Sekmelerin üstünde tam ekran açılır; kamera görüntüsü, barkod çerçevesi, "Barkodu çerçeveye alın" yazısı; barkod okununca "Ürün aranıyor…" bekleme ekranı (dil paketi inerken bunu da yazar) | Sonuç; ürün bulunamazsa Ana kabuk ve "Ürün bulunamadı, etiketi fotoğraflayın" penceresi ("Kapat" / "Etiketi çek"); geri ile Ana sayfa |
 | Sonuç | Sekmelerin üstünde tam ekran açılır; renkli durum, riskli maddeler ve nedenleri, etiketin "içermez" dediği maddeler ("Etikete göre içermiyor" başlığı altında), "Ambalajı kendiniz de kontrol edin" uyarısı; yeni tarama coin kazandırdıysa "+10 coin kazandınız" yazısı; üst şeritte "Paylaş" simgesi (paylaşılamayan sonuçta görünmez); durum başlığının hemen altında, riskli maddelerden önce "Sesli oku" düğmesi (okurken "Durdur" olur ve seçilen kişinin portresi konuşur; sayfadan çıkınca ya da uygulama arka plana geçince ses kesilir); barkod sonucunda ayrıca kaynak notları ve çeviri kullanıldıysa çeviri notu; adı olmayan yeni taramada (etiket ya da adsız barkod) "Ürünün adı ne?" penceresi açılır (Kaydet / Atla), ürün adı üstte yazar ve yanındaki kalemle değiştirilir; yeşil sonuçta "Güvenli ürünlerime ekle" düğmesi (profilde hiç hassasiyet seçili değilse çıkmaz); geçmişten açılan yeşil kayıt güncelliğini yitirdiyse kartın üstünde "yeniden tarayın" uyarısı; yeni sonuçta titreşim (kırmızıda daha güçlü) | Geri ile önceki ekran (Ana sayfa veya Geçmiş) |
 | Paylaşma penceresi | Gönderilecek resimli kartın önizlemesi, karttan hassasiyetlerin tahmin edilebileceğini söyleyen uyarı, "Paylaş" düğmesi | Telefonun paylaşma penceresi; dışına dokununca ya da geri ile Sonuç |
 | Geçmiş (sekme) | Tarama satırları (renk, ürün adı; ad yoksa barkodda "Barkodlu ürün", etikette "Etiket fotoğrafı", tarih-saat, barkod/etiket simgesi), en yeni üstte; üstte ürün adına göre arama ve filtre (Tümü, Güvenli ürünlerim, Uygun, Dikkat, Uygun değil); satıra basılı tutunca ad düzenlenir; favoriler yıldızlıdır; güncelliğini yitiren yeşil kayıt sarı noktalıdır ve "Yeniden tarayın" yazar; satır yana kaydırılınca o kayıt silinir (favoride önce onay sorulur); "Tümünü sil" (onay penceresiyle) favoriler dışındaki kayıtları siler; silinen kayıt listeden kalkar, hesabın veritabanında ayrı bir "silinenler" bölümünde saklanır; kayıt yoksa "Henüz tarama yok" | Sonuç |
-| Market (sekme) | Coin sayısı, bugün kaç taramanın coin kazandırdığı ve nasıl kazanıldığı; temalar: küçük önizleme, ad, fiyat; alınmamışsa "Satın al" (önce onay sorulur; coin yetmiyorsa kaç coin eksik olduğu yazar), alınmışsa "Kullan", o an kullanılıyorsa "Kullanılıyor" | Diğer sekmeler |
+| Market (sekme) | Coin sayısı, bugün kaç taramanın coin kazandırdığı ve nasıl kazanıldığı; temalar ve yazı tipleri: küçük önizleme, ad, fiyat; alınmamışsa "Satın al" (önce onay sorulur; coin yetmiyorsa kaç coin eksik olduğu yazar), alınmışsa "Kullan", o an kullanılıyorsa "Kullanılıyor" | Diğer sekmeler |
 | İstatistik (sekme) | Süre seçimi (Tümü, Son 30 gün); toplam tarama ve renk dağılımı (Uygun, Dikkat, Uygun değil); "En çok karşınıza çıkanlar": en çok uyarı veren beş hassasiyet ya da kendi yasaklı maddeniz; etiket, barkod ve güvenli ürün sayısı; tarama yoksa bunu söyleyen yazı | Diğer sekmeler |
 
 Açılışta önceki oturum açık kaldıysa Giriş atlanır ve Ana kabuk açılır; "Çıkış" oturumu kapatır. Oturumu Firebase tutar, uygulama şifreyi hiçbir yere kaydetmez.
@@ -89,7 +90,7 @@ Akış: Giriş ↔ Hesap oluştur → E-posta doğrulama → Hesabı tamamla →
 | Silinen tarama | tarama kaydının alanları, silinme zamanı; ekranda gösterilmez, hesapta durur; hesap silinince silinir |
 | Sesli okuma ayarı | seçilen ses, otomatik okuma açık mı; yalnız telefonda durur, hesaba yazılmaz |
 | Cüzdan (hesapta) | coin sayısı, satın alınanlar, o gün coin kazandıran taramalar |
-| Tema ayarı | hangi tema, açık mı koyu mu; yalnız telefonda durur, hesaba yazılmaz |
+| Tema ayarı | hangi tema, hangi yazı tipi, açık mı koyu mu; yalnız telefonda durur, hesaba yazılmaz |
 | Sesler (uygulamayla gelir) | ses adı, dili, kadın/erkek, kısa tanıtım, çizim portreler, hazır cümle kayıtları |
 | Sözlük (uygulamayla gelir) | hassasiyet adı, anahtar kelimeler ve E kodları, açıklama |
 
@@ -122,6 +123,8 @@ Tema kuralları: uygulama koyu temayla ("Mor Gece") açılır; Ana sayfadaki gü
 Coin kuralları: sonuç veren her etiket ya da barkod taraması 10 coin kazandırır. Aynı barkod aynı gün bir kez, bütün taramalar günde en çok 10 kez kazandırır; "İçindekiler bulunamadı", "Ürün bulunamadı" ve okunamayan etiket kazandırmaz. Coin eklenemezse tarama sonucu yine gösterilir. Coin gerçek parayla alınmaz, satılmaz; hiçbir tarama ya da uyarı özelliği coine bağlı değildir. Coin sayısı ve satın alınanlar hesapta durur, hesap silinince silinir. Sunucu kodu olmadığı için güvenlik kuralları yalnız 10'ar artışa ve fiyatı kadar düşen satın almaya izin verir; teknik bilgisi olan biri yine de fazladan coin yazabilir.
 
 Market kuralları: her tema 200 coindir ve hem açık hem koyu hâliyle gelir. Temalar yalnız rengi değil düğme, kutu ve büyük tarama düğmesinin biçimini ve hareketli arka planı da değiştirir; ekranların düzeni, yazılar ve sonuç renklerinin anlamı değişmez. Okibi moru ücretsizdir. Diğerleri: Okyanus (dalgalar, deniz kabuğu biçimli düğme), Gün batımı (batan güneş, yuvarlatılmış kare), Gül (süzülen yapraklar, çiçek), Grafit (ince ızgara, kesik köşeler, altıgen). Yeşil tema yoktur, "uygun" rengiyle karışır. Telefonda seçili temayı giren hesap satın almadıysa Okibi moruna dönülür. Satın alma geri alınamaz.
+
+Yazı tipi kuralları: seçilen yazı tipi bütün ekranlara uygulanır; paylaşılan kart her zaman aynı yazıyla gider. Okibi yazısı (telefonun kendi yazısı) ve harfleri kolay ayırt edilen Atkinson ücretsizdir; Nunito, Comfortaa, Lora ve Caveat 100'er coindir. Hepsi uygulamayla gelir, internet gerekmez; bütün Türkçe harfleri içerir. Yazı tipleri SIL Open Font License ile dağıtılır, lisans metinleri uygulamada okunabilir.
 
 ## 6. Kısıtlar ve kurallar
 
@@ -170,6 +173,7 @@ Market kuralları: her tema 200 coindir ve hem açık hem koyu hâliyle gelir. T
 | K16 | Tema | Ana sayfada sağ üstteki anahtara dokun; Geçmiş, İstatistik, Profil ve bir Sonuç sayfasına bak; uygulamayı tamamen kapatıp aç; anahtara yeniden dokun | Bütün ekranlar açık temaya geçer, yazılar rahat okunur; yeniden açılınca açık tema hatırlanır; ikinci dokunuşta koyu temaya döner |
 | K17 | Coin | Coin sayına bak; bir ürünün barkodunu okut, geri dönüp sayıya bak; aynı barkodu yeniden okut | İlkinde "+10 coin kazandınız" yazar ve sayı 10 artar; ikincisinde artmaz |
 | K18 | Market | 200 coin birikince Market'ten Okyanus'u al ve kullan; güneş/ay anahtarına dokun; Profil > "Temalar"da alınmamış bir temaya dokun | Coin 200 azalır; düğme biçimleri ve arka plan değişir, açık ve koyu hâli çalışır; alınmamış tema kilitli görünür ve uygulanmaz |
+| K19 | Yazı tipleri | Profil > "Yazı tipleri"nde Atkinson'a dokun; Market'ten 100 coine Caveat'ı al ve kullan; Ana sayfa, Geçmiş ve bir Sonuç sayfasına bak; uygulamayı kapatıp aç | Yazılar bütün ekranlarda değişir, taşma ya da eksik harf (ğ, ş, İ, ı) olmaz; seçim hatırlanır; alınmamış yazı tipi kilitlidir |
 
 ## 8. Açık sorular ve varsayımlar
 
@@ -211,3 +215,4 @@ Market kuralları: her tema 200 coindir ve hem açık hem koyu hâliyle gelir. T
 | 1.20 | 25.12.2026 | Ana sayfada büyük yuvarlak düğme barkod okutur, alttaki uzun düğme etiket tarar (yerleri değişti) | Kullanıcı barkod okutmanın öne çıkmasını istedi |
 | 1.21 | 25.12.2026 | Açık tema ve Ana sayfada güneş/ay anahtarı; düzen aynı, renkler "Canlı Bento" önerisinden | Kullanıcı mevcut görünümü koyu tema olarak tutup yanına açık tema istedi |
 | 1.22 | 25.12.2026 | Coin (tarama başına 10), Market sekmesi, dört yeni tema ve Profil'de "Temalar" | Kullanıcı taradıkça ödül, coinle alınan ve yalnız renk değil biçim de değiştiren temalar istedi |
+| 1.23 | 25.12.2026 | Yazı tipleri: Atkinson ücretsiz, Nunito, Comfortaa, Lora ve Caveat markette; Profil'de "Yazı tipleri" | Kullanıcı coinle farklı yazı tipleri de alınabilsin istedi |

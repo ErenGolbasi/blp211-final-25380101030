@@ -182,7 +182,12 @@ class AppTheme {
   static ThemeData night() => build(AppColors.night, AppShape.classic);
   static ThemeData day() => build(AppColors.day, AppShape.classic);
 
-  static ThemeData build(AppColors colors, AppShape shape) {
+  /// [fontFamily] null ise telefonun kendi yazısı kullanılır.
+  static ThemeData build(
+    AppColors colors,
+    AppShape shape, {
+    String? fontFamily,
+  }) {
     final dark = colors.brightness == Brightness.dark;
     // Material 3, tek bir "tohum" renkten bütün renk ailesini üretir.
     // Ana rolleri kendi paletimizle eziyoruz.
@@ -200,7 +205,12 @@ class AppTheme {
       error: colors.danger,
     );
 
-    const buttonText = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
+    // Düğme yazısı ailesini kendiliğinden almaz, ayrıca verilir.
+    final buttonText = TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+    );
     OutlineInputBorder inputBorder(Color color, [double width = 1]) =>
         OutlineInputBorder(
           borderRadius: BorderRadius.circular(shape.inputRadius),
@@ -209,6 +219,7 @@ class AppTheme {
 
     return ThemeData(
       colorScheme: colorScheme,
+      fontFamily: fontFamily,
       extensions: [colors, shape],
       // Ekranların zemini saydam: arkada NightBackground görünür.
       scaffoldBackgroundColor: Colors.transparent,
@@ -263,7 +274,10 @@ class AppTheme {
       // Bildirim açık temada da koyu mor kalır, zeminden ayrılsın.
       snackBarTheme: SnackBarThemeData(
         backgroundColor: dark ? colors.card : colors.scan[2],
-        contentTextStyle: TextStyle(color: AppColors.night.text),
+        contentTextStyle: TextStyle(
+          color: AppColors.night.text,
+          fontFamily: fontFamily,
+        ),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: colors.glass,

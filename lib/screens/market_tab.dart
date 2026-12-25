@@ -1,19 +1,41 @@
-// Market sekmesi: coin sayısı ve coinle alınan temalar.
+// Market sekmesi: coin sayısı ve coinle alınan temalar ile yazı tipleri.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../app_fonts.dart';
 import '../app_looks.dart';
 import '../app_strings.dart';
 import '../app_theme.dart';
+import '../models/shop_item.dart';
 import '../models/wallet.dart';
 import '../services/auth_service.dart';
 import '../services/theme_settings.dart';
 import '../services/wallet_store.dart';
 import '../widgets/coins.dart';
+import '../widgets/font_preview.dart';
 import '../widgets/look_preview.dart';
 import '../widgets/notice_dialog.dart';
 import '../widgets/stat_bars.dart';
+
+/// Satılan bir şeyin karttaki hâli.
+class _Offer {
+  const _Offer({
+    required this.item,
+    required this.name,
+    required this.about,
+    required this.preview,
+    required this.inUse,
+    required this.use,
+  });
+
+  final ShopItem item;
+  final String name;
+  final String about;
+  final Widget preview;
+  final bool inUse;
+  final VoidCallback use;
+}
 
 class MarketTab extends StatefulWidget {
   const MarketTab({super.key});
@@ -30,9 +52,10 @@ class _MarketTabState extends State<MarketTab> {
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(text), action: action));
 
-  Future<void> _buy(AppLook look, Wallet wallet) async {
-    final name = AppStrings.lookNames[look.name]!;
-    final missing = wallet.missingFor(look.item);
+  Future<void> _buy(_Offer offer, Wallet wallet) async {
+    final name = offer.name;
+    final price = offer.item.price;
+    final missing = wallet.missingFor(offer.item);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => NoticeDialog(
@@ -43,10 +66,7 @@ class _MarketTabState extends State<MarketTab> {
         messages: [
           missing > 0
               ? AppStrings.coinsMissing(missing)
-              : AppStrings.buyBody(
-                  look.item.price,
-                  wallet.coins - look.item.price,
-                ),
+              : AppStrings.buyBody(price, wallet.coins - price),
         ],
         actions: [
           if (missing == 0)
@@ -67,7 +87,7 @@ class _MarketTabState extends State<MarketTab> {
     try {
       bought = await WalletStore.instance.buy(
         AuthService.instance.currentUser!.id,
-        look.item,
+        offer.item,
       );
     } catch (_) {}
     if (!mounted) return;
@@ -75,10 +95,7 @@ class _MarketTabState extends State<MarketTab> {
     if (!bought) return _showMessage(AppStrings.unexpectedError);
     _showMessage(
       AppStrings.bought(name),
-      action: SnackBarAction(
-        label: AppStrings.use,
-        onPressed: () => ThemeSettings.use(look),
-      ),
+      action: SnackBarAction(label: AppStrings.use, onPressed: offer.use),
     );
   }
 
@@ -110,34 +127,33 @@ class _MarketTabState extends State<MarketTab> {
     );
   }
 
-  Widget _button(AppLook look, Wallet wallet) {
-    if (!ThemeSettings.canUse(look, wallet)) {
+  Widget _button(_Offer offer, Wallet wallet) {
+    if (!wallet.owns(offer.item)) {
       return FilledButton(
-        onPressed: _buying ? null : () => _buy(look, wallet),
-        child: Text(AppStrings.coinPrice(look.item.price)),
+        onPressed: _buying ? null : () => _buy(offer, wallet),
+        child: Text(AppStrings.coinPrice(offer.item.price)),
       );
     }
-    final inUse = ThemeSettings.look.value.name == look.name;
     return OutlinedButton(
-      onPressed: inUse ? null : () => ThemeSettings.use(look),
-      child: Text(inUse ? AppStrings.inUse : AppStrings.use),
+      onPressed: offer.inUse ? null : offer.use,
+      child: Text(offer.inUse ? AppStrings.inUse : AppStrings.use),
     );
   }
 
-  Widget _look(AppLook look, Wallet wallet) {
+  Widget _card(_Offer offer, Wallet wallet) {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: GlassBox(
         child: Row(
           children: [
-            LookPreview(look: look),
+            offer.preview,
             const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    AppStrings.lookNames[look.name]!,
+                    offer.name,
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
@@ -145,11 +161,11 @@ class _MarketTabState extends State<MarketTab> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    AppStrings.lookAbouts[look.name]!,
+                    offer.about,
                     style: TextStyle(color: context.colors.textSoft),
                   ),
                   const SizedBox(height: 12),
-                  _button(look, wallet),
+                  _button(offer, wallet),
                 ],
               ),
             ),
@@ -158,6 +174,33 @@ class _MarketTabState extends State<MarketTab> {
       ),
     );
   }
+
+  Widget _title(String text) => Padding(
+    padding: const EdgeInsets.only(top: 24),
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.titleLarge
+          ?.copyWith(fontWeight: FontWeight.w800),
+    ),
+  );
+
+  _Offer _lookOffer(AppLook look) => _Offer(
+    item: look.item,
+    name: AppStrings.lookNames[look.name]!,
+    about: AppStrings.lookAbouts[look.name]!,
+    preview: LookPreview(look: look),
+    inUse: ThemeSettings.look.value.name == look.name,
+    use: () => ThemeSettings.use(look),
+  );
+
+  _Offer _fontOffer(AppFont font) => _Offer(
+    item: font.item,
+    name: AppStrings.fontNames[font.name]!,
+    about: AppStrings.fontAbouts[font.name]!,
+    preview: FontPreview(font: font),
+    inUse: ThemeSettings.font.value.name == font.name,
+    use: () => ThemeSettings.useFont(font),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -171,14 +214,12 @@ class _MarketTabState extends State<MarketTab> {
           padding: const EdgeInsets.all(16),
           children: [
             _balance(wallet),
-            const SizedBox(height: 20),
-            Text(
-              AppStrings.looksTitle,
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w800),
-            ),
+            _title(AppStrings.looksTitle),
             for (final look in appLooks)
-              if (!look.free) _look(look, wallet),
+              if (!look.free) _card(_lookOffer(look), wallet),
+            _title(AppStrings.fontsTitle),
+            for (final font in appFonts)
+              if (!font.free) _card(_fontOffer(font), wallet),
             // Yalnızca debug sürümünde görünür.
             if (kDebugMode)
               TextButton.icon(

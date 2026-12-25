@@ -16,10 +16,7 @@ class NightOnly extends StatelessWidget {
     // AnnotatedRegion: telefonun saat ve pil simgelerini açık renk yapar.
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
-      child: Theme(
-        data: ThemeSettings.look.value.theme(light: false),
-        child: child,
-      ),
+      child: Theme(data: ThemeSettings.theme(light: false), child: child),
     );
   }
 }

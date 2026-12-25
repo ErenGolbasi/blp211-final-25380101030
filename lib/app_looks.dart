@@ -28,9 +28,6 @@ class AppLook {
 
   AppColors colors({required bool light}) => light ? day : night;
 
-  ThemeData theme({required bool light}) =>
-      AppTheme.build(colors(light: light), shape);
-
   static AppLook byName(String? name) =>
       appLooks.firstWhere((look) => look.name == name, orElse: () => okibi);
 }

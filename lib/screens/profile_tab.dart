@@ -15,6 +15,7 @@ import '../services/profile_store.dart';
 import '../widgets/delete_account_dialog.dart';
 import 'auth_flow.dart';
 import 'privacy_screen.dart';
+import 'fonts_screen.dart';
 import 'looks_screen.dart';
 import 'speech_screen.dart';
 
@@ -223,10 +224,11 @@ class _ProfileTabState extends State<ProfileTab> {
     );
   }
 
-  Future<void> _openLooks() async {
+  // Temalar ya da Yazı tipleri; "Markette gör" seçilirse true döner.
+  Future<void> _openShelf(Widget screen) async {
     final goToMarket = await Navigator.of(
       context,
-    ).push<bool>(MaterialPageRoute(builder: (_) => const LooksScreen()));
+    ).push<bool>(MaterialPageRoute(builder: (_) => screen));
     if (goToMarket == true) widget.onOpenMarket();
   }
 
@@ -258,7 +260,17 @@ class _ProfileTabState extends State<ProfileTab> {
                     style: TextStyle(color: context.colors.textSoft),
                   ),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: _openLooks,
+                  onTap: () => _openShelf(const LooksScreen()),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.text_fields),
+                  title: const Text(AppStrings.fontsTitle),
+                  subtitle: Text(
+                    AppStrings.fontsRowHint,
+                    style: TextStyle(color: context.colors.textSoft),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _openShelf(const FontsScreen()),
                 ),
                 ListTile(
                   leading: const Icon(Icons.volume_up_outlined),

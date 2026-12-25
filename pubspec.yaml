@@ -65,6 +65,25 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
 
+  # Yazı tipleri (SPEC 1.23): github.com/google/fonts, SIL Open Font License.
+  # Kalınlık (wght) dosyanın içindedir; Flutter FontWeight'ten ayarlar.
+  fonts:
+    - family: Atkinson
+      fonts:
+        - asset: assets/fonts/atkinson.ttf
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/nunito.ttf
+    - family: Comfortaa
+      fonts:
+        - asset: assets/fonts/comfortaa.ttf
+    - family: Lora
+      fonts:
+        - asset: assets/fonts/lora.ttf
+    - family: Caveat
+      fonts:
+        - asset: assets/fonts/caveat.ttf
+
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
@@ -73,6 +92,12 @@ flutter:
   # Alerjen/katkı sözlüğü (Adım 5).
   assets:
     - assets/dictionary/
+    # Yazı tiplerinin lisans metinleri.
+    - assets/fonts/atkinson-OFL.txt
+    - assets/fonts/nunito-OFL.txt
+    - assets/fonts/comfortaa-OFL.txt
+    - assets/fonts/lora-OFL.txt
+    - assets/fonts/caveat-OFL.txt
     # Sesli okuma: ses listesi ve her sesin kendi klasörü.
     - assets/voices/
     - assets/voices/tr_ada/
