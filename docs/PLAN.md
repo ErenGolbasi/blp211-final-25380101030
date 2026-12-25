@@ -228,7 +228,8 @@ Her adımın sonunda: uygulama çalışır, siz denersiniz, bir Git kaydı (comm
 - K1–K8'in tek tek elle denenmesi ve sonuçların bir tabloya yazılması
 - 10–15 gerçek Türk ürünüyle deneme (bisküvi, çikolata, çorba, sos vb.); yanlış sonuç verenlere göre sözlüğün iyileştirilmesi
 - K4 için gerçekten Open Food Facts'te bulunan bir barkodun seçilmesi ve SPEC'te güncellenmesi
-- Geliştirme deneme alanının kaldırılması, uygulama ikonu ve adı
+- Geliştirme deneme alanının kaldırılması
+- Uygulama ikonu ve adı (SPEC 1.30) ✔
 
 **Adım 12 – Teslim paketi**
 - **APK:** imzalı sürüm (`flutter build apk --release`), imza anahtarı Git'e konmaz
