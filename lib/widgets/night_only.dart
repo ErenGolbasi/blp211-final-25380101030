@@ -4,7 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../app_theme.dart';
+import '../services/theme_settings.dart';
 
 class NightOnly extends StatelessWidget {
   const NightOnly({super.key, required this.child});
@@ -16,7 +16,10 @@ class NightOnly extends StatelessWidget {
     // AnnotatedRegion: telefonun saat ve pil simgelerini açık renk yapar.
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
-      child: Theme(data: AppTheme.night(), child: child),
+      child: Theme(
+        data: ThemeSettings.look.value.theme(light: false),
+        child: child,
+      ),
     );
   }
 }

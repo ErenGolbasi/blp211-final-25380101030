@@ -19,10 +19,9 @@ class FreeClaimsList extends StatelessWidget {
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: context.colors.accentSoft,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: context.colors.border),
+        shape: context.shape.boxWith(context.colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

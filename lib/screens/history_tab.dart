@@ -192,18 +192,15 @@ class _HistoryTabState extends State<HistoryTab> {
           ? Icons.qr_code
           : Icons.document_scanner_outlined,
     );
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(18),
-      side: BorderSide(color: context.colors.border),
-    );
+    final shape = context.shape.boxWith(context.colors.border);
     return Dismissible(
       key: ValueKey(record.id),
       // Kaydırırken satırın arkasında görünen çöp kutuları.
       background: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: context.colors.dangerBg,
-          borderRadius: BorderRadius.circular(18),
+          shape: context.shape.box,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(

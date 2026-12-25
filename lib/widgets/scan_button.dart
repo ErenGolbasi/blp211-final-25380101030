@@ -1,5 +1,5 @@
 // Ana sayfadaki büyük yuvarlak "Barkod okut" düğmesi: nefes alır ve
-// çevresine dalga halkaları yayar.
+// çevresine dalga halkaları yayar. Biçimi ve rengi temadan gelir.
 
 import 'dart:math';
 
@@ -56,11 +56,12 @@ class _ScanButtonState extends State<ScanButton>
         child: Container(
           width: 200,
           height: 200,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: context.colors.accent.withValues(alpha: .8 * (1 - t)),
-              width: 2,
+          decoration: ShapeDecoration(
+            shape: context.shape.scan.copyWith(
+              side: BorderSide(
+                color: context.colors.accent.withValues(alpha: .8 * (1 - t)),
+                width: 2,
+              ),
             ),
           ),
         ),
@@ -76,23 +77,23 @@ class _ScanButtonState extends State<ScanButton>
       child: FilledButton(
         onPressed: widget.onPressed,
         style: FilledButton.styleFrom(
-          shape: const CircleBorder(),
+          shape: context.shape.scan,
           minimumSize: Size.zero,
           foregroundColor: Colors.white,
           disabledForegroundColor: Colors.white70,
           backgroundColor: Colors.transparent,
           disabledBackgroundColor: Colors.transparent,
-          shadowColor: AppColors.orchid,
+          shadowColor: context.colors.scan.first,
           elevation: 18,
           side: const BorderSide(color: Color(0x4DFFFFFF)),
-          // Düğmenin içine mor geçişli (gradyan) zemin çizilir.
+          // Düğmenin içine geçişli (gradyan) zemin çizilir.
           backgroundBuilder: (context, states, child) => DecoratedBox(
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
+            decoration: ShapeDecoration(
+              shape: context.shape.scan,
               gradient: RadialGradient(
-                center: Alignment(-.4, -.5),
+                center: const Alignment(-.4, -.5),
                 radius: 1.1,
-                colors: [AppColors.orchid, Color(0xFF5A189A), AppColors.purple],
+                colors: context.colors.scan,
               ),
             ),
             child: child,

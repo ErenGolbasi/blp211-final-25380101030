@@ -7,7 +7,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../app_shape.dart';
 import '../app_theme.dart';
+import 'motif.dart';
 import 'motion.dart';
 
 // Bir ışığın bütün bir turu.
@@ -58,7 +60,11 @@ class _NightBackgroundState extends State<NightBackground>
         // RepaintBoundary: yalnız ışıklar yeniden çizilir, ekranın kalanı değil.
         RepaintBoundary(
           child: CustomPaint(
-            painter: _LightsPainter(_controller, context.colors),
+            painter: LightsPainter(
+              _controller,
+              context.colors,
+              context.shape.motif,
+            ),
           ),
         ),
         widget.child,
@@ -119,11 +125,14 @@ const List<_Light> _lights = [
   ),
 ];
 
-class _LightsPainter extends CustomPainter {
-  _LightsPainter(this.animation, this.colors) : super(repaint: animation);
+/// Zemin, ışıklar ve temanın deseni. Market'teki önizleme de bunu kullanır.
+class LightsPainter extends CustomPainter {
+  LightsPainter(this.animation, this.colors, this.motif)
+    : super(repaint: animation);
 
   final Animation<double> animation;
   final AppColors colors;
+  final Motif motif;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -147,8 +156,10 @@ class _LightsPainter extends CustomPainter {
             .createShader(circle);
       canvas.drawCircle(center, radius, paint);
     }
+    paintMotif(canvas, size, time, motif, colors);
   }
 
   @override
-  bool shouldRepaint(_LightsPainter old) => old.colors != colors;
+  bool shouldRepaint(LightsPainter old) =>
+      old.colors != colors || old.motif != motif;
 }

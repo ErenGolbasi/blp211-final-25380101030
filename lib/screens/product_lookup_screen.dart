@@ -16,6 +16,7 @@ import '../services/profile_store.dart';
 import '../services/result_text.dart';
 import '../services/speech_script.dart';
 import '../services/translator.dart';
+import '../services/wallet_store.dart';
 import '../widgets/night_background.dart';
 import 'result_screen.dart';
 
@@ -112,6 +113,10 @@ class _ProductLookupScreenState extends State<ProductLookupScreen> {
         barcode: widget.barcode,
       );
       final recordId = await addToHistory(userId, record);
+      // Okunamayan etiket coin kazandırmaz.
+      final coins = result.unreadable
+          ? 0
+          : await earnCoins(userId, barcode: widget.barcode);
       if (!mounted || !_isCurrent) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
@@ -120,6 +125,7 @@ class _ProductLookupScreenState extends State<ProductLookupScreen> {
             reasons: reasons,
             footnotes: footnotes,
             record: record.copyWith(id: recordId),
+            earnedCoins: coins,
           ),
         ),
       );

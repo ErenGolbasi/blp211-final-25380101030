@@ -55,10 +55,7 @@ class GlassBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: context.colors.glass,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: context.colors.border),
-      ),
+      shape: context.shape.boxWith(context.colors.border),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,

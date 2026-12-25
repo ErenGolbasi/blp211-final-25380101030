@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'app_strings.dart';
-import 'app_theme.dart';
 import 'firebase_options.dart';
 import 'screens/auth_flow.dart';
 import 'services/theme_settings.dart';
@@ -29,16 +28,16 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Güneş/ay anahtarı değişince yalnız burası yeniden kurulur, renkler
+    // Güneş/ay anahtarı ya da tema değişince yalnız burası yeniden kurulur, renkler
     // bütün ekranlara temadan yayılır.
-    return ValueListenableBuilder<bool>(
-      valueListenable: ThemeSettings.light,
-      builder: (context, light, home) => MaterialApp(
+    return ListenableBuilder(
+      listenable: Listenable.merge([ThemeSettings.light, ThemeSettings.look]),
+      builder: (context, home) => MaterialApp(
         // Geliştirme şeridi üst köşedeki Paylaş simgesini örtmesin.
         debugShowCheckedModeBanner: false,
         title: AppStrings.appName,
-        // Renkler ve görünüm ayarları lib/app_theme.dart dosyasında.
-        theme: light ? AppTheme.day() : AppTheme.night(),
+        // Temalar lib/app_looks.dart, görünüm ayarları app_theme.dart içinde.
+        theme: ThemeSettings.look.value.theme(light: ThemeSettings.light.value),
         themeAnimationDuration: const Duration(milliseconds: 350),
         home: home,
       ),

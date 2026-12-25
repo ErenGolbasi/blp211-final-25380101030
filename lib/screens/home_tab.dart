@@ -252,10 +252,7 @@ class _HomeTabState extends State<HomeTab> {
       padding: const EdgeInsets.only(top: 8),
       child: Material(
         color: context.colors.glass,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: context.colors.border),
-        ),
+        shape: context.shape.boxWith(context.colors.border),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => Navigator.of(context).push(

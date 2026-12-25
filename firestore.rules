@@ -10,22 +10,53 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
-    // Kullanıcı adı, açık rıza ve hassasiyetler; başka alan yazılamaz.
+    // Kullanıcı adı, açık rıza, hassasiyetler ve coin cüzdanı; başka alan yazılamaz.
     function isValidAccount(data) {
       return data.keys().hasOnly(
-            ['username', 'consentVersion', 'consentAt', 'sensitivities'])
+            ['username', 'consentVersion', 'consentAt', 'sensitivities',
+             'coins', 'owned', 'earnedDay', 'earnedScans'])
         && data.keys().hasAll(
             ['username', 'consentVersion', 'consentAt', 'sensitivities'])
         && data.username is string
         && data.username.size() >= 3 && data.username.size() <= 30
         && data.consentVersion is int
         && data.consentAt is timestamp
-        && data.sensitivities is list && data.sensitivities.size() <= 100;
+        && data.sensitivities is list && data.sensitivities.size() <= 100
+        && coins(data) is int && coins(data) >= 0
+        && owned(data) is list && owned(data).size() <= 200
+        && data.get('earnedDay', '2000-01-01') is string
+        && data.get('earnedDay', '2000-01-01').size() == 10
+        && data.get('earnedScans', []) is list
+        && data.get('earnedScans', []).size() <= 10;
+    }
+
+    function coins(data) { return data.get('coins', 0); }
+    function owned(data) { return data.get('owned', []); }
+
+    // Fiyatlar lib/models/shop_item.dart ile aynı olmalı.
+    function price(item) {
+      return item.matches('theme:[a-z_]+') ? 200
+        : item.matches('font:[a-z_]+') ? 100
+        : item.matches('voice:[a-z_]+') ? 300
+        : 1000000;
+    }
+
+    // Coin yalnız tarama başına 10 artar ya da satın alınanın fiyatı kadar düşer.
+    function isValidWalletChange(before, after) {
+      return (coins(after) == coins(before) && owned(after) == owned(before))
+        || (coins(after) == coins(before) + 10 && owned(after) == owned(before))
+        || (owned(after).size() == owned(before).size() + 1
+            && owned(after).hasAll(owned(before))
+            && coins(after) == coins(before)
+                 - price(owned(after)[owned(after).size() - 1]));
     }
 
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
-      allow create, update: if isOwner(uid) && isValidAccount(request.resource.data);
+      allow create: if isOwner(uid) && isValidAccount(request.resource.data)
+        && coins(request.resource.data) == 0 && owned(request.resource.data).size() == 0;
+      allow update: if isOwner(uid) && isValidAccount(request.resource.data)
+        && isValidWalletChange(resource.data, request.resource.data);
 
       // Hesap belgesi (yani açık rıza) yokken tarama yazılamaz.
       function hasAccount() {

@@ -97,6 +97,51 @@ class AppStrings {
   static const String saved = 'Kaydedildi';
   static const String checkPackage = 'Ambalajı kendiniz de kontrol edin';
 
+  // Coin ve market.
+  static const String tabMarket = 'Market';
+  static const String coinsLabel = 'Coin sayınız';
+  static String coinsEarned(int coins) => '+$coins coin kazandınız';
+  static String coinPrice(int coins) => '$coins coin';
+  static String coinsToday(int scans, int limit) =>
+      'Bugün $scans/$limit tarama coin kazandırdı';
+  static const String coinsHow =
+      'Sonuç veren her tarama 10 coin kazandırır. Aynı barkod günde bir kez '
+      'sayılır.';
+  static const String looksTitle = 'Temalar';
+  static const String looksRowHint = 'Uygulamanın görünüşünü seçin';
+  static const String looksNote =
+      'Her temanın açık ve koyu hâli vardır; Ana sayfadaki güneş/ay '
+      'anahtarı hepsinde çalışır.';
+  static const Map<String, String> lookNames = {
+    'okibi': 'Okibi moru',
+    'okyanus': 'Okyanus',
+    'gun_batimi': 'Gün batımı',
+    'gul': 'Gül',
+    'grafit': 'Grafit',
+  };
+  static const Map<String, String> lookAbouts = {
+    'okibi': 'Mor ışıklar, yuvarlak düğmeler',
+    'okyanus': 'Dalgalar ve deniz kabuğu düğme',
+    'gun_batimi': 'Batan güneş, yumuşak kareler',
+    'gul': 'Süzülen yapraklar, çiçek düğme',
+    'grafit': 'İnce ızgara, kesik köşeler',
+  };
+  static const String buy = 'Satın al';
+  static const String use = 'Kullan';
+  static const String inUse = 'Kullanılıyor';
+  static const String locked = 'Kilitli';
+  static const String seeInMarket = 'Markette gör';
+  static const String notEnoughTitle = 'Coin yetmiyor';
+  static String buyTitle(String name) => '$name alınsın mı?';
+  static String buyBody(int price, int left) =>
+      '$price coin harcanır, $left coininiz kalır. Geri alınamaz.';
+  static String coinsMissing(int coins) =>
+      '$coins coin daha gerekiyor. Ürün taradıkça kazanırsınız.';
+  static String bought(String name) => '$name alındı';
+  static String lockedTitle(String name) => '$name kilitli';
+  static String lockedBody(int price) =>
+      'Bu temayı marketten $price coine alabilirsiniz.';
+
   // Ana sayfadaki güneş/ay anahtarı.
   static const String lightTheme = 'Açık tema';
 

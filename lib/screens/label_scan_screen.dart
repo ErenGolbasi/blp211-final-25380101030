@@ -13,6 +13,7 @@ import '../services/profile_store.dart';
 import '../services/reading_merger.dart';
 import '../services/result_text.dart';
 import '../services/speech_script.dart';
+import '../services/wallet_store.dart';
 import '../widgets/night_background.dart';
 import 'result_screen.dart';
 
@@ -66,6 +67,10 @@ class _LabelScanScreenState extends State<LabelScanScreen> {
         speech: speechLines(result),
       );
       final recordId = await addToHistory(userId, record);
+      // Okunamayan etiket coin kazandırmaz.
+      final coins = result.unreadable
+          ? 0
+          : await earnCoins(userId);
       if (!mounted || !_isCurrent) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
@@ -73,6 +78,7 @@ class _LabelScanScreenState extends State<LabelScanScreen> {
             result: result,
             reasons: reasons,
             record: record.copyWith(id: recordId),
+            earnedCoins: coins,
           ),
         ),
       );

@@ -76,10 +76,9 @@ class ResultCard extends StatelessWidget {
             Container(
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: background,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: context.colors.border),
+                shape: context.shape.boxWith(context.colors.border),
               ),
               child: Text(line, style: TextStyle(color: context.colors.text)),
             ),

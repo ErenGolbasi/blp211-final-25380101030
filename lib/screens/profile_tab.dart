@@ -15,10 +15,14 @@ import '../services/profile_store.dart';
 import '../widgets/delete_account_dialog.dart';
 import 'auth_flow.dart';
 import 'privacy_screen.dart';
+import 'looks_screen.dart';
 import 'speech_screen.dart';
 
 class ProfileTab extends StatefulWidget {
-  const ProfileTab({super.key});
+  const ProfileTab({super.key, required this.onOpenMarket});
+
+  /// Kilitli bir temada "Markette gör" seçilince Market sekmesini açar.
+  final VoidCallback onOpenMarket;
 
   @override
   State<ProfileTab> createState() => _ProfileTabState();
@@ -219,6 +223,13 @@ class _ProfileTabState extends State<ProfileTab> {
     );
   }
 
+  Future<void> _openLooks() async {
+    final goToMarket = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(builder: (_) => const LooksScreen()));
+    if (goToMarket == true) widget.onOpenMarket();
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) {
@@ -239,6 +250,16 @@ class _ProfileTabState extends State<ProfileTab> {
                 for (final group in AppStrings.sensitivityGroups) _group(group),
                 _ownSection(),
                 const Divider(height: 32),
+                ListTile(
+                  leading: const Icon(Icons.palette_outlined),
+                  title: const Text(AppStrings.looksTitle),
+                  subtitle: Text(
+                    AppStrings.looksRowHint,
+                    style: TextStyle(color: context.colors.textSoft),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: _openLooks,
+                ),
                 ListTile(
                   leading: const Icon(Icons.volume_up_outlined),
                   title: const Text(AppStrings.speechTitle),

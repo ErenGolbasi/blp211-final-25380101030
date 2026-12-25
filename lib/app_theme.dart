@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'app_shape.dart';
+
 /// Uygulamanın renkleri: koyu ("Mor Gece") ve açık ("Canlı Bento") takım.
 ///
 /// Ekranlar renkleri `context.colors.text` gibi okur; tema değişince hepsi
@@ -27,13 +29,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.cautionFill,
     required this.danger,
     required this.dangerBg,
+    required this.scan,
     required this.lights,
   });
-
-  // Marka morları: iki temada da aynıdır (büyük düğme, logo).
-  static const Color purple = Color(0xFF390445); // kullanıcının koyu moru
-  static const Color violet = Color(0xFF7B2CBF);
-  static const Color orchid = Color(0xFF9D4EDD);
 
   final Brightness brightness;
 
@@ -56,6 +54,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color caution, cautionBg; // sarı: dikkat
   final Color cautionFill; // nokta ve çubuklar; yazıdan canlı olabilir
   final Color danger, dangerBg; // kırmızı: uygun değil
+
+  /// Büyük tarama düğmesinin geçişli rengi: parlak, orta, koyu.
+  final List<Color> scan;
 
   /// Zeminde dolaşan ışıkların renkleri (NightBackground).
   final List<Color> lights;
@@ -81,6 +82,7 @@ class AppColors extends ThemeExtension<AppColors> {
     cautionFill: Color(0xFFFFC857),
     danger: Color(0xFFFF8793),
     dangerBg: Color(0x29FF8793),
+    scan: _purpleScan,
     lights: [
       Color(0xD97B2CBF),
       Color(0x99C2378F),
@@ -110,6 +112,7 @@ class AppColors extends ThemeExtension<AppColors> {
     cautionFill: Color(0xFFD07A00),
     danger: Color(0xFFA81E2E),
     dangerBg: Color(0xFFFDE2E5),
+    scan: _purpleScan,
     lights: [
       Color(0x59D9BCF7),
       Color(0xD9F9DFF1),
@@ -117,6 +120,12 @@ class AppColors extends ThemeExtension<AppColors> {
       Color(0x59E3CCF8),
     ],
   );
+
+  static const _purpleScan = [
+    Color(0xFF9D4EDD),
+    Color(0xFF5A189A),
+    Color(0xFF390445),
+  ];
 
   @override
   AppColors copyWith() => this; // tek tek renk değiştirmeye gerek yok
@@ -147,6 +156,7 @@ class AppColors extends ThemeExtension<AppColors> {
       cautionFill: mix(cautionFill, other.cautionFill),
       danger: mix(danger, other.danger),
       dangerBg: mix(dangerBg, other.dangerBg),
+      scan: [for (var i = 0; i < scan.length; i++) mix(scan[i], other.scan[i])],
       lights: [
         for (var i = 0; i < lights.length; i++) mix(lights[i], other.lights[i]),
       ],
@@ -158,26 +168,30 @@ class AppColors extends ThemeExtension<AppColors> {
 extension AppColorsContext on BuildContext {
   AppColors get colors =>
       Theme.of(this).extension<AppColors>() ?? AppColors.night;
+
+  /// Geçerli temanın düğme, kutu ve arka plan biçimleri.
+  AppShape get shape =>
+      Theme.of(this).extension<AppShape>() ?? AppShape.classic;
 }
 
 /// Uygulamanın genel görünümü. main.dart'ta verilir; böylece her ekran bu
-/// ayarları kendiliğinden kullanır. İki tema yalnız renklerde ayrılır.
+/// ayarları kendiliğinden kullanır.
 class AppTheme {
   AppTheme._();
 
-  static ThemeData night() => _build(AppColors.night);
-  static ThemeData day() => _build(AppColors.day);
+  static ThemeData night() => build(AppColors.night, AppShape.classic);
+  static ThemeData day() => build(AppColors.day, AppShape.classic);
 
-  static ThemeData _build(AppColors colors) {
+  static ThemeData build(AppColors colors, AppShape shape) {
     final dark = colors.brightness == Brightness.dark;
     // Material 3, tek bir "tohum" renkten bütün renk ailesini üretir.
     // Ana rolleri kendi paletimizle eziyoruz.
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.violet,
+      seedColor: colors.scan[1],
       brightness: colors.brightness,
       primary: colors.accent,
       onPrimary: colors.onAccent,
-      primaryContainer: dark ? AppColors.violet : colors.accentSoft,
+      primaryContainer: dark ? colors.selected : colors.accentSoft,
       onPrimaryContainer: colors.text,
       surface: colors.background,
       onSurface: colors.text,
@@ -186,17 +200,16 @@ class AppTheme {
       error: colors.danger,
     );
 
-    const pill = StadiumBorder();
     const buttonText = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
     OutlineInputBorder inputBorder(Color color, [double width = 1]) =>
         OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(shape.inputRadius),
           borderSide: BorderSide(color: color, width: width),
         );
 
     return ThemeData(
       colorScheme: colorScheme,
-      extensions: [colors],
+      extensions: [colors, shape],
       // Ekranların zemini saydam: arkada NightBackground görünür.
       scaffoldBackgroundColor: Colors.transparent,
 
@@ -214,14 +227,14 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(54),
-          shape: pill,
+          shape: shape.button,
           textStyle: buttonText,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size.fromHeight(54),
-          shape: pill,
+          shape: shape.button,
           backgroundColor: colors.glass,
           foregroundColor: colors.text,
           side: BorderSide(color: colors.border),
@@ -240,19 +253,23 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: colors.bar,
         indicatorColor: colors.selected,
+        indicatorShape: shape.button,
         elevation: 0,
       ),
-      dialogTheme: DialogThemeData(backgroundColor: colors.card),
+      dialogTheme: DialogThemeData(
+        backgroundColor: colors.card,
+        shape: shape.box,
+      ),
       // Bildirim açık temada da koyu mor kalır, zeminden ayrılsın.
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: dark ? colors.card : AppColors.purple,
+        backgroundColor: dark ? colors.card : colors.scan[2],
         contentTextStyle: TextStyle(color: AppColors.night.text),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: colors.glass,
         selectedColor: colors.selected, // alt çubuktaki seçili renk
         side: BorderSide(color: colors.border),
-        shape: pill,
+        shape: shape.button,
       ),
     );
   }

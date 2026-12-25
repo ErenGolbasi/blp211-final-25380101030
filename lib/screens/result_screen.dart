@@ -12,6 +12,7 @@ import '../services/record_check.dart';
 import '../services/result_sharer.dart';
 import '../services/result_text.dart';
 import '../services/speech_script.dart';
+import '../widgets/coins.dart';
 import '../widgets/free_claims.dart';
 import '../widgets/haptics.dart';
 import '../widgets/night_background.dart';
@@ -29,6 +30,7 @@ class ResultScreen extends StatefulWidget {
     required this.reasons,
     this.footnotes = const [],
     this.record,
+    this.earnedCoins = 0,
   }) : fresh = true,
        stale = null;
 
@@ -44,7 +46,8 @@ class ResultScreen extends StatefulWidget {
       ),
       reasons = record.reasons,
       footnotes = record.footnotes,
-      fresh = false;
+      fresh = false,
+      earnedCoins = 0;
 
   final AnalysisResult result;
   final List<String> reasons;
@@ -54,6 +57,9 @@ class ResultScreen extends StatefulWidget {
 
   /// Geçmişteki kayıt; numarası yoksa kaydedilememiştir, düzenlenemez.
   final ScanRecord? record;
+
+  /// Bu taramanın kazandırdığı coin; 0 ise yazı çıkmaz.
+  final int earnedCoins;
 
   /// Taramadan yeni mi çıktı? (geçmişten açılmadı)
   final bool fresh;
@@ -201,6 +207,7 @@ class _ResultScreenState extends State<ResultScreen> {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (widget.earnedCoins > 0) CoinsEarned(coins: widget.earnedCoins),
             if (record != null) ...[
               _nameRow(record),
               const SizedBox(height: 8),
@@ -258,10 +265,9 @@ class _StaleNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: context.colors.cautionBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: context.colors.caution),
+        shape: context.shape.boxWith(context.colors.caution),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

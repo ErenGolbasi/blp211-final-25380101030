@@ -1,17 +1,21 @@
-// users/{uid} belgesi: kullanıcı adı, açık rıza ve hassasiyet seçimleri.
+// users/{uid} belgesi: kullanıcı adı, açık rıza, hassasiyet seçimleri ve
+// coin cüzdanı.
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/sensitivity.dart';
+import '../models/shop_item.dart';
+import '../models/wallet.dart';
 import 'account_store.dart';
 import 'profile_store.dart';
+import 'wallet_store.dart';
 
-class FirestoreAccountStore implements AccountStore, ProfileStore {
+class FirestoreAccountStore implements AccountStore, ProfileStore, WalletStore {
   FirestoreAccountStore._();
 
-  // İki arayüz aynı belgeyi kullanır; tek nesne, tek dinleyici.
+  // Üç arayüz aynı belgeyi kullanır; tek nesne, tek dinleyici.
   static final FirestoreAccountStore instance = FirestoreAccountStore._();
 
   static const _timeout = Duration(seconds: 15);
@@ -20,6 +24,7 @@ class FirestoreAccountStore implements AccountStore, ProfileStore {
   StreamSubscription<void>? _subscription;
   Completer<void> _ready = Completer();
   Map<String, dynamic>? _data; // belgenin son hali; belge yoksa null
+  final ValueNotifier<int> _changes = ValueNotifier(0); // her haberde artar
 
   DocumentReference<Map<String, dynamic>> _doc(String userId) =>
       FirebaseFirestore.instance.collection('users').doc(userId);
@@ -44,6 +49,7 @@ class FirestoreAccountStore implements AccountStore, ProfileStore {
     if (!snapshot.exists && snapshot.metadata.isFromCache) return;
     _data = snapshot.data();
     if (!_ready.isCompleted) _ready.complete();
+    _changes.value++;
   }
 
   void _onError(Object error) {
@@ -100,14 +106,60 @@ class FirestoreAccountStore implements AccountStore, ProfileStore {
   }
 
   @override
-  Future<void> save(String userId, Set<String> sensitivityIds) async {
-    // Beklenmez: telefondaki kopya hemen değişir, sunucuya internet gelince gider.
+  Future<void> save(String userId, Set<String> sensitivityIds) async =>
+      _update(userId, {'sensitivities': sensitivityIds.toList()..sort()});
+
+  // Beklenmez: telefondaki kopya hemen değişir, sunucuya internet gelince gider.
+  void _update(String userId, Map<String, Object> fields) {
     unawaited(
-      _doc(userId)
-          .update({'sensitivities': sensitivityIds.toList()..sort()})
-          .catchError((Object e) {
-            if (kDebugMode) debugPrint('Profil eşitlenemedi: $e');
-          }),
+      _doc(userId).update(fields).catchError((Object e) {
+        if (kDebugMode) debugPrint('Hesap eşitlenemedi: $e');
+      }),
     );
+  }
+
+  @override
+  Listenable get walletChanges => _changes;
+
+  @override
+  Future<Wallet> loadWallet(String userId) async {
+    final data = await _read(userId);
+    if (data == null) throw StateError('Hesap belgesi yok');
+    // SPEC 1.22 öncesi hesaplarda bu alanlar yoktur.
+    List<String> texts(String key) =>
+        ((data[key] as List?) ?? const []).cast<String>();
+    return Wallet(
+      coins: data['coins'] as int? ?? 0,
+      owned: texts('owned').toSet(),
+      earnedDay: data['earnedDay'] as String?,
+      earnedScans: texts('earnedScans'),
+    );
+  }
+
+  // increment ve arrayUnion: iki telefon aynı anda yazsa da coin kaybolmaz.
+  @override
+  Future<int> earn(
+    String userId, {
+    required DateTime now,
+    String? barcode,
+  }) async {
+    final next = (await loadWallet(userId)).earn(now: now, barcode: barcode);
+    if (next == null) return 0;
+    _update(userId, {
+      'coins': FieldValue.increment(coinsPerScan),
+      'earnedDay': next.earnedDay!,
+      'earnedScans': next.earnedScans,
+    });
+    return coinsPerScan;
+  }
+
+  @override
+  Future<bool> buy(String userId, ShopItem item) async {
+    if ((await loadWallet(userId)).buy(item) == null) return false;
+    _update(userId, {
+      'coins': FieldValue.increment(-item.price),
+      'owned': FieldValue.arrayUnion([item.id]),
+    });
+    return true;
   }
 }

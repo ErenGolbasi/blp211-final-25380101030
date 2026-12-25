@@ -26,6 +26,8 @@ const List<PrivacySection> privacyNotice = [
         '• Kendi yazdığınız yasaklı maddeler\n'
         '• Tarama geçmişiniz: tarih, ürün adı, barkod, sonuç ve nedenleri, '
         'tarama anındaki hassasiyetleriniz, güvenli ürün işaretiniz\n'
+        '• Coin sayınız, marketten aldıklarınız ve o gün coin kazandıran '
+        'barkodlar\n'
         '• Geçmişten sildiğiniz kayıtlar: listede görünmez, hesabınız '
         'silinene kadar hesabınızda saklanır\n'
         '• Açık rızanızın zamanı\n'

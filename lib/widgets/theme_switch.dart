@@ -39,10 +39,11 @@ class ThemeSwitch extends StatelessWidget {
               width: 68,
               height: 34,
               padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: colors.glass,
-                borderRadius: BorderRadius.circular(17),
-                border: Border.all(color: colors.border),
+                shape: context.shape.button.copyWith(
+                  side: BorderSide(color: colors.border),
+                ),
               ),
               child: Stack(
                 alignment: Alignment.center,
@@ -57,9 +58,9 @@ class ThemeSwitch extends StatelessWidget {
                     child: Container(
                       width: 30,
                       height: 26,
-                      decoration: BoxDecoration(
+                      decoration: ShapeDecoration(
                         color: colors.accent,
-                        borderRadius: BorderRadius.circular(13),
+                        shape: context.shape.button,
                       ),
                     ),
                   ),

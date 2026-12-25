@@ -1,14 +1,18 @@
-// Giriş sonrası ana kabuk: üstte başlık ve Çıkış, altta dört sekmeli gezinme çubuğu.
+// Giriş sonrası ana kabuk: üstte başlık ve Çıkış, altta beş sekmeli gezinme çubuğu.
 
 import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
 import '../services/auth_service.dart';
+import '../services/theme_settings.dart';
+import '../services/wallet_store.dart';
+import '../widgets/coins.dart';
 import '../widgets/night_background.dart';
 import '../widgets/theme_switch.dart';
 import 'history_tab.dart';
 import 'home_tab.dart';
 import 'login_screen.dart';
+import 'market_tab.dart';
 import 'profile_tab.dart';
 import 'stats_tab.dart';
 
@@ -25,10 +29,33 @@ class _MainShellState extends State<MainShell> {
   static const _titles = [
     AppStrings.tabHome,
     AppStrings.tabHistory,
+    AppStrings.tabMarket,
     AppStrings.tabStats,
     AppStrings.tabProfile,
   ];
-  static const _statsIndex = 2;
+  static const _marketIndex = 2;
+  static const _statsIndex = 3;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkLook();
+  }
+
+  // Telefonda seçili tema başka hesabınsa ücretsiz temaya dönülür.
+  Future<void> _checkLook() async {
+    final userId = AuthService.instance.currentUser?.id;
+    if (userId == null) return;
+    try {
+      await ThemeSettings.keepOwned(
+        await WalletStore.instance.loadWallet(userId),
+      );
+    } catch (_) {
+      // Cüzdan okunamadı: seçili tema kalır.
+    }
+  }
+
+  void _openMarket() => setState(() => _index = _marketIndex);
 
   void _logout() {
     AuthService.instance.logout();
@@ -51,11 +78,13 @@ class _MainShellState extends State<MainShell> {
           ),
           title: Text(_titles[_index]),
           actions: [
-            if (_index == 0)
+            if (_index == 0) ...[
+              CoinBadge(onTap: _openMarket),
               const Padding(
-                padding: EdgeInsets.only(right: 12),
+                padding: EdgeInsets.only(left: 4, right: 12),
                 child: ThemeSwitch(),
               ),
+            ],
           ],
         ),
         // IndexedStack bütün sekmeleri canlı tutar; Profil işaretleri kaybolmaz.
@@ -68,8 +97,9 @@ class _MainShellState extends State<MainShell> {
               onOpenStats: () => setState(() => _index = _statsIndex),
             ),
             HistoryTab(active: _index == 1),
+            const MarketTab(),
             StatsTab(active: _index == _statsIndex),
-            const ProfileTab(),
+            ProfileTab(onOpenMarket: _openMarket),
           ],
         ),
         bottomNavigationBar: NavigationBar(
@@ -83,6 +113,10 @@ class _MainShellState extends State<MainShell> {
             NavigationDestination(
               icon: Icon(Icons.history),
               label: AppStrings.tabHistory,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.storefront_outlined),
+              label: AppStrings.tabMarket,
             ),
             NavigationDestination(
               icon: Icon(Icons.bar_chart_rounded),

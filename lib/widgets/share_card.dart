@@ -44,7 +44,7 @@ class ShareCard extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.purple, AppColors.night.background],
+            colors: [AppColors.night.scan.last, AppColors.night.background],
           ),
         ),
         child: Column(

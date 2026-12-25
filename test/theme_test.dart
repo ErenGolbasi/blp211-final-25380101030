@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:okibi/app_looks.dart';
 import 'package:okibi/app_strings.dart';
 import 'package:okibi/app_theme.dart';
 import 'package:okibi/main.dart';
@@ -31,6 +32,12 @@ class _BrokenStore implements ThemeStore {
 
   @override
   Future<void> saveLight(bool light) async => throw StateError('yazılamadı');
+
+  @override
+  Future<String?> loadLook() async => throw StateError('okunamadı');
+
+  @override
+  Future<void> saveLook(String name) async => throw StateError('yazılamadı');
 }
 
 void main() {
@@ -42,8 +49,10 @@ void main() {
 
   group('yazılar okunur', () {
     for (final (name, c) in [
-      ('koyu', AppColors.night),
-      ('açık', AppColors.day),
+      for (final look in appLooks) ...[
+        ('${look.name} koyu', look.night),
+        ('${look.name} açık', look.day),
+      ],
     ]) {
       Color over(Color top) => Color.alphaBlend(top, c.background);
 
@@ -96,7 +105,7 @@ void main() {
           // Koyu temada renkli yazılar ışığın ortasına gelince iri puntodadır.
           for (final ink in [
             c.text,
-            if (c == AppColors.day) ...[
+            if (c.brightness == Brightness.light) ...[
               c.textSoft,
               c.accent,
               c.safe,

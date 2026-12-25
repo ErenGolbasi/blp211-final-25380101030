@@ -34,6 +34,21 @@ const account = (changes = {}) => ({
   sensitivities: { arrayValue: { values: [{ stringValue: 'gluten' }] } },
   ...changes,
 });
+const wallet = (coins, owned = [], scans = 1) =>
+  account({
+    coins: { integerValue: `${coins}` },
+    owned: { arrayValue: { values: owned.map((id) => ({ stringValue: id })) } },
+    earnedDay: { stringValue: '2026-12-25' },
+    earnedScans: {
+      arrayValue: { values: Array.from({ length: scans }, () => ({ stringValue: 'label' })) },
+    },
+  });
+// Adım adım 10'ar coin biriktirir.
+const save = (from, to, owned) =>
+  Array.from({ length: (to - from) / 10 }, (_, i) => [
+    `coin ${from + 10 * (i + 1)} olur`, true,
+    ['PATCH', 'users/ayse', ayse, wallet(from + 10 * (i + 1), owned)],
+  ]);
 const scan = { status: { stringValue: 'safe' } };
 
 const ayse = token('ayse');
@@ -48,6 +63,7 @@ const steps = [
   ['başkasının hesabı açılamaz', false, ['PATCH', 'users/ayse', mehmet, account()]],
   ['kısa kullanıcı adı reddedilir', false, ['PATCH', 'users/ayse', ayse, account({ username: { stringValue: 'ab' } })]],
   ['fazladan alan reddedilir', false, ['PATCH', 'users/ayse', ayse, account({ phone: { stringValue: '1' } })]],
+  ['coinli hesap açılamaz', false, ['PATCH', 'users/ayse', ayse, wallet(10)]],
   ['kendi hesabını açar', true, ['PATCH', 'users/ayse', ayse, account()]],
   ['kendi hesabını okur', true, ['GET', 'users/ayse', ayse]],
   ['başkası hesabı okuyamaz', false, ['GET', 'users/ayse', mehmet]],
@@ -60,6 +76,23 @@ const steps = [
   ['başkası silinenleri okuyamaz', false, ['GET', 'users/ayse/deleted_scans', mehmet]],
   ['kullanıcılar listelenemez', false, ['GET', 'users', ayse]],
   ['başka bölüm kapalıdır', false, ['PATCH', 'other/1', ayse, scan]],
+  ['birden 1000 coin yazılamaz', false, ['PATCH', 'users/ayse', ayse, wallet(1000)]],
+  ...save(0, 200),
+  ['başkası coin yazamaz', false, ['PATCH', 'users/ayse', mehmet, wallet(210)]],
+  ['günde 11 tarama kazandırmaz', false, ['PATCH', 'users/ayse', ayse, wallet(210, [], 11)]],
+  ['bedava tema alınamaz', false, ['PATCH', 'users/ayse', ayse, wallet(200, ['theme:okyanus'])]],
+  ['ucuza tema alınamaz', false, ['PATCH', 'users/ayse', ayse, wallet(100, ['theme:okyanus'])]],
+  ['bilinmeyen ürün alınamaz', false, ['PATCH', 'users/ayse', ayse, wallet(0, ['araba:kirmizi'])]],
+  ['iki tema birden alınamaz', false, ['PATCH', 'users/ayse', ayse, wallet(0, ['theme:okyanus', 'theme:gul'])]],
+  ['fiyatıyla tema alır', true, ['PATCH', 'users/ayse', ayse, wallet(0, ['theme:okyanus'])]],
+  ['coin yetmeden alınamaz', false, ['PATCH', 'users/ayse', ayse, wallet(-200, ['theme:okyanus', 'theme:gul'])]],
+  ['alınan tema geri verilemez', false, ['PATCH', 'users/ayse', ayse, wallet(200)]],
+  ['cüzdan varken hassasiyet değişir', true, ['PATCH', 'users/ayse', ayse, { ...wallet(0, ['theme:okyanus']), sensitivities: { arrayValue: { values: [] } } }]],
+  ...save(0, 100, ['theme:okyanus']),
+  ['fiyatıyla yazı tipi alır', true, ['PATCH', 'users/ayse', ayse, wallet(0, ['theme:okyanus', 'font:nunito'])]],
+  ...save(0, 300, ['theme:okyanus', 'font:nunito']),
+  ['ses 200 coine alınamaz', false, ['PATCH', 'users/ayse', ayse, wallet(100, ['theme:okyanus', 'font:nunito', 'voice:en_emma'])]],
+  ['fiyatıyla ses alır', true, ['PATCH', 'users/ayse', ayse, wallet(0, ['theme:okyanus', 'font:nunito', 'voice:en_emma'])]],
   ['kendi taramasını siler', true, ['DELETE', 'users/ayse/scans/1', ayse]],
   ['kendi hesabını siler', true, ['DELETE', 'users/ayse', ayse]],
 ];

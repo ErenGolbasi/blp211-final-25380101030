@@ -16,6 +16,7 @@ import 'package:okibi/services/dictionary_loader.dart';
 import 'package:okibi/services/history_store.dart';
 import 'package:okibi/services/label_reader.dart';
 import 'package:okibi/services/profile_store.dart';
+import 'package:okibi/services/wallet_store.dart';
 
 import 'helpers.dart';
 
@@ -129,6 +130,23 @@ void main() {
     );
     expect(find.text(AppStrings.resultDanger), findsOneWidget);
     expect(find.text('Buğday unu: gluten içerir.'), findsOneWidget);
+  });
+
+  testWidgets('etiket 10 coin kazandırır, okunamayan kazandırmaz', (
+    tester,
+  ) async {
+    final id = AuthService.instance.currentUser!.id;
+    Future<int> coins() async =>
+        (await WalletStore.instance.loadWallet(id)).coins;
+    WalletStore.instance = InMemoryWalletStore();
+    await scan(tester, FakeLabelReader(text: 'İçindekiler: su'));
+    expect(await coins(), 0);
+    await tester.pumpWidget(const SizedBox());
+    await scan(
+      tester,
+      FakeLabelReader(text: 'İçindekiler: buğday unu, şeker, tuz.'),
+    );
+    expect(await coins(), 10);
   });
 
   testWidgets('sonuç geçmişe bir kez kaydedilir', (tester) async {

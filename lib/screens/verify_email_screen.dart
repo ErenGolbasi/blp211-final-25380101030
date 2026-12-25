@@ -109,10 +109,9 @@ class _SpamNotice extends StatelessWidget {
     final texts = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: context.colors.cautionBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: context.colors.caution),
+        shape: context.shape.boxWith(context.colors.caution),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -25,6 +25,7 @@ import 'package:okibi/services/label_reader.dart';
 import 'package:okibi/services/off_client.dart';
 import 'package:okibi/services/profile_store.dart';
 import 'package:okibi/services/translator.dart';
+import 'package:okibi/services/wallet_store.dart';
 
 import 'helpers.dart';
 
@@ -208,6 +209,32 @@ void main() {
     expect(record.speech, contains('found.gluten')); // Sesli okuma
     expect(record.reasons, ['Buğday unu: gluten içerir.']);
     expect(record.footnotes, [AppStrings.offSource, AppStrings.offVolunteers]);
+  });
+
+  testWidgets('barkod 10 coin kazandırır, aynı gün ikincisi kazandırmaz', (
+    tester,
+  ) async {
+    final id = AuthService.instance.currentUser!.id;
+    Future<int> coins() async =>
+        (await WalletStore.instance.loadWallet(id)).coins;
+    WalletStore.instance = InMemoryWalletStore();
+    await scan(tester);
+    expect(find.text(AppStrings.coinsEarned(10)), findsOneWidget);
+    expect(await coins(), 10);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.scanBarcode));
+    await tester.pumpAndSettle();
+    expect(find.byType(ResultScreen), findsOneWidget);
+    expect(find.text(AppStrings.coinsEarned(10)), findsNothing);
+    expect(await coins(), 10);
+  });
+
+  testWidgets('coin eklenemezse sonuç yine gösterilir', (tester) async {
+    WalletStore.instance = InMemoryWalletStore()..fail = true;
+    await scan(tester);
+    expect(find.text(AppStrings.resultDanger), findsOneWidget);
+    expect(find.text(AppStrings.coinsEarned(10)), findsNothing);
   });
 
   testWidgets('adı olan barkod ürününde ad sorulmaz', (tester) async {

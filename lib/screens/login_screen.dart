@@ -62,15 +62,18 @@ class _LoginScreenState extends State<LoginScreen> with AuthActions {
                 width: 96,
                 height: 96,
                 margin: const EdgeInsets.only(bottom: 24),
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
+                decoration: ShapeDecoration(
+                  shape: context.shape.scan,
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [AppColors.orchid, AppColors.purple],
+                    colors: [
+                      context.colors.scan.first,
+                      context.colors.scan.last,
+                    ],
                   ),
-                  boxShadow: [
-                    BoxShadow(color: AppColors.violet, blurRadius: 36),
+                  shadows: [
+                    BoxShadow(color: context.colors.scan[1], blurRadius: 36),
                   ],
                 ),
                 child: const Icon(
