@@ -151,6 +151,7 @@ Market sesleri: Ada, Kaan, Emma, George, Lena ve Jonas ücretsizdir. Robot ve Pe
 - Barkodda yeşil yalnızca Türkçe ya da İngilizce metin doğrulandıysa ve bütün kontroller temizse verilir. Çeviri yapılamazsa (60 saniye dolarsa da), metin yalnız başka bir dildeyse ya da hiç metin yoksa sonuç en fazla sarı olur ve nedeni yazılır. Ne metin ne alerjen etiketi varsa ürün bulunamadı sayılır.
 - Barkodda Türkçe ya da İngilizce metinde sık içindekiler kelimelerinden (şeker, tuz, su, sugar, salt gibi) hiçbiri geçmiyorsa metin doğrulanmamış sayılır, sonuç yeşil olmaz ve nedeni yazılır.
 - Open Food Facts'te tanınmayan bir alerjen ya da "içerebilir" etiketi varsa sonuç yeşil olmaz ve nedeni yazılır.
+- Barkodla gelen ürün adında sıra: Türkçe ad, İngilizce ad, kaydın genel adı. Latin harfleriyle yazılmamış ad (örn. Bulgarca "Ети Карам") kullanılmaz; okunabilir ad yoksa ürün adı kullanıcıya sorulur.
 - Barkod sonucunda "Kaynak: Open Food Facts" ve "Bu bilgileri gönüllüler girer." yazılır; çeviri kullanıldıysa Google çevirisi atfı da gösterilir.
 
 ## 7. Kabul ölçütleri
@@ -222,3 +223,4 @@ Market sesleri: Ada, Kaan, Emma, George, Lena ve Jonas ücretsizdir. Robot ve Pe
 | 1.24 | 25.12.2026 | Nunito ve Comfortaa çıktı; Tombul, Daktilo, Piksel ve Uzay eklendi, adlar Türkçe | Kullanıcı birbirine çok benzemeyen, farklı tarzda yazı tipleri istedi |
 | 1.25 | 25.12.2026 | Üç dilde Robot ve Peri sesleri markette; mevcut altı ses ücretsiz kaldı | Kullanıcı insan seslerinin açık kalmasını, eğlenceli seslerin coinle alınmasını istedi |
 | 1.26 | 25.12.2026 | On iki ses de yeniden tasarlandı: daha karakteristik insan sesleri, gerçek Robot ve Peri karakterleri | Kullanıcı eski sesleri vasat, efektli Robot ve Peri'yi kötü buldu; yenilerini dinleyip seçti |
+| 1.27 | 26.12.2026 | Barkodlu üründe önce Türkçe ad alınır; Kiril gibi başka alfabeyle yazılmış ad kaydedilmez | Eti Karam geçmişe Bulgarca adıyla ("Ети Карам") kaydedildi |

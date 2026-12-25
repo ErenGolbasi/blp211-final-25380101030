@@ -93,6 +93,68 @@ void main() {
     });
   });
 
+  group('ürün adı', () {
+    Future<String?> nameOf(Map<String, dynamic> product) async =>
+        (await clientFor(product).fetch(barcode))!.name;
+
+    test('Bulgarca kayıtta Türkçe ad gösterilir (Eti Karam)', () async {
+      // Gerçek kayıt: 8690526095417
+      expect(
+        await nameOf({
+          'lang': 'bg',
+          'product_name': 'Ети Карам',
+          'product_name_tr': 'Eti Karam Gurme Bitter Çikolatalı Gofret 50 G',
+          'product_name_en': 'Eti Karam Gourmet Dark-Chocolate Wafer 50 g',
+        }),
+        'Eti Karam Gurme Bitter Çikolatalı Gofret 50 G',
+      );
+    });
+
+    test('Türkçe ad yoksa İngilizce ad gösterilir', () async {
+      expect(
+        await nameOf({
+          'lang': 'bg',
+          'product_name': 'Pop kek лимон',
+          'product_name_tr': ' ',
+          'product_name_en': 'pop kek eti',
+        }),
+        'pop kek eti',
+      );
+    });
+
+    test('Türkçe kaydın genel adı İngilizce addan önce gelir', () async {
+      expect(
+        await nameOf({
+          'lang': 'tr',
+          'product_name': 'Burçak',
+          'product_name_en': 'Biscuit',
+        }),
+        'Burçak',
+      );
+    });
+
+    test('Latin harfli başka dil adı kalır', () async {
+      expect(
+        await nameOf({'lang': 'fr', 'product_name': 'Crème brûlée %54'}),
+        'Crème brûlée %54',
+      );
+    });
+
+    test('okunabilir ad yoksa null olur, uygulama adı sorar', () async {
+      for (final name in ['КЕКС ЕТИ', 'Попкейк Mini', 'شوكولاتة', '巧克力']) {
+        expect(
+          await nameOf({
+            'lang': 'en',
+            'product_name': name,
+            'product_name_en': name,
+          }),
+          isNull,
+          reason: name,
+        );
+      }
+    });
+  });
+
   group('sonuç alınamayan durumlar', () {
     Future<Object?> fetchWith(MockClientHandler handler) =>
         OffClient(client: MockClient(handler)).fetch(barcode);
@@ -178,7 +240,8 @@ void main() {
       expect(sent.url.path, '/api/v2/product/$barcode.json');
       expect(
         sent.url.queryParameters['fields'],
-        'product_name,lang,ingredients_text,ingredients_text_tr,'
+        'product_name,product_name_tr,product_name_en,lang,'
+        'ingredients_text,ingredients_text_tr,'
         'ingredients_text_en,allergens_tags,traces_tags',
       );
       // OFF_CONTACT verilmeden derlenince iletişim bilgisi eklenmez.

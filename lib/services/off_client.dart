@@ -36,7 +36,8 @@ class OffClient {
 
     final url = Uri.parse(
       'https://world.openfoodfacts.org/api/v2/product/$barcode.json'
-      '?fields=product_name,lang,ingredients_text,ingredients_text_tr,'
+      '?fields=product_name,product_name_tr,product_name_en,lang,'
+      'ingredients_text,ingredients_text_tr,'
       'ingredients_text_en,allergens_tags,traces_tags',
     );
 

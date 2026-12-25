@@ -11,7 +11,7 @@ class OffProduct {
     required this.traceTags,
   });
 
-  /// Ürün adı; yoksa null.
+  /// Ürün adı; yoksa ya da Latin harfleriyle yazılmamışsa null.
   final String? name;
 
   /// Türkçe içindekiler metni; yoksa null.
@@ -41,7 +41,7 @@ class OffProduct {
         (language == 'en' ? generalText : null);
 
     return OffProduct._(
-      name: _text(product['product_name']),
+      name: _readableName(product),
       turkishText: turkish,
       englishText: english,
       hasOtherLanguageOnly:
@@ -50,6 +50,30 @@ class OffProduct {
       traceTags: _tags(product['traces_tags']),
     );
   }
+
+  // Genel ad, kaydı açan gönüllünün dilindedir (ör. Bulgarca "Ети Карам").
+  // Bu yüzden önce Türkçe, sonra İngilizce ada, en son genel ada bakılır.
+  static String? _readableName(Map<String, dynamic> product) {
+    final general = _text(product['product_name']);
+    final names = [
+      _text(product['product_name_tr']),
+      if (product['lang'] == 'tr') general,
+      _text(product['product_name_en']),
+      general,
+    ];
+    for (final name in names) {
+      if (name != null && !_otherAlphabet.hasMatch(name)) return name;
+    }
+    // Okunabilir ad yok: uygulama kullanıcıya "Ürünün adı ne?" diye sorar.
+    return null;
+  }
+
+  // Latin alfabesinde olmayan bir harf (Kiril, Arap, Yunan, Çin...).
+  // Rakam ve işaretler harf sayılmaz.
+  static final _otherAlphabet = RegExp(
+    r'(?!\p{Script=Latin})\p{L}',
+    unicode: true,
+  );
 
   // Yazı değilse ya da yalnız boşluksa null döner.
   static String? _text(Object? value) {
