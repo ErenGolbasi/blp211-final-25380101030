@@ -58,3 +58,11 @@ key.properties
 /firebase.auth.json
 *-debug.log
 __pycache__/
+
+# Gizli bilgiler ve derleme çıktısı (Teslim Kılavuzu)
+.env
+.env.*
+*.key
+*.pem
+*.p12
+build/

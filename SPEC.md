@@ -1,4 +1,4 @@
-# SPEC.md – Final Projesi Spesifikasyonu
+# SPEC.md – Final Projesi Spesifikasyonu (v1.31)
 
 BLP211 Mobil Programlama · Final Projesi
 
@@ -6,8 +6,8 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.26 |
-| Tarih | 23.12.2026 |
+| Sürüm | 1.31 |
+| Tarih | 26.12.2026 |
 
 ## 1. Uygulamanın özeti
 
@@ -25,7 +25,18 @@ Okibi, paketli gıdaların içindekiler listesini kendi alerji ve diyet hassasiy
 
 ### 2.2 Vakit kalırsa
 
-- Sonuç açıklamasının sesli okunması (1.18'de eklendi)
+v1.0'da "vakit kalırsa" diye yazılan üç özelliğin hepsi yapıldı:
+
+- Kayıtlı fotoğrafı galeriden seçerek tarama: yapıldı (1.17, K13)
+- Sonuç açıklamasının sesli okunması: yapıldı (1.18, K14)
+- Hesap ve geçmişin buluta yedeklenmesi: yapıldı (1.12, K7); veriler Firebase'de hesaba bağlı durur
+
+v1.0'da olmayıp sonradan eklenenler (nedenleri 9. bölümde):
+
+- Hesap silme (K8), Güvenli ürünlerim ve geçmişte arama (K9), Kendi yasaklı maddelerim (K10)
+- İstatistik (K12), sonucu resimli kart olarak paylaşma (K15), açık ve koyu tema (K16)
+- Coin ve Market: temalar, yazı tipleri ve sesler (K17–K20)
+- Yeni hesapta kurulumlu tanıtım (K21), Google ile giriş (K22)
 
 ### 2.3 Kapsam dışı
 
@@ -161,7 +172,7 @@ Market sesleri: Ada, Kaan, Emma, George, Lena ve Jonas ücretsizdir. Robot ve Pe
 
 | No | Özellik | Adım | Beklenen sonuç |
 
-| K1 | Hesap | "Hesap oluştur"da bir e-posta ve "Test1234" şifresiyle hesap aç, gelen bağlantıya dokun, "Doğruladım"a bas, kullanıcı adını yazıp onay ver, tanıtımı geç; çıkış yapıp önce yanlış, sonra doğru şifreyle gir; ayrıca "Google ile devam et"i dene | Yanlış şifrede hata uyarısı çıkar; doğrusunda ve Google ile Ana sayfa açılır |
+| K1 | Hesap | "Hesap oluştur"da bir e-posta ve "Test1234" şifresiyle hesap aç, gelen bağlantıya dokun, "Doğruladım"a bas, kullanıcı adını yazıp onay ver, tanıtımı geç; çıkış yapıp önce yanlış, sonra doğru şifreyle gir | Yanlış şifrede hata uyarısı çıkar; doğrusunda Ana sayfa açılır |
 | K2 | Profil | Profil'de "Gluten" ve "Vegan"ı işaretle, "Kaydet"e dokun; uygulamayı tamamen kapat, aç (oturum hatırlanır, şifre sorulmaz), Profil'e gir | İki seçenek de işaretli durur |
 | K3 | Etiket tarama | "Etiket tara"ya dokun; içindekilerinde "buğday unu" yazan bir ürünün etiketini çek | Sonuç kırmızı olur; "buğday unu" ve gluten nedeni görünür |
 | K4 | Barkod | "Barkod okut"a dokun; Open Food Facts'te kayıtlı bir ürünün barkodunu (örn. 8690504158912) okut | Ürünün içindekileri değerlendirilir ve sonuç rengi görünür |
@@ -182,6 +193,9 @@ Market sesleri: Ada, Kaan, Emma, George, Lena ve Jonas ücretsizdir. Robot ve Pe
 | K19 | Yazı tipleri | Profil > "Yazı tipleri"nde Atkinson'a dokun; Market'ten 100 coine Daktilo'yu al ve kullan; Ana sayfa, Geçmiş ve bir Sonuç sayfasına bak; uygulamayı kapatıp aç | Yazılar bütün ekranlarda değişir, taşma ya da eksik harf (ğ, ş, İ, ı) olmaz; seçim hatırlanır; alınmamış yazı tipi kilitlidir |
 | K20 | Market sesleri | Profil > "Sesli okuma"da Robot'a dokun; Market'te Robot (Türkçe) portresine dokunup dinle, 300 coine al ve kullan; bir sonuçta "Sesli oku"ya dokun | Alınmadan önce kilitlidir ama Market'te dinlenir; alınınca sonucu Robot okur, portresi konuşur; öteki dildeki Robot kilitli kalır |
 | K21 | Tanıtım | Yeni bir hesap aç; tanıtımda "Gluten"i seçip sonuna kadar git; Profil'e bak; çıkış yapıp aynı hesapla yeniden gir; Profil'den "Tanıtımı yeniden izle"ye dokun | Ana sayfada ve Profil'de Gluten seçilidir; yeniden girişte tanıtım açılmaz; Profil'den açılınca Gluten seçili gelir |
+| K22 | Google ile giriş | Geliştiricinin imzasıyla derlenmiş sürümde "Google ile devam et"e dokunup bir hesap seç; ilk girişte kullanıcı adını yazıp onay ver | Ana sayfa açılır. Başka bir bilgisayarda derlenen sürümde Google imzayı tanımadığı için giriş tamamlanmaz; e-posta ile giriş (K1) her sürümde çalışır |
+
+Emülatörde deneme: K3 ve K13 için `docs/ornekler/ornek_etiket.png` galeriden seçilebilir; K4 için `docs/ornekler/ornek_barkod.png` ekrandan ya da çıktıdan kameraya gösterilebilir.
 
 ## 8. Açık sorular ve varsayımlar
 
@@ -231,3 +245,4 @@ Market sesleri: Ada, Kaan, Emma, George, Lena ve Jonas ücretsizdir. Robot ve Pe
 | 1.28 | 26.12.2026 | Bozuk Open Food Facts kayıtları düzeltilerek okunur; besin değerleri tablosu, Azerbaycanca metin ve karışık dilli kısa metin yeşil sonuç vermez; Türkçe alerjen etiketleri tanınır | Bulgarca ad sorunundan sonra gerçek Türkiye kayıtları tarandı; benzer hatalar ve yanlış yeşiller bulundu |
 | 1.29 | 26.12.2026 | Hesap tamamlanınca dört sayfalık tanıtım açılır ve hassasiyetler orada seçilir; Profil'e "Tanıtımı yeniden izle" eklendi | Yeni kullanıcı hassasiyet seçmeden tarama yapabiliyordu; kullanıcı kurulumlu tanıtımı seçti |
 | 1.30 | 26.12.2026 | Uygulamanın telefondaki adı "Okibi" oldu; ikon açık zeminde mor "O" ve yeşil yaprak | Telefonda Flutter'ın hazır logosu ve küçük harfli "okibi" görünüyordu; kullanıcı ikonu on seçenek arasından seçti |
+| 1.31 | 26.12.2026 | Teslim sürümü: Google ile giriş K1'den ayrılıp K22 oldu; "Vakit kalırsa" listesi v1.0 ile karşılaştırılıp güncellendi; örnek etiket ve barkod eklendi | Google girişi yalnız kayıtlı imzayla çalışır, bu koşul K1'de yazmıyordu; teslim kılavuzuna göre son hâl |
