@@ -1,4 +1,4 @@
-# SPEC.md – Final Projesi Spesifikasyonu (v1.31)
+# SPEC.md – Final Projesi Spesifikasyonu (v1.32)
 
 BLP211 Mobil Programlama · Final Projesi
 
@@ -6,7 +6,7 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.31 |
+| Sürüm | 1.32 |
 | Tarih | 26.12.2026 |
 
 ## 1. Uygulamanın özeti
@@ -199,8 +199,7 @@ Emülatörde deneme: K3 ve K13 için `docs/ornekler/ornek_etiket.png` galeriden 
 
 ## 8. Açık sorular ve varsayımlar
 
-- Etiket fotoğrafındaki yazıyı okuyan kısım hazır bir paketten gelir ve cihaz içinde çalışan eğitilmiş bir model kullanır. "Yapay zeka yok" ifadesi yalnızca ürünün uygun olup olmadığına karar veren kısım için geçerlidir; bu kısım sözlük ve kurallarla çalışır. Bu ayrımın kabul edilip edilmeyeceği öğretim elemanına sorulacak.
-- Çeviri de (OCR gibi) cihazda çalışan eğitilmiş bir modeldir. Sonuca yalnızca sözlüğün tanıyabileceği metin üretir, kararı yine sözlük ve kurallar verir. Bunun da kabul edilip edilmeyeceği öğretim elemanına OCR ile birlikte sorulacak.
+- Etiketteki yazıyı okuyan ve İngilizce metni çeviren kısımlar hazır paketlerden gelir ve telefonun içinde çalışan eğitilmiş modeller kullanır. Bunlar "yapay zeka yok" ifadesine aykırı sayılmaz (karar: 26.12.2026): yalnız metin üretirler, ürünün uygun olup olmadığına her zaman sözlük ve kurallar karar verir.
 - Sonraki sürümlerde yabancı diller ve yurt dışı ürünleri eklenecek; bu yüzden ekran metinleri ve sözlük, başka dil eklenebilecek şekilde hazırlanacak.
 - Kural tabanlı sonuç yeterince iyi çıkmazsa, kullanıcı bilgisi ile ürün bilgisini karşılaştırıp daha samimi açıklama yazan bir yapay zeka modeli eklenebilir. Eklenirse bu belge güncellenir, değişiklik günlüğüne yazılır ve öğretim elemanına bildirilir; yapay zekanın sözlüğün verdiği uyarıyı gizlememesi varsayılmıştır.
 - Kullanıcı adı yalnız ekranda görünen addır; giriş e-postayla yapılır, bu yüzden iki hesap aynı kullanıcı adını seçebilir (varsayım). Baş ve sondaki boşluklar silinir, 3-30 karakter olmalıdır; şifre en az 6 karakter olmalıdır (varsayım).
@@ -246,3 +245,4 @@ Emülatörde deneme: K3 ve K13 için `docs/ornekler/ornek_etiket.png` galeriden 
 | 1.29 | 26.12.2026 | Hesap tamamlanınca dört sayfalık tanıtım açılır ve hassasiyetler orada seçilir; Profil'e "Tanıtımı yeniden izle" eklendi | Yeni kullanıcı hassasiyet seçmeden tarama yapabiliyordu; kullanıcı kurulumlu tanıtımı seçti |
 | 1.30 | 26.12.2026 | Uygulamanın telefondaki adı "Okibi" oldu; ikon açık zeminde mor "O" ve yeşil yaprak | Telefonda Flutter'ın hazır logosu ve küçük harfli "okibi" görünüyordu; kullanıcı ikonu on seçenek arasından seçti |
 | 1.31 | 26.12.2026 | Teslim sürümü: Google ile giriş K1'den ayrılıp K22 oldu; "Vakit kalırsa" listesi v1.0 ile karşılaştırılıp güncellendi; örnek etiket ve barkod eklendi | Google girişi yalnız kayıtlı imzayla çalışır, bu koşul K1'de yazmıyordu; teslim kılavuzuna göre son hâl |
+| 1.32 | 26.12.2026 | iOS projesine eksik ayarlar ve etiket okuma modeli eklendi; cihazda çalışan otomatik test eklendi; yazı okuma ve çevirinin yapay zeka sayılmadığı 8. bölüme yazıldı | iPhone'da etiket okuma bu dosyalar olmadan çalışmazdı; 8. bölümdeki soru karara bağlandı |

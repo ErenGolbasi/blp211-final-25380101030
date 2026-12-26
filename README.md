@@ -68,7 +68,9 @@ Görüntüler Android emülatöründe, örnek bir hesapla alındı. Barkod sonu�
 - **Barkod (K4):** Emülatör bilgisayar kamerasıyla açılır (Device Manager > Edit > Camera Back: Webcam0) ve `docs/ornekler/ornek_barkod.png` telefondan ya da çıktıdan kameraya gösterilir. En kolayı gerçek telefon kullanmaktır.
 - **Yavaş emülatör:** Ayarlar > Erişilebilirlik altından animasyonlar kapatılırsa hareketli arka plan da durur ve uygulama hızlanır.
 
-iOS kodu ve izin metinleri hazırdır, ama Mac ve iPhone olmadığı için iOS'ta hiç çalıştırılmadı.
+**Cihaz testi (isteğe bağlı):** Emülatör açıkken `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/cihaz_test.dart` çalıştırılır. Test hesabı, barkod sorgusunu, yazı okumayı, çeviriyi ve sesi gerçek cihazda dener. Beklenen sonuç: "All tests passed."
+
+**iPhone simülatörü (yalnız macOS):** Xcode kurulu bir Mac'te aynı komutlar geçerlidir. Etiket okuma için gereken ML Kit dosyalarını ilk derlemede `ios/mlkit_modelleri.sh` indirir. iOS sürümü henüz bir Mac'te denenmedi (bkz. 8. bölüm).
 
 ## 4. Proje yapısı
 
@@ -104,6 +106,7 @@ Ekranlar, veri sınıfları ve iş kuralları ayrı klasörlerdedir. Her dosyan�
 | **Öteki klasörler** | |
 | `assets/` | Sözlük, yazı tipleri ve ses kayıtları |
 | `test/` | Otomatik testler |
+| `integration_test/`, `test_driver/` | Emülatörde ya da telefonda çalışan cihaz testi |
 | `firestore.rules` | Her kullanıcının yalnız kendi verisine erişmesini sağlayan güvenlik kuralları |
 | `tool/` | Bilgisayarda çalışan yardımcılar: ikon çizimi, ses üretimi, güvenlik kuralı denemesi |
 | `docs/` | Plan, tasarım belgeleri, kabul testleri ve örnek görseller |
@@ -148,7 +151,7 @@ Barkod → Open Food Facts → ürün metni ───────┘          �
 | `shared_preferences` | Tema, yazı tipi ve ses ayarını telefonda tutar |
 | `share_plus` | Sonuç kartını telefonun paylaşma penceresine verir |
 
-Geliştirme için ayrıca `flutter_test` (testler) ve `flutter_lints` (kod düzeni denetimi) kullanılır.
+Geliştirme için ayrıca `flutter_test` (testler), `integration_test` (cihaz testi) ve `flutter_lints` (kod düzeni denetimi) kullanılır.
 
 ## 7. Yapay zeka kullanımı
 
@@ -162,7 +165,7 @@ Hafta hafta kullanılan istemler `AI_GUNLUGU.md` dosyasındadır. Ürünün uygu
 
 ## 8. Bilinen eksikler
 
-- **iOS denenmedi:** Kod ortaktır, ama Mac ve iPhone olmadığı için iOS'ta derlenmedi.
+- **iOS denenmedi:** Kod ortaktır ve gereken ayarlar eklidir, ama geliştirme Windows'ta yapıldığı için iOS sürümü henüz derlenmedi.
 - **Google ile giriş imzaya bağlıdır:** Google, yalnız geliştiricinin kayıtlı imzasını tanır. Başka bilgisayarda derlenen sürümde e-posta ile girilmelidir.
 - **Doğrulama e-postası spam'e düşebilir:** Uygulamanın kendi alan adı yoktur; ekranda bu konuda uyarı vardır.
 - **Her ürün bulunmaz:** Open Food Facts'te Türkiye ürünlerinin bir kısmı yoktur ya da eksiktir; etiket taraması bu yüzden vardır.
@@ -200,6 +203,6 @@ Adımlar ve beklenen sonuçlar [SPEC.md](SPEC.md) 7. bölümde, denemelerin yeri
 | K21 | Tanıtım | Geçti |
 | K22 | Google ile giriş | Geçti (geliştiricinin imzasıyla) |
 
-SPEC: [SPEC.md](SPEC.md) (sürüm v1.31)
+SPEC: [SPEC.md](SPEC.md) (sürüm v1.32)
 
 Ürün verileri [Open Food Facts](https://world.openfoodfacts.org) gönüllülerinindir (ODbL). Yazı tipleri SIL Open Font License ile dağıtılır.
