@@ -232,6 +232,14 @@ Her adımın sonunda: uygulama çalışır, siz denersiniz, bir Git kaydı (comm
 - Uygulama ikonu ve adı (SPEC 1.30) ✔
 
 **Adım 12 – Teslim paketi**
+
+Teslim Kılavuzu'na göre (son teslim 8 Ocak 2027, 09:30; davet en geç 5 Ocak; 6 Ocak'tan sonra yalnız hata düzeltmesi):
+- README (10 başlık), SPEC v1.31, AGENTS.md, AI_GUNLUGU.md, screenshots/ ve .gitignore ✔
+- Temiz kopya testi: ayrı klasöre klonlandı, derlendi, emülatörde açıldı (26.12.2026) ✔
+- Repo private ve adı `blp211-final-25380101030` ✔
+- `ibrahimediz` collaborator daveti, son `git push` ve teslim formu
+
+Yayın ve sunum için (teslimde zorunlu değil):
 - **APK:** imzalı sürüm (`flutter build apk --release`), imza anahtarı Git'e konmaz
   - ML Kit için R8 kuralları: `android/app/proguard-rules.pro` içine `-dontwarn com.google.mlkit.vision.text.chinese.**` (ve `.devanagari.**`, `.japanese.**`, `.korean.**`), `buildTypes.release`'te `proguardFiles(...)`. Demo haftasından önce bir deneme release derlemesi yapılır.
 - **KVKK:** aydınlatma metni, açık rıza ve hesap silme uygulamada hazır (SPEC 1.12). Gerçek kullanıcılara açmadan önce uygulama dışında: Google ile standart sözleşme + 5 iş günü içinde KVKK Kurumu'na bildirim, metnin bir hukukçuya okutulması
