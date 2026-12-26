@@ -1,3 +1,5 @@
+// Ekranda görünen bütün Türkçe yazılar ve hassasiyet listesi.
+
 import 'models/analysis.dart';
 import 'models/sensitivity.dart';
 import 'services/own_items.dart';

@@ -1,3 +1,5 @@
+// Hassasiyetlerin modelleri: seçilebilen madde ve kategorisi. Saf Dart.
+
 // Bir hassasiyet: veritabanında saklanan sabit kimlik + ekranda görünen ad.
 class Sensitivity {
   const Sensitivity(this.id, this.name, [this.hint]);

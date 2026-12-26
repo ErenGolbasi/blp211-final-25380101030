@@ -1,3 +1,5 @@
+// Uygulamanın renkleri (açık ve koyu) ve Material teması.
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

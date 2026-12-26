@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+The project rules for every AI tool are in `AGENTS.md` (Turkish, part of the course hand-in); this file adds the technical details. Hand-in: 2027-01-08 09:30, private repo `blp211-final-25380101030`; README, SPEC, AGENTS and AI_GUNLUGU must stay in the root and up to date (add a row to `AI_GUNLUGU.md` for each work session, with the user's real prompt).
+
 ## What this is
 
 Okibi is a BLP211 (Mobil Programlama) final project: a Flutter app that checks packaged-food ingredient lists against the user's allergy/diet sensitivities and shows green / yellow / red with reasons. **`SPEC.md` is the contract** — features not written there must not be added; if something has to change, update SPEC.md (and its change log, section 9) first. `docs/PLAN.md` is the step-by-step build plan (Adım 0–12) and the target architecture.
@@ -57,10 +59,10 @@ barcode → Open Food Facts API  ──┘                         ↑ user's se
 ## Conventions
 
 - Identifiers (variables, classes, files) in **English**; UI text and all communication with the user in **Turkish**.
-- Acceptance criteria K1–K20 in SPEC §7 are the definition of done for each feature.
+- Acceptance criteria K1–K22 in SPEC §7 are the definition of done for each feature.
 
 ## Working with this user
 
 - Beginner in Flutter/Dart: Claude writes the code and explains each step in plain Turkish; the user runs it from VS Code (F5, Ctrl+S = hot reload, Ctrl+Shift+F5 = hot restart) and confirms they understand it. The course allows AI tools but the student must be able to explain every line in the demo.
 - When the user says "devam" / "devam edelim", first brainstorm the next step with them and ask about open decisions before building.
-- Commit at the end of each plan step with a Turkish message; repo is private at `github.com/ErenGolbasi/okibi` (`gh` is installed and logged in).
+- Commit at the end of each plan step with a Turkish message; repo is private at `github.com/ErenGolbasi/blp211-final-25380101030` (`gh` is installed and logged in).

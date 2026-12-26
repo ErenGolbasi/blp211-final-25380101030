@@ -1,6 +1,6 @@
 # Kabul testleri (Adım 11)
 
-SPEC §7'deki ölçütlerin sonuçları. Güncelleme: 26.12.2026, uygulama SPEC 1.30.
+SPEC §7'deki ölçütlerin sonuçları. Güncelleme: 26.12.2026, uygulama SPEC 1.31.
 
 - **Telefon:** TECNO POVA Neo 2, Android 12. **Emülatör:** Pixel_6a.
 - "Elle" sütunu, kullanıcının denemeden sonra onay verdiği yeri ve günü gösterir. Onaylar
@@ -11,7 +11,7 @@ SPEC §7'deki ölçütlerin sonuçları. Güncelleme: 26.12.2026, uygulama SPEC 
 |---|---|---|---|---|
 | K1 | Hesap | Telefon, 23.12 | `widget_test`, `auth_service_test` | Geçti |
 | K2 | Profil | Telefon, 23.12 | `profile_test` | Geçti |
-| K3 | Etiket tarama | Telefon, 21.12 ve 26.12 | `label_scan_test`, `analyzer_test` | Geçti |
+| K3 | Etiket tarama | Telefon, 21.12 ve 26.12; emülatör, 26.12 (örnek etiket) | `label_scan_test`, `analyzer_test` | Geçti |
 | K4 | Barkod | Telefon, 26.12 | `barcode_flow_test`, `product_evaluator_test` | Geçti |
 | K5 | Barkod bulunamadı, internet yok | Telefon, 23.12 | `barcode_flow_test`, `off_client_test` | Geçti ¹ |
 | K6 | Geçmiş | Telefon, 23.12 | `history_tab_test`, `history_store_test` | Geçti |
@@ -21,7 +21,7 @@ SPEC §7'deki ölçütlerin sonuçları. Güncelleme: 26.12.2026, uygulama SPEC 
 | K10 | Kendi yasaklı maddelerim | Emülatör, 23.12 | `profile_test`, `wide_list_test` | Geçti |
 | K11 | Süt ve laktoz | Emülatör, 23.12 | `wide_list_test` | Geçti |
 | K12 | İstatistik | Emülatör, 23.12 | `stats_tab_test`, `scan_stats_test` | Geçti |
-| K13 | Galeriden seçme | Emülatör, 23.12 | `gallery_test`, `photo_crop_test` | Geçti |
+| K13 | Galeriden seçme | Emülatör, 23.12 ve 26.12 | `gallery_test`, `photo_crop_test` | Geçti |
 | K14 | Sesli okuma | Telefon, 25.12 | `speech_test` | Geçti |
 | K15 | Paylaşma | Telefon, 25.12 | `share_test` | Geçti |
 | K16 | Tema | Telefon, 25.12 | `theme_test` | Geçti |
@@ -30,9 +30,12 @@ SPEC §7'deki ölçütlerin sonuçları. Güncelleme: 26.12.2026, uygulama SPEC 
 | K19 | Yazı tipleri | Telefon, 25.12 | `fonts_test` | Geçti |
 | K20 | Market sesleri | Telefon, 26.12 | `voice_shop_test` | Geçti |
 | K21 | Tanıtım | Telefon, 26.12 | `onboarding_test` | Geçti |
+| K22 | Google ile giriş | Telefon, 23.12 | `widget_test`, `auth_service_test` | Geçti ² |
 
-¹ Toplu onayın içindeydi. Sunumdan önce imzalı sürümde bir kez daha denenecek:
+¹ Toplu onayın içindeydi. Teslimden önce bir kez daha denenecek:
 K5 internet kapalıyken, K7 ikinci bir cihazda (emülatör olur), K8 bir deneme hesabıyla.
+
+² Yalnız geliştiricinin kayıtlı imzasıyla derlenen sürümde. K1'in bir parçasıydı, SPEC 1.31'de ayrıldı.
 
 ## Gerçek ürün denemesi
 
