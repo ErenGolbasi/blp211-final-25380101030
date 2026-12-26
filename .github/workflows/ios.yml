@@ -5,8 +5,6 @@ name: iOS denemesi
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ios-deneme]
 
 permissions:
   contents: read

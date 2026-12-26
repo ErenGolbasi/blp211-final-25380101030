@@ -6,7 +6,7 @@ BLP211 Mobil Programlama final projesi · Eren Gölbaşı · 25380101030
 
 ## 1. Ekran görüntüleri
 
-Görüntüler Android emülatöründe, örnek bir hesapla alındı. Barkod sonuçları Open Food Facts'teki gerçek kayıtlardır.
+İlk üç tablo Android emülatöründe, örnek bir hesapla alındı. Barkod sonuçları Open Food Facts'teki gerçek kayıtlardır.
 
 | Tanıtım ve hassasiyet seçimi | Ana sayfa | Uygun görünüyor | Uygun değil |
 | --- | --- | --- | --- |
@@ -19,6 +19,12 @@ Görüntüler Android emülatöründe, örnek bir hesapla alındı. Barkod sonu�
 | İstatistik | Market | Açık tema | Giriş |
 | --- | --- | --- | --- |
 | ![İstatistik](screenshots/istatistik.png) | ![Market](screenshots/market.png) | ![Açık temada ana sayfa](screenshots/ana_ekran_acik_tema.png) | ![Giriş ekranı](screenshots/giris.png) |
+
+**iPhone simülatöründe** (iPhone 16e, otomatik cihaz testi sırasında):
+
+| Ana sayfa | Barkod sonucu | Etiket sonucu | Geçmiş |
+| --- | --- | --- | --- |
+| ![iPhone'da ana sayfa](screenshots/ios_ana_sayfa.png) | ![iPhone'da barkod sonucu](screenshots/ios_barkod_sonucu.png) | ![iPhone'da etiket sonucu](screenshots/ios_etiket_sonucu.png) | ![iPhone'da geçmiş](screenshots/ios_gecmis.png) |
 
 ## 2. Özellikler
 
@@ -70,7 +76,7 @@ Görüntüler Android emülatöründe, örnek bir hesapla alındı. Barkod sonu�
 
 **Cihaz testi (isteğe bağlı):** Emülatör açıkken `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/cihaz_test.dart` çalıştırılır. Test hesabı, barkod sorgusunu, yazı okumayı, çeviriyi ve sesi gerçek cihazda dener. Beklenen sonuç: "All tests passed."
 
-**iPhone simülatörü (yalnız macOS):** Xcode kurulu bir Mac'te aynı komutlar geçerlidir. Etiket okuma için gereken ML Kit dosyalarını ilk derlemede `ios/mlkit_modelleri.sh` indirir. iOS sürümü henüz bir Mac'te denenmedi (bkz. 8. bölüm).
+**iPhone simülatörü (yalnız macOS):** Xcode kurulu bir Mac'te aynı komutlar geçerlidir. Etiket okuma için gereken ML Kit dosyalarını ilk derlemede `ios/mlkit_modelleri.sh` indirir. Mac yoksa aynı test GitHub'ın Mac bilgisayarında çalıştırılabilir: Actions > "iOS denemesi" > Run workflow.
 
 ## 4. Proje yapısı
 
@@ -165,7 +171,7 @@ Hafta hafta kullanılan istemler `AI_GUNLUGU.md` dosyasındadır. Ürünün uygu
 
 ## 8. Bilinen eksikler
 
-- **iOS denenmedi:** Kod ortaktır ve gereken ayarlar eklidir, ama geliştirme Windows'ta yapıldığı için iOS sürümü henüz derlenmedi.
+- **iOS yalnız simülatörde denendi:** Cihaz testi iPhone 16e simülatöründe geçti (26.12.2026). Simülatörde kamera olmadığı için kamerayla barkod okuma ve etiket çekme, ayrıca Google ile giriş gerçek bir iPhone'da denenmedi.
 - **Google ile giriş imzaya bağlıdır:** Google, yalnız geliştiricinin kayıtlı imzasını tanır. Başka bilgisayarda derlenen sürümde e-posta ile girilmelidir.
 - **Doğrulama e-postası spam'e düşebilir:** Uygulamanın kendi alan adı yoktur; ekranda bu konuda uyarı vardır.
 - **Her ürün bulunmaz:** Open Food Facts'te Türkiye ürünlerinin bir kısmı yoktur ya da eksiktir; etiket taraması bu yüzden vardır.

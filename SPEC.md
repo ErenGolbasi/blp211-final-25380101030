@@ -142,7 +142,7 @@ Market sesleri: Ada, Kaan, Emma, George, Lena ve Jonas ücretsizdir. Robot ve Pe
 
 ## 6. Kısıtlar ve kurallar
 
-- Flutter ile tek kod tabanı olarak yazılacak; hem Android hem iOS telefonlarda çalışacak. Test Android emülatör ve gerçek Android telefonda yapılacak; iOS testi Mac ve iPhone/simülatör imkânı olursa yapılacak.
+- Flutter ile tek kod tabanı olarak yazılacak; hem Android hem iOS telefonlarda çalışacak. Test Android emülatör ve gerçek Android telefonda yapılacak; iOS testi iPhone simülatöründe otomatik cihaz testiyle yapıldı (26.12.2026); gerçek iPhone'da deneme, cihaz imkânı olursa yapılacak.
 - Kullanılacak ek paketler: firebase_core, firebase_auth ve google_sign_in (e-posta ve Google ile giriş), cloud_firestore (profil ve geçmişi hesapta tutmak, telefonda çevrimdışı kopya), camera (uygulama içi etiket kamerası), image_picker (galeriden fotoğraf seçmek), google_mlkit_text_recognition (fotoğraftaki yazıyı okumak; cihaz içinde çalışır), mobile_scanner (barkod okumak), http (Open Food Facts sorgusu), google_mlkit_translation (barkodla gelen İngilizce metni cihaz içinde Türkçeye çevirmek). audioplayers (hazır ses kayıtlarını çalmak), shared_preferences (ses ve tema ayarını telefonda tutmak), share_plus (sonuç kartını paylaşmak).
 - Bu belgede yazmayan özellik eklenmeyecek.
 - Değişken ve sınıf adlarının dili: İngilizce.
@@ -245,4 +245,4 @@ Emülatörde deneme: K3 ve K13 için `docs/ornekler/ornek_etiket.png` galeriden 
 | 1.29 | 26.12.2026 | Hesap tamamlanınca dört sayfalık tanıtım açılır ve hassasiyetler orada seçilir; Profil'e "Tanıtımı yeniden izle" eklendi | Yeni kullanıcı hassasiyet seçmeden tarama yapabiliyordu; kullanıcı kurulumlu tanıtımı seçti |
 | 1.30 | 26.12.2026 | Uygulamanın telefondaki adı "Okibi" oldu; ikon açık zeminde mor "O" ve yeşil yaprak | Telefonda Flutter'ın hazır logosu ve küçük harfli "okibi" görünüyordu; kullanıcı ikonu on seçenek arasından seçti |
 | 1.31 | 26.12.2026 | Teslim sürümü: Google ile giriş K1'den ayrılıp K22 oldu; "Vakit kalırsa" listesi v1.0 ile karşılaştırılıp güncellendi; örnek etiket ve barkod eklendi | Google girişi yalnız kayıtlı imzayla çalışır, bu koşul K1'de yazmıyordu; teslim kılavuzuna göre son hâl |
-| 1.32 | 26.12.2026 | iOS projesine eksik ayarlar ve etiket okuma modeli eklendi; cihazda çalışan otomatik test eklendi; yazı okuma ve çevirinin yapay zeka sayılmadığı 8. bölüme yazıldı | iPhone'da etiket okuma bu dosyalar olmadan çalışmazdı; 8. bölümdeki soru karara bağlandı |
+| 1.32 | 26.12.2026 | iOS projesine eksik ayarlar ve etiket okuma modeli eklendi; cihazda çalışan otomatik test eklendi, Android emülatörü ve iPhone simülatöründe geçti; yazı okuma ve çevirinin yapay zeka sayılmadığı 8. bölüme yazıldı | iPhone'da etiket okuma bu dosyalar olmadan çalışmazdı; 8. bölümdeki soru karara bağlandı |

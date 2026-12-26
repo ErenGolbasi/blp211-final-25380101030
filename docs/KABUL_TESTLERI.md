@@ -36,7 +36,8 @@ SPEC §7'deki ölçütlerin sonuçları. Güncelleme: 26.12.2026, uygulama SPEC 
 
 ## Cihaz testi
 
-`integration_test/cihaz_test.dart` 26.12.2026'da Android emülatöründe (Small_Phone, 720×1280) geçti. Firebase
+`integration_test/cihaz_test.dart` 26.12.2026'da iki yerde geçti: Android emülatörü (Small_Phone, 720×1280) ve
+iPhone 16e simülatörü (GitHub'ın macOS 26 bilgisayarında, `.github/workflows/ios.yml`). Firebase
 bağlantısı, tanıtım, barkod sorgusu (Open Food Facts), ML Kit ile yazı okuma ve çeviri, ses çalma ve geçmiş
 gerçek cihaz parçalarıyla denendi. Kamera görüntüsü yerine çizilmiş bir etiket ve hazır bir barkod numarası
 kullanıldı.
@@ -53,6 +54,7 @@ kullanıldı.
 
 ## Bilinen sınırlar
 
-- iPhone sürümü denenmedi (Mac ve iPhone yok).
+- iPhone sürümü yalnız simülatörde denendi. Simülatörde kamera yoktur; kamerayla tarama ve Google ile giriş gerçek
+  iPhone'da denenmedi.
 - Open Food Facts'te her Türkiye ürünü yok; olmayanlarda etiket taramasına yönlendirilir.
 - Yalnız bir iki maddelik etiketler doğrulanamayıp sarı çıkabilir.
