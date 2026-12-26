@@ -1,0 +1,62 @@
+# iPhone denemesi: GitHub'ın Mac bilgisayarında derler, simülatörde çalıştırır.
+# Mac süresi sınırlı olduğu için yalnız elle başlatılır:
+# GitHub > Actions > "iOS denemesi" > Run workflow
+name: iOS denemesi
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios-deneme]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-deneme
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Flutter kurulur
+        run: |
+          git clone --depth 1 --branch 3.47.7 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Paketler yüklenir
+        run: |
+          flutter --version
+          flutter pub get
+
+      - name: Simülatör açılır
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          phones = [d for r, ds in json.load(sys.stdin)['devices'].items()
+                    if 'iOS' in r for d in ds if d['name'].startswith('iPhone')]
+          print(phones[-1]['udid'])")
+          xcrun simctl boot "$ID"
+          xcrun simctl bootstatus "$ID" -b
+          echo "SIMULATOR=$ID" >> "$GITHUB_ENV"
+          xcrun simctl list devices booted
+
+      - name: Cihaz testi çalışır
+        run: |
+          set -o pipefail
+          flutter drive -d "$SIMULATOR" \
+            --driver=test_driver/integration_test.dart \
+            --target=integration_test/cihaz_test.dart 2>&1 | tee cihaz_testi.log
+
+      - name: Sonuç saklanır
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-sonuc
+          path: |
+            build/cihaz_goruntuleri
+            cihaz_testi.log
+          retention-days: 7

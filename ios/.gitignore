@@ -32,3 +32,6 @@ Runner/GeneratedPluginRegistrant.*
 !default.mode2v3
 !default.pbxuser
 !default.perspectivev3
+
+# İlk derlemede indirilen ML Kit dosyaları (mlkit_modelleri.sh)
+mlkit_bundles/

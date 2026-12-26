@@ -1,0 +1,2 @@
+# Mac ve Linux betikleri Windows satır sonuyla çalışmaz
+*.sh text eol=lf
