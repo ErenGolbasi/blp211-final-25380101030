@@ -1,4 +1,4 @@
-// DENEME: şişe gibi silindir üzerindeki yazıyı okumadan önce düzleştirir.
+// Şişe gibi silindir üzerindeki yazıyı okumadan önce düzleştirir.
 // Kameradan bakınca silindirin kenarlarındaki yazı yatayda sıkışır; burada
 // her sütun silindir üzerindeki gerçek yerine taşınır.
 

@@ -2,7 +2,7 @@
 
 import '../models/result_status.dart';
 import '../models/scan_record.dart';
-import 'analyzer.dart';
+import 'turkish_text.dart';
 
 enum HistoryFilter { all, favorites, safe, caution, danger }
 

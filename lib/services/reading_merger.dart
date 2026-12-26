@@ -4,6 +4,7 @@
 import '../models/analysis.dart';
 import '../models/result_status.dart';
 import 'analyzer.dart';
+import 'turkish_text.dart';
 import 'ingredient_check.dart';
 
 /// Hiçbir okumada "İçindekiler" bölümü yoksa null.

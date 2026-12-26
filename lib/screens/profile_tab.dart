@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../app_strings.dart';
 import '../app_theme.dart';
-import '../services/analyzer.dart';
+import '../services/turkish_text.dart';
 import '../services/auth_service.dart';
 import '../services/auth_backend.dart';
 import '../services/own_items.dart';

@@ -1,4 +1,4 @@
-// Etiketin "içermez" dediği maddelerin listesi (Sonuç ve deneme sayfası).
+// Etiketin "içermez" dediği maddelerin listesi (Sonuç sayfası).
 
 import 'package:flutter/material.dart';
 

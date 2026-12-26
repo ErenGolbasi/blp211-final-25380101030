@@ -1,7 +1,7 @@
 // "Bu metin gerçekten bir içindekiler listesi mi?" sorusunun cevabı.
 // Yeşil sonuç ancak liste doğrulanınca verilir. Saf Dart.
 
-import 'analyzer.dart';
+import 'turkish_text.dart';
 
 String _fold(String text) => foldTurkish(turkishLower(text));
 

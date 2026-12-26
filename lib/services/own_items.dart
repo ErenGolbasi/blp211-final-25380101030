@@ -4,7 +4,7 @@
 
 import '../app_strings.dart';
 import '../models/dictionary.dart';
-import 'analyzer.dart';
+import 'turkish_text.dart';
 
 const String _prefix = 'own:';
 const int minOwnItemLength = 3;

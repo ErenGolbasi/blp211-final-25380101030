@@ -6,6 +6,7 @@ import 'package:okibi/models/analysis.dart';
 import 'package:okibi/models/dictionary.dart';
 import 'package:okibi/models/result_status.dart';
 import 'package:okibi/services/analyzer.dart';
+import 'package:okibi/services/turkish_text.dart';
 
 void main() {
   final dict =
