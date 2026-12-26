@@ -28,6 +28,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test: # gerçek cihazda ya da simülatörde çalışan testler
+    sdk: flutter
 
   flutter_lints: ^6.0.0
 
