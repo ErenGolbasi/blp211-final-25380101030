@@ -234,10 +234,11 @@ Her adımın sonunda: uygulama çalışır, siz denersiniz, bir Git kaydı (comm
 **Adım 12 – Teslim paketi**
 
 Teslim Kılavuzu'na göre (son teslim 8 Ocak 2027, 09:30; davet en geç 5 Ocak; 6 Ocak'tan sonra yalnız hata düzeltmesi):
-- README (10 başlık), SPEC v1.31, AGENTS.md, AI_GUNLUGU.md, screenshots/ ve .gitignore ✔
+- README (10 başlık), SPEC v2.0, AGENTS.md, AI_GUNLUGU.md, screenshots/ ve .gitignore ✔
 - Temiz kopya testi: ayrı klasöre klonlandı, derlendi, emülatörde açıldı (26.12.2026) ✔
 - Repo private ve adı `blp211-final-25380101030` ✔
-- `ibrahimediz` collaborator daveti, son `git push` ve teslim formu
+- `ibrahimediz` collaborator daveti gönderildi (30.12.2026) ✔
+- Son `git push` ve teslim formu
 
 Yayın ve sunum için (teslimde zorunlu değil):
 - **APK:** imzalı sürüm (`flutter build apk --release`), imza anahtarı Git'e konmaz

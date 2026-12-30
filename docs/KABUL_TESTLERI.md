@@ -1,6 +1,6 @@
 # Kabul testleri (Adım 11)
 
-SPEC §7'deki ölçütlerin sonuçları. Güncelleme: 26.12.2026, uygulama SPEC 1.32.
+SPEC §7'deki ölçütlerin sonuçları. Güncelleme: 26.12.2026, uygulama SPEC 2.0 (özellikleri 1.32 ile aynı).
 
 - **Telefon:** TECNO POVA Neo 2, Android 12. **Emülatör:** Pixel_6a.
 - "Elle" sütunu, kullanıcının denemeden sonra onay verdiği yeri ve günü gösterir. Onaylar

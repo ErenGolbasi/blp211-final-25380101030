@@ -1,4 +1,4 @@
-# SPEC.md – Final Projesi Spesifikasyonu (v1.32)
+# SPEC.md – Final Projesi Spesifikasyonu (v2.0)
 
 BLP211 Mobil Programlama · Final Projesi
 
@@ -6,8 +6,8 @@ BLP211 Mobil Programlama · Final Projesi
 | Ad Soyad | Eren Gölbaşı |
 | Öğrenci No | 25380101030 |
 | Uygulamanın adı | Okibi |
-| Sürüm | 1.32 |
-| Tarih | 26.12.2026 |
+| Sürüm | 2.0 |
+| Tarih | 30.12.2026 |
 
 ## 1. Uygulamanın özeti
 
@@ -246,3 +246,4 @@ Emülatörde deneme: K3 ve K13 için `docs/ornekler/ornek_etiket.png` galeriden 
 | 1.30 | 26.12.2026 | Uygulamanın telefondaki adı "Okibi" oldu; ikon açık zeminde mor "O" ve yeşil yaprak | Telefonda Flutter'ın hazır logosu ve küçük harfli "okibi" görünüyordu; kullanıcı ikonu on seçenek arasından seçti |
 | 1.31 | 26.12.2026 | Teslim sürümü: Google ile giriş K1'den ayrılıp K22 oldu; "Vakit kalırsa" listesi v1.0 ile karşılaştırılıp güncellendi; örnek etiket ve barkod eklendi | Google girişi yalnız kayıtlı imzayla çalışır, bu koşul K1'de yazmıyordu; teslim kılavuzuna göre son hâl |
 | 1.32 | 26.12.2026 | iOS projesine eksik ayarlar ve etiket okuma modeli eklendi; cihazda çalışan otomatik test eklendi, Android emülatörü ve iPhone simülatöründe geçti; yazı okuma ve çevirinin yapay zeka sayılmadığı 8. bölüme yazıldı | iPhone'da etiket okuma bu dosyalar olmadan çalışmazdı; 8. bölümdeki soru karara bağlandı |
+| 2.0 | 30.12.2026 | Teslim sürümü. Özelliklerde değişiklik yok, içerik 1.32 ile aynı | v1.0'dan bu yana hesapların Firebase'e taşınması gibi büyük değişiklikler oldu; teslimde tek bir ana sürüm numarası kullanılıyor |

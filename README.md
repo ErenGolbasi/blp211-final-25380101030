@@ -209,6 +209,6 @@ Adımlar ve beklenen sonuçlar [SPEC.md](SPEC.md) 7. bölümde, denemelerin yeri
 | K21 | Tanıtım | Geçti |
 | K22 | Google ile giriş | Geçti (geliştiricinin imzasıyla) |
 
-SPEC: [SPEC.md](SPEC.md) (sürüm v1.32)
+SPEC: [SPEC.md](SPEC.md) (sürüm v2.0)
 
 Ürün verileri [Open Food Facts](https://world.openfoodfacts.org) gönüllülerinindir (ODbL). Yazı tipleri SIL Open Font License ile dağıtılır.

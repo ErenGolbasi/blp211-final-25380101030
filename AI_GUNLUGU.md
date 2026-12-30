@@ -37,3 +37,9 @@ BLP211 final projesi (Okibi) · Eren Gölbaşı · 25380101030
 | 3 · 26 Ara | Claude Code | "başka ikonlar üret" | Kurulumlu tanıtım ve on ikon seçeneği | İlk dört ikon beğenilmedi | Seçenekleri yan yana görmek isteği netleştirir |
 | 3 · 26 Ara | Claude Code | "şimdi projeyi ve teslim dosyasını bu iki dosyaya göre … hazırla …" | README, AGENTS.md, bu günlük, ekran görüntüleri, SPEC v1.31 | Google ile girişin başka bilgisayarda derlenince çalışmadığı K1'de yazmıyordu; K22 olarak ayrıldı | Belge, uygulamayı ilk kez açan birinin gözüyle denetlenir |
 | 3 · 26 Ara | Claude Code | "… bilgisayarımda bir ios emülatör kurabiliyorsan kur ve iosta da testleri yap bunlara göre de dosyaları tekrar oluştur" | iOS projesinin eksik ayarları, cihazda çalışan otomatik test, GitHub'ın Mac'inde iPhone simülatörü denemesi | iPhone simülatörü Windows'a kurulamıyor; "iOS kodu hazır" cümlesi yanlıştı, etiket okuma modeli eksikti | Denenmemiş bir platform için "hazır" denmez |
+
+## Proje 4. hafta (28 Aralık 2026 – 3 Ocak 2027)
+
+| Hafta | Araç | Verilen istem (prompt) | AI'ın ürettiği | Düzeltilmesi gereken | Öğrenilen |
+| --- | --- | --- | --- | --- | --- |
+| 4 · 30 Ara | Claude Code | "hocayı davet et ve düzenli olarak kontrol et …" ve "v2.0 yap ve gönder" | Collaborator daveti, davet kontrolü, teslim sürümü v2.0 | SPEC'in v1.32 numarası teslim formundaki seçeneklerde yoktu | Teslim formu ve kuralları son güne kalmadan okunur |
